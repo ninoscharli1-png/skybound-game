@@ -140,9 +140,60 @@
     for(let i=0;i<18;i++)for(let k=0;k<4;k++)clouds.push({x:Math.sin(i*2.31)*43+k*1.15,y:(i*3.8)%63,z:Math.cos(i*2.31)*39,s:1.15+(k%2)*.32});
     addInstances(cloudGeo,cloudMat,clouds);
 
-    buildPlayer();buildCrystals();buildShop();
+    buildCity();buildPlayer();buildCrystals();buildShop();
     if (window.ResizeObserver) new ResizeObserver(resizeRenderer).observe(stage);
     else window.addEventListener("resize", resize);
+  }
+  function buildCity(){
+    const groundY=-9.4;
+    const groundMat=mat(0x263746,1),roadMat=mat(0x354452,1),lineMat=mat(0xe8c978,.65);
+    const ground=new THREE.Mesh(new THREE.PlaneGeometry(170,170),groundMat);
+    ground.rotation.x=-Math.PI/2;ground.position.set(0,groundY-.12,8);scene.add(ground);
+    const roadGeo=new THREE.BoxGeometry(2.1,.035,150);
+    for(const x of [-45,-27,27,45]){
+      const road=new THREE.Mesh(roadGeo,roadMat);road.position.set(x,groundY+.01,8);scene.add(road);
+    }
+    const crossGeo=new THREE.BoxGeometry(150,.035,2.1);
+    for(const z of [-27,-9,45,63]){
+      const road=new THREE.Mesh(crossGeo,roadMat);road.position.set(0,groundY+.01,z);scene.add(road);
+    }
+    const palette=[0x526b7b,0x697b88,0x7e7770,0x526078,0x8b786b,0x536c69,0x6b7182];
+    const windowMat=new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0x9c6426,emissiveIntensity:.48,roughness:.4});
+    const windows=[];
+    let seed=731;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+    for(let gx=-5;gx<=5;gx++)for(let gz=-4;gz<=7;gz++){
+      const x=gx*9+(rand()-.5)*2.2,z=gz*9+8+(rand()-.5)*2.2;
+      if(Math.abs(x)<18&&z>-17&&z<37)continue;
+      if(rand()<.12)continue;
+      const w=5+rand()*2.1,d=5+rand()*2.1,h=6+rand()*13;
+      const buildingMat=mat(palette[Math.floor(rand()*palette.length)],.82);
+      const building=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),buildingMat);
+      building.position.set(x,groundY+h/2,z);scene.add(building);
+      const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.22,.22,d+.22),mat(0x354655,.9));
+      roof.position.set(x,groundY+h+.08,z);scene.add(roof);
+      // Lit windows on the two sides facing the parkour route.
+      const frontZ=z+d/2+.035;
+      for(let row=1;row<h/2.2;row++)for(let col=0;col<Math.max(2,Math.floor(w/1.35));col++){
+        if(rand()<.24)continue;
+        windows.push({x:x-w/2+.75+col*1.3,y:groundY+row*2.15,z:frontZ});
+      }
+      if(rand()>.48){
+        const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.035,.055,1.4,5),lineMat);
+        antenna.position.set(x,groundY+h+.85,z);scene.add(antenna);
+      }
+    }
+    const windowMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(.62,.9,.07),windowMat,windows.length);
+    const obj=new THREE.Object3D();
+    windows.forEach((p,i)=>{obj.position.set(p.x,p.y,p.z);obj.updateMatrix();windowMesh.setMatrixAt(i,obj.matrix);});
+    windowMesh.instanceMatrix.needsUpdate=true;scene.add(windowMesh);
+    // Small illuminated street lamps around the outer blocks.
+    const poleMat=mat(0x293946,.75),lampMat=new THREE.MeshStandardMaterial({color:0xffe4a8,emissive:0xffbd55,emissiveIntensity:1.4});
+    for(const x of [-24,24])for(let z=-18;z<=54;z+=12){
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,3.1,6),poleMat);
+      pole.position.set(x,groundY+1.55,z);scene.add(pole);
+      const bulb=new THREE.Mesh(new THREE.SphereGeometry(.19,8,6),lampMat);
+      bulb.position.set(x,groundY+3.15,z);scene.add(bulb);
+    }
   }
   function buildPlayer(){
     player=new THREE.Group();rig=new THREE.Group();player.add(rig);scene.add(player);
