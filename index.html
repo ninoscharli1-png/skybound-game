@@ -118,6 +118,14 @@
           <p id="shop-feedback" class="shop-feedback" aria-live="polite">Sammle Kristalle auf beiden Maps.</p>
         </section>
       </div>
+      <div id="settings-modal" class="settings-modal" hidden>
+        <section class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+          <div class="settings-header"><div><div class="section-kicker">SOUND CONTROL</div><h2 id="settings-title">EINSTELLUNGEN</h2><p>Musik und Soundeffekte für alle drei Maps.</p></div><button id="settings-close" class="shop-close" type="button" aria-label="Einstellungen schließen">✕</button></div>
+          <label class="sound-setting" for="music-volume"><span><strong>Chill Hintergrundmusik</strong><small>Sanfte Musik läuft auf jeder Map.</small></span><input id="music-volume" type="range" min="0" max="100" value="35"><output id="music-volume-value">35%</output></label>
+          <label class="sound-setting" for="effects-volume"><span><strong>Soundeffekte</strong><small>Sprünge, Laser, Auto und Boost.</small></span><input id="effects-volume" type="range" min="0" max="100" value="65"><output id="effects-volume-value">65%</output></label>
+          <p class="settings-hint">Tastatur: <kbd>H</kbd> öffnen/schließen · <kbd>ESC</kbd> schließen</p>
+        </section>
+      </div>
       <div id="touch-controls" class="touch-controls" aria-label="Touch-Steuerung">
         <div id="touch-joystick" class="touch-joystick"><div id="touch-base" class="touch-base"><div id="touch-stick" class="touch-stick"></div></div><span class="touch-hint">BEWEGEN</span></div>
         <div class="touch-actions">
@@ -136,7 +144,7 @@
             <span><kbd>SHIFT</kbd> Sprint</span>
             <span><kbd>MAUS</kbd> Kamera</span>
           </div>
-          <div class="toolbar-actions"><button id="shop-button" class="text-button shop-open-button" type="button">✦ Shop</button><button id="fullscreen-button" class="text-button" type="button">⛶ Vollbild</button><button id="restart-button" class="text-button" type="button">↻ Neustart</button></div>
+          <div class="toolbar-actions"><button id="shop-button" class="text-button shop-open-button" type="button">✦ Shop</button><button id="settings-button" class="text-button" type="button">⚙ Sound (H)</button><button id="fullscreen-button" class="text-button" type="button">⛶ Vollbild</button><button id="restart-button" class="text-button" type="button">↻ Neustart</button></div>
         </div>
         <button id="map-switch-button" class="map-switch-button" type="button">↔ ZUR LASER-RUN-MAP WECHSELN</button>
         <button id="car-race-button" class="map-switch-button car-race-button" type="button">🏁 AUTORENNEN · BESTZEIT SCHLAGEN</button>
