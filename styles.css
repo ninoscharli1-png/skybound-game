@@ -93,3 +93,12 @@ kbd{font:800 9px 'DM Sans',sans-serif;color:#eaf5ee;background:#273b4d;border:1p
 .game-stage:-webkit-full-screen #shop-modal{position:absolute;inset:0;z-index:9999}
 .game-stage:fullscreen #shop-modal .shop-panel,
 .game-stage:-webkit-full-screen #shop-modal .shop-panel{max-height:88vh}
+
+/* Shop: Mausbedienung, klare Neon-Skins und klickbare Controls. */
+.shop-modal{cursor:default;pointer-events:auto}
+.shop-panel{position:relative;z-index:1;pointer-events:auto;overscroll-behavior:contain}
+.shop-panel button{pointer-events:auto;touch-action:manipulation}
+.shop-buy{min-width:92px;transition:filter .15s,transform .15s,box-shadow .15s}
+.shop-buy:not(:disabled):hover{filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 0 16px #b6edce66}
+.shop-item-icon.skin-cyan{background:#063e50;color:#63f3ff;text-shadow:0 0 7px #42eaff,0 0 18px #12c8ed;box-shadow:inset 0 0 13px #18c9ee55,0 0 13px #18c9ee55}
+.shop-item-icon.skin-ember{background:#4a211b;color:#ffb06d;text-shadow:0 0 7px #ff6a36,0 0 18px #ff3b20;box-shadow:inset 0 0 13px #ff572f55,0 0 13px #ff572f55}
