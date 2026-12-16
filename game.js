@@ -450,7 +450,7 @@
     const strafe=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
     const targetStrafe=strafe*CONFIG.walkSpeed*1.12;
     runnerStrafeVelocity+=(targetStrafe-runnerStrafeVelocity)*Math.min(1,dt*10);
-    player.position.z-=11.5*(performance.now()<speedUntil?1.28:1)*dt;
+    player.position.z-=11.2*(performance.now()<speedUntil?1.28:1)*dt;
     walkClock+=dt*15;
     const newCenter=runnerCurveX(player.position.z);
     player.position.x+=newCenter-oldCenter+runnerStrafeVelocity*dt;
