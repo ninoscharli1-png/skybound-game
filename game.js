@@ -391,8 +391,8 @@
   function updateCarRace(dt){
     const steer=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
     raceSteer+=(steer-raceSteer)*(1-Math.exp(-8*dt));
-    if(keys.w||keys.arrowup)raceSpeed=Math.min(52,raceSpeed+34*dt);else raceSpeed=Math.max(0,raceSpeed-12*dt);
-    if(keys.s||keys.arrowdown)raceSpeed=Math.max(0,raceSpeed-48*dt);
+    raceSpeed=Math.min(52,raceSpeed+34*dt);
+    if(keys.s||keys.arrowdown)raceSpeed=Math.max(0,raceSpeed-48*dt);else raceSpeed=Math.max(20,raceSpeed);
     raceDistance+=raceSpeed*dt;
     const z=-raceDistance,x=raceCurveX(z);
     raceLateral=clamp(raceLateral+raceSteer*dt*(7+raceSpeed*.19),-6.8,6.8);
