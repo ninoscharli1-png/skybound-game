@@ -630,6 +630,8 @@
   }
   function startGame(){
     resetGame();won=false;running=false;runStartTime=0;countdownEndsAt=performance.now()+3000;overlay.hidden=true;
+    const countdown=$("race-countdown");countdown.hidden=false;countdown.classList.remove("go");
+    $("race-countdown-number").textContent="3";countdown.querySelector(".countdown-label").textContent="BEREIT?";
     say("START IN 3");previousTime=performance.now();
   }
   function isInsideTop(p,x,z){
@@ -686,9 +688,20 @@
   function gameLoop(time){
     requestAnimationFrame(gameLoop);const frameDt=Math.min((time-previousTime)/1000,.035);previousTime=time;
     if(countdownEndsAt&&!running){
-      const left=Math.ceil((countdownEndsAt-time)/1000);
-      if(left>0)say("START IN "+left);
-      else{countdownEndsAt=0;running=true;runStartTime=time;say("LOS! Viel Glück!");}
+      const left=Math.ceil((countdownEndsAt-time)/1000),countdown=$("race-countdown");
+      if(left>0){
+        $("race-countdown-number").textContent=String(left);
+        countdown.classList.remove("go");
+        countdown.querySelector(".countdown-label").textContent="BEREIT?";
+        say("START IN "+left);
+      }else if(time<countdownEndsAt+650){
+        $("race-countdown-number").textContent="LOS!";
+        countdown.classList.add("go");
+        countdown.querySelector(".countdown-label").textContent="AUF DIE PLÄTZE!";
+      }else{
+        countdownEndsAt=0;countdown.hidden=true;countdown.classList.remove("go");
+        running=true;runStartTime=time;say("LOS! Viel Glück!");
+      }
     }
     if(running&&$("shop-modal").hidden){
       if(gameMode==="car"){
