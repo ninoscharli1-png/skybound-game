@@ -328,13 +328,13 @@
     const finish=new THREE.Mesh(new THREE.TorusGeometry(2.1,.16,8,32),finishMat);finish.position.set(runnerCurveX(-176),1.6,-176);runnerGroup.add(finish);
   }
 
-  function raceCurveX(z){const p=-z/520;return Math.sin(p*Math.PI*4.6)*10.5+Math.sin(p*Math.PI*9.2)*2.4+Math.sin(p*Math.PI*2.1)*4.2+Math.sin(p*Math.PI*7.1)*1.15;}
+  function raceCurveX(z){const p=-z/800;return Math.sin(p*Math.PI*4.6)*10.5+Math.sin(p*Math.PI*9.2)*2.4+Math.sin(p*Math.PI*2.1)*4.2+Math.sin(p*Math.PI*7.1)*1.15;}
   function buildCarRace(){
     if(raceGroup)return;
     raceGroup=new THREE.Group();scene.add(raceGroup);
     const asphalt=mat(0x252e3b,.95),edge=mat(0x31d9e8,.35),white=mat(0xeaf2f5,.5),gold=mat(0xffcf68,.35),roadColors=[0x202b3b,0x29364a,0x252d42,0x30364c].map(c=>mat(c,.85)),laneGlow=new THREE.MeshStandardMaterial({color:0x8cf7ff,emissive:0x19a9c5,emissiveIntensity:.85}),groundRace=mat(0x172b32,1);
-    const raceGround=new THREE.Mesh(new THREE.PlaneGeometry(240,620),groundRace);raceGround.rotation.x=-Math.PI/2;raceGround.position.set(0,-.57,-258);raceGroup.add(raceGround);
-    for(let z=10;z>-535;z-=2){
+    const raceGround=new THREE.Mesh(new THREE.PlaneGeometry(260,920),groundRace);raceGround.rotation.x=-Math.PI/2;raceGround.position.set(0,-.57,-398);raceGroup.add(raceGround);
+    for(let z=10;z>-815;z-=2){
       const x=raceCurveX(z),road=new THREE.Mesh(new THREE.BoxGeometry(17,.45,2.2),roadColors[Math.floor(Math.abs(z/2))%roadColors.length]);road.position.set(x,-.3,z-1);raceGroup.add(road);
       for(const side of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.3,.2,2.2),edge);rail.position.set(x+side*8.45,.02,z-1);raceGroup.add(rail);const neon=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,2.2),side===-1?mat(0xff3caa,.3):mat(0xffd52a,.3));neon.position.set(x+side*8.12,.045,z-1);raceGroup.add(neon);}
       if(Math.round(z/2)%3===0){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.13,.028,1.05),white);stripe.position.set(x,0,z-1);raceGroup.add(stripe);}
@@ -342,14 +342,14 @@
     }
     raceBoostPads=[];
     const padMats=[0x35f5ff,0xff3ca6,0xffdf38].map(c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.8,metalness:.35,roughness:.22}));
-    for(let i=0;i<12;i++){const z=-28-i*41,x=raceCurveX(z);const group=new THREE.Group();group.position.set(x,.02,z);for(let lane=-1;lane<=1;lane++){const pad=new THREE.Mesh(new THREE.BoxGeometry(2.15,.09,3.1),padMats[(i+lane+1)%padMats.length]);pad.position.x=lane*2.35;group.add(pad);const arrow=new THREE.Mesh(new THREE.ConeGeometry(.32,.65,3),padMats[(i+lane+1)%padMats.length]);arrow.rotation.x=-Math.PI/2;arrow.position.set(lane*2.35,.14,0);group.add(arrow);}raceGroup.add(group);raceBoostPads.push({x,z,used:false});}
+    for(let i=0;i<18;i++){const z=-28-i*43,x=raceCurveX(z);const group=new THREE.Group();group.position.set(x,.02,z);for(let lane=-1;lane<=1;lane++){const pad=new THREE.Mesh(new THREE.BoxGeometry(2.15,.09,3.1),padMats[(i+lane+1)%padMats.length]);pad.position.x=lane*2.35;group.add(pad);const arrow=new THREE.Mesh(new THREE.ConeGeometry(.32,.65,3),padMats[(i+lane+1)%padMats.length]);arrow.rotation.x=-Math.PI/2;arrow.position.set(lane*2.35,.14,0);group.add(arrow);}raceGroup.add(group);raceBoostPads.push({x,z,used:false});}
     const treeTrunk=mat(0x60452f,1),treeLeaf=[0x247d68,0x36a17d,0x438b72].map(c=>mat(c,1));
-    for(let i=0;i<34;i++){const z=5-i*16,x=raceCurveX(z);for(const side of [-1,1]){
+    for(let i=0;i<50;i++){const z=5-i*16,x=raceCurveX(z);for(const side of [-1,1]){
       const treeX=x+side*(11.5+(i%2)*1.4),trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.23,2.1,6),treeTrunk);trunk.position.set(treeX,1,z-4);raceGroup.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15,3.1,7),treeLeaf[i%3]);crown.position.set(treeX,2.9,z-4);raceGroup.add(crown);
       const lampPole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.08,3.2,6),mat(0x263e50,.7));lampPole.position.set(x+side*9.3,1.6,z-7);raceGroup.add(lampPole);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),new THREE.MeshStandardMaterial({color:0x9af8ff,emissive:0x27cfff,emissiveIntensity:2.1}));bulb.position.set(x+side*9.3,3.25,z-7);raceGroup.add(bulb);}}
-    for(let i=0;i<10;i++){const z=-18-i*50,x=raceCurveX(z),arch=new THREE.Group();arch.position.set(x,0,z);for(const side of [-1,1]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.3,5,.3),gold);pillar.position.set(side*8,2.5,0);arch.add(pillar);}const top=new THREE.Mesh(new THREE.BoxGeometry(16.3,.28,.35),edge);top.position.y=5;arch.add(top);raceGroup.add(arch);}
+    for(let i=0;i<16;i++){const z=-18-i*50,x=raceCurveX(z),arch=new THREE.Group();arch.position.set(x,0,z);for(const side of [-1,1]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.3,5,.3),gold);pillar.position.set(side*8,2.5,0);arch.add(pillar);}const top=new THREE.Mesh(new THREE.BoxGeometry(16.3,.28,.35),edge);top.position.y=5;arch.add(top);raceGroup.add(arch);}
     const start=new THREE.Mesh(new THREE.BoxGeometry(17,.18,.7),gold);start.position.set(0,.12,5);raceGroup.add(start);
-    const finish=new THREE.Group();finish.position.set(raceCurveX(-520),0,-520);raceGroup.add(finish);
+    const finish=new THREE.Group();finish.position.set(raceCurveX(-800),0,-800);raceGroup.add(finish);
     const finishColors=[0xff3b8d,0x35eaff,0xffd52a,0x8d5bff];
     for(const side of [-1,1]){
       const postMat=new THREE.MeshStandardMaterial({color:finishColors[side===-1?0:1],emissive:finishColors[side===-1?0:1],emissiveIntensity:1.15,metalness:.45,roughness:.22});
@@ -402,9 +402,9 @@
     raceCar.rotation.z=-raceSteer*.075;raceCar.position.y=.02+Math.sin(performance.now()*.012)*.018*(raceSpeed/30);
     for(const pad of raceBoostPads){if(!pad.used&&Math.abs(z-pad.z)<2.1&&Math.abs(raceCar.position.x-pad.x)<5.1){pad.used=true;raceSpeed=Math.min(58,raceSpeed+19);say("BOOST! Turbo-Schub!");}}
     const elapsed=(performance.now()-runStartTime)/1000;
-    heightValue.textContent=Math.floor(raceDistance)+" m";levelValue.textContent=Math.min(100,Math.floor(raceDistance/5.2))+"%";
+    heightValue.textContent=Math.floor(raceDistance)+" m";levelValue.textContent=Math.min(100,Math.floor(raceDistance/8))+"%";
     timerValue.textContent=elapsed.toFixed(2)+" s";gemValue.textContent=raceBest?raceBest.toFixed(2)+" s":"—";
-    if(raceDistance>=520){
+    if(raceDistance>=800){
       running=false;won=true;timerEndTime=performance.now();
       const result=(timerEndTime-runStartTime)/1000,record=!raceBest||result<raceBest;
       if(record){raceBest=result;try{localStorage.setItem("skybound-car-best",String(raceBest));}catch(_){}}
