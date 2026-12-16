@@ -274,11 +274,14 @@
     // Colorful little houses stay beside the Laser Run track, never on it.
     const houseColors=[0x2588b8,0xe65b83,0x37a88a,0x8d68c9,0xe6a33d,0x3e70bd,0xd65e45];
     const windowColors=[0x8ff6ff,0xffe58a,0xffa9df];
+    const houseGroundMat=new THREE.MeshStandardMaterial({color:0x777d84,roughness:.96,metalness:.02});
     for(let i=0;i<14;i++){
       const z=4-i*13,center=runnerCurveX(z);
       for(const side of [-1,1]){
         const width=3.1+(i%3)*.45,depth=3.8+(i%2)*.55,height=4.8+(i*5%7);
         const x=center+side*(9.5+width/2);
+        const houseGround=new THREE.Mesh(new THREE.BoxGeometry(width+2.2,.18,depth+2.2),houseGroundMat);
+        houseGround.position.set(x,-.44,z);runnerGroup.add(houseGround);
         const color=houseColors[(i+(side===1?3:0))%houseColors.length];
         const houseMat=new THREE.MeshStandardMaterial({color,roughness:.78,metalness:.08});
         const house=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),houseMat);
