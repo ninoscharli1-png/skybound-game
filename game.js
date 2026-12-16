@@ -45,7 +45,7 @@
   let arms=[], legs=[], playerMaterials={}, running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0, coyoteUntil=0, jumpBufferedUntil=0;
   let previousTime=0, runStartTime=0, timerEndTime=null, countdownEndsAt=0, boostUntil=0, speedUntil=0, shieldCharges=0, wallet=0, runnerPickups=[];
-  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0, raceGroup=null, raceCar=null, raceDistance=0, raceSpeed=0, raceBoostPads=[], raceLateral=0, raceSteer=0;
+  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0, raceGroup=null, raceCar=null, raceDistance=0, raceSpeed=0, raceBoostPads=[], raceLateral=0, raceSteer=0, raceObstacles=[];
   const keys=Object.create(null);
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const smooth=t=>t*t*(3-2*t);
@@ -331,7 +331,7 @@
   function raceCurveX(z){const p=-z/800;return Math.sin(p*Math.PI*6.4)*13.5+Math.sin(p*Math.PI*12.8)*3.8+Math.sin(p*Math.PI*3.1)*5.2+Math.sin(p*Math.PI*9.6)*2.1;}
   function buildCarRace(){
     if(raceGroup)return;
-    raceGroup=new THREE.Group();scene.add(raceGroup);
+    raceGroup=new THREE.Group();scene.add(raceGroup);raceObstacles=[];
     const asphalt=mat(0x252e3b,.95),edge=mat(0x31d9e8,.35),white=mat(0xeaf2f5,.5),gold=mat(0xffcf68,.35),roadColors=[0x202b3b,0x29364a,0x252d42,0x30364c].map(c=>mat(c,.85)),laneGlow=new THREE.MeshStandardMaterial({color:0x8cf7ff,emissive:0x19a9c5,emissiveIntensity:.85}),groundRace=mat(0x172b32,1);
     const raceGround=new THREE.Mesh(new THREE.PlaneGeometry(260,920),groundRace);raceGround.rotation.x=-Math.PI/2;raceGround.position.set(0,-.57,-398);raceGroup.add(raceGround);
     for(let z=10;z>-815;z-=2){
@@ -345,7 +345,7 @@
     for(let i=0;i<18;i++){const z=-28-i*43,x=raceCurveX(z);const group=new THREE.Group();group.position.set(x,.02,z);for(let lane=-1;lane<=1;lane++){const pad=new THREE.Mesh(new THREE.BoxGeometry(2.15,.09,3.1),padMats[(i+lane+1)%padMats.length]);pad.position.x=lane*2.35;group.add(pad);const arrow=new THREE.Mesh(new THREE.ConeGeometry(.32,.65,3),padMats[(i+lane+1)%padMats.length]);arrow.rotation.x=-Math.PI/2;arrow.position.set(lane*2.35,.14,0);group.add(arrow);}raceGroup.add(group);raceBoostPads.push({x,z,used:false});}
     const treeTrunk=mat(0x60452f,1),treeLeaf=[0x247d68,0x36a17d,0x438b72].map(c=>mat(c,1));
     for(let i=0;i<50;i++){const z=5-i*16,x=raceCurveX(z);for(const side of [-1,1]){
-      const treeX=x+side*(11.5+(i%2)*1.4),trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.23,2.1,6),treeTrunk);trunk.position.set(treeX,1,z-4);raceGroup.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15,3.1,7),treeLeaf[i%3]);crown.position.set(treeX,2.9,z-4);raceGroup.add(crown);
+      const treeX=x+side*(7.65+(i%2)*.25),trunk=new THREE.Mesh(new THREE.CylinderGeometry(.24,.3,2.1,6),treeTrunk);trunk.position.set(treeX,1,z-4);raceGroup.add(trunk);raceObstacles.push({x:treeX,z:z-4,radius:1.55});const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15,3.1,7),treeLeaf[i%3]);crown.position.set(treeX,2.9,z-4);raceGroup.add(crown);
       const lampPole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.08,3.2,6),mat(0x263e50,.7));lampPole.position.set(x+side*9.3,1.6,z-7);raceGroup.add(lampPole);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),new THREE.MeshStandardMaterial({color:0x9af8ff,emissive:0x27cfff,emissiveIntensity:2.1}));bulb.position.set(x+side*9.3,3.25,z-7);raceGroup.add(bulb);}}
     for(let i=0;i<16;i++){const z=-18-i*50,x=raceCurveX(z),arch=new THREE.Group();arch.position.set(x,0,z);for(const side of [-1,1]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.3,5,.3),gold);pillar.position.set(side*8,2.5,0);arch.add(pillar);}const top=new THREE.Mesh(new THREE.BoxGeometry(16.3,.28,.35),edge);top.position.y=5;arch.add(top);raceGroup.add(arch);}
     const start=new THREE.Mesh(new THREE.BoxGeometry(17,.18,.7),gold);start.position.set(0,.12,5);raceGroup.add(start);
@@ -401,6 +401,12 @@
     raceCar.rotation.y=-Math.atan2(raceCurveX(z-.8)-x,.8)-raceSteer*.2;
     raceCar.rotation.z=-raceSteer*.075;raceCar.position.y=.02+Math.sin(performance.now()*.012)*.018*(raceSpeed/30);
     for(const pad of raceBoostPads){if(!pad.used&&Math.abs(z-pad.z)<2.1&&Math.abs(raceCar.position.x-pad.x)<5.1){pad.used=true;raceSpeed=Math.min(58,raceSpeed+19);say("BOOST! Turbo-Schub!");}}
+    for(const obstacle of raceObstacles){
+      if(Math.abs(z-obstacle.z)<1.45&&Math.abs(raceCar.position.x-obstacle.x)<obstacle.radius+1.05){
+        say("CRASH! Du bist gegen einen Baum gefahren!");
+        resetGame();beginRestartCountdown("CRASH! NEUSTART IN 3");return;
+      }
+    }
     const elapsed=(performance.now()-runStartTime)/1000;
     heightValue.textContent=Math.floor(raceDistance)+" m";levelValue.textContent=Math.min(100,Math.floor(raceDistance/8))+"%";
     timerValue.textContent=elapsed.toFixed(2)+" s";gemValue.textContent=raceBest?raceBest.toFixed(2)+" s":"—";
@@ -627,10 +633,7 @@
     climbPrompt.style.display="none";$("shop-prompt").style.display="none";updateHUD();
   }
   function startGame(){
-    resetGame();won=false;running=false;runStartTime=0;countdownEndsAt=performance.now()+3000;overlay.hidden=true;
-    const countdown=$("race-countdown");countdown.hidden=false;countdown.classList.remove("go");
-    $("race-countdown-number").textContent="3";countdown.querySelector(".countdown-label").textContent="BEREIT?";
-    say("START IN 3");previousTime=performance.now();
+    resetGame();beginRestartCountdown("START IN 3");
   }
   function isInsideTop(p,x,z){
     const r=Math.max(.15,p.radius-CONFIG.playerRadius*.55),dx=(x-p.x)/r,dz=(z-p.z)/r;
@@ -682,7 +685,13 @@
     if(landingClock>0){rig.scale.y=1-Math.sin(landingClock/.2*Math.PI)*.12;landingClock=Math.max(0,landingClock-dt);}
     else rig.scale.y+=(1-rig.scale.y)*ease;
   }
-  function finishFall(){resetGame();runStartTime=performance.now();say("Du bist gefallen. Timer zurückgesetzt – sofort zurück zum Start!");}
+  function beginRestartCountdown(label){
+    running=false;won=false;runStartTime=0;countdownEndsAt=performance.now()+3000;overlay.hidden=true;
+    const countdown=$("race-countdown");countdown.hidden=false;countdown.classList.remove("go");
+    $("race-countdown-number").textContent="3";countdown.querySelector(".countdown-label").textContent="BEREIT?";
+    say(label||"NEUSTART IN 3");previousTime=performance.now();
+  }
+  function finishFall(){resetGame();beginRestartCountdown("GESTORBEN! NEUSTART IN 3");}
   function gameLoop(time){
     requestAnimationFrame(gameLoop);const frameDt=Math.min((time-previousTime)/1000,.035);previousTime=time;
     if(countdownEndsAt&&!running){
