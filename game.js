@@ -271,30 +271,6 @@
     runnerGroup=new THREE.Group();scene.add(runnerGroup);
     runnerGroup.add(new THREE.HemisphereLight(0xd9efff,0x172438,2.1));
     const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-8,18,12);runnerGroup.add(sun);
-    // Colorful skyline belongs exclusively to the Laser Run map.
-    const cityPalette=[0x287fa8,0x8a3f9e,0xe05b72,0x287e78,0x9a6b32,0x4657a8,0xb34f8d];
-    const neonPalette=[0x42eaff,0xff68c8,0xffd45e,0x78ff9b,0xa88aff];
-    for(let i=0;i<13;i++){
-      const z=3-i*14,center=runnerCurveX(z);
-      for(const side of [-1,1]){
-        const width=3.5+(i%3)*.55,depth=4.2+(i%2)*.7,height=8+(i*7%13);
-        const x=center+side*(8.7+width/2+(i%2)*.5);
-        const buildingMat=new THREE.MeshStandardMaterial({color:cityPalette[(i+(side===1?2:0))%cityPalette.length],roughness:.62,metalness:.18,emissive:cityPalette[(i+(side===1?2:0))%cityPalette.length],emissiveIntensity:.12});
-        const building=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),buildingMat);
-        building.position.set(x,height/2-.25,z);runnerGroup.add(building);
-        const neon=mat(neonPalette[(i+(side===1?1:0))%neonPalette.length],.35);
-        const roofLine=new THREE.Mesh(new THREE.BoxGeometry(width+.18,.16,depth+.18),neon);
-        roofLine.position.set(x,height-.25,z);runnerGroup.add(roofLine);
-        const faceX=x-side*(width/2+.045);
-        const windowMat=new THREE.MeshStandardMaterial({color:neonPalette[(i+2)%neonPalette.length],emissive:neonPalette[(i+2)%neonPalette.length],emissiveIntensity:1.35,roughness:.3});
-        for(let row=1;row<Math.floor(height/2.25);row++)for(let col=0;col<3;col++){
-          const windowPane=new THREE.Mesh(new THREE.BoxGeometry(.07,.62,.48),windowMat);
-          windowPane.position.set(faceX,row*2.05,z+(col-1)*1.18);runnerGroup.add(windowPane);
-        }
-        const sign=new THREE.Mesh(new THREE.BoxGeometry(.12,.55,1.65),neon);
-        sign.position.set(faceX-side*.035,height*.58,z);runnerGroup.add(sign);
-      }
-    }
     const floorMat=mat(0x202c3c,.92),edgeMat=mat(0x36d9e8,.35);
     const dashMat=mat(0x91a9bb,.45);
     // The track is built from short sections following a winding center line.
@@ -302,14 +278,7 @@
       const center=runnerCurveX(z);
       const floor=new THREE.Mesh(new THREE.BoxGeometry(11.5,.5,2.15),floorMat);
       floor.position.set(center,-.28,z-1);runnerGroup.add(floor);
-      for(const side of [-1,1]){
-        const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,.09,2.15),edgeMat);
-        rail.position.set(center+side*5.65,.02,z-1);runnerGroup.add(rail);
-      }
-      if(Math.round(z/2)%4===0){
-        const dash=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,1.1),dashMat);
-        dash.position.set(center,.015,z-1);runnerGroup.add(dash);
-      }
+      // Keep the running surface clear: no decorative rails or lane markings.
     }
     const postMat=mat(0x60778a,.55),laserMat=new THREE.MeshStandardMaterial({color:0xff315d,emissive:0xff174b,emissiveIntensity:2.4});
     runnerGates=[];runnerPickups=[];
