@@ -20,6 +20,7 @@
     [-1.5,37.2,-2,2.7]
   ];
   const $ = id => document.getElementById(id);
+  const mat = (color, roughness=.86) => new THREE.MeshStandardMaterial({color, roughness});
   const stage = $("game-stage"), overlay = $("game-overlay");
   const loading = $("loading-cover"), startButton = $("start-button");
   const restartButton = $("restart-button"), climbPrompt = $("climb-prompt");
@@ -103,6 +104,8 @@
     addInstances(cloudGeo,cloudMat,clouds);
 
     buildPlayer();buildCrystals();
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+    else window.addEventListener("resize", resize);
   }
   function buildPlayer(){
     player=new THREE.Group();rig=new THREE.Group();player.add(rig);scene.add(player);
@@ -134,7 +137,7 @@
   function resetGame(){
     player.position.set(ROUTE[0][0],ROUTE[0][1]+.02,ROUTE[0][2]);player.rotation.set(0,0,0);
     rig.rotation.set(0,0,0);rig.position.set(0,0,0);rig.scale.set(1,1,1);
-    yaw=0;pitch=.16;verticalVelocity=0;grounded=true;climbAction=null;score=0;walkClock=0;landingClock=0;
+    yaw=0;pitch=.16;vy=0;grounded=true;climbAction=null;score=0;walkClock=0;landingClock=0;
     crystals.forEach(c=>{c.collected=false;c.mesh.visible=true;});
     climbPrompt.style.display="none";updateHUD();
   }
@@ -150,8 +153,8 @@
     let x=player.position.x,y=player.position.y,z=player.position.z,onTop=false;
     for(const p of platforms){
       const inside=isInsideTop(p,x,z);
-      if(inside&&verticalVelocity<=0&&oldY>=p.top-.012&&y<=p.top){y=p.top;verticalVelocity=0;onTop=true;continue;}
-      if(inside&&verticalVelocity>0&&oldY+CONFIG.playerHeight<=p.bottom+.002&&y+CONFIG.playerHeight>=p.bottom){y=p.bottom-CONFIG.playerHeight;verticalVelocity=0;continue;}
+      if(inside&&vy<=0&&oldY>=p.top-.012&&y<=p.top){y=p.top;vy=0;onTop=true;continue;}
+      if(inside&&vy>0&&oldY+CONFIG.playerHeight<=p.bottom+.002&&y+CONFIG.playerHeight>=p.bottom){y=p.bottom-CONFIG.playerHeight;vy=0;continue;}
       const overlap=y<p.top-.025&&y+CONFIG.playerHeight>p.bottom+.02;
       if(overlap){
         const depth=clamp((p.top-(y+.45))/(p.top-p.bottom),0,1),wall=p.radius*(1-depth*.58)+CONFIG.playerRadius;
@@ -176,13 +179,13 @@
     const p=findClimbTarget();if(!p){say("Keine Kletterkante in Reichweite.");return;}
     const dx=player.position.x-p.x,dz=player.position.z-p.z,len=Math.hypot(dx,dz)||1;
     climbAction={from:player.position.clone(),to:new THREE.Vector3(p.x+dx/len*p.radius*.34,p.top,p.z+dz/len*p.radius*.34),time:0,duration:CONFIG.climbDuration};
-    verticalVelocity=0;grounded=false;say("Du ziehst dich an der Kante hoch!");
+    vy=0;grounded=false;say("Du ziehst dich an der Kante hoch!");
   }
   function animateCharacter(dt){
     let ax=[0,0],az=[0,0],lx=[0,0],body=0,bob=0;
     const moving=keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
     if(climbAction){ax=[-.65,-.65];az=[.9,-.9];lx=[.35,-.35];body=-.1;}
-    else if(!grounded){if(verticalVelocity>0){ax=[-.45,-.45];az=[.8,-.8];lx=[.72,.48];body=-.1;}else{ax=[-.2,-.2];az=[1.05,-1.05];lx=[-.15,.24];body=.12;}}
+    else if(!grounded){if(vy>0){ax=[-.45,-.45];az=[.8,-.8];lx=[.72,.48];body=-.1;}else{ax=[-.2,-.2];az=[1.05,-1.05];lx=[-.15,.24];body=.12;}}
     else if(moving){const s=Math.sin(walkClock)*.62;ax=[-s*.7,s*.7];lx=[s,-s];bob=Math.abs(Math.sin(walkClock*2))*.04;}
     const ease=1-Math.exp(-13*dt),blend=(o,k,v)=>{o[k]+=(v-o[k])*ease;};
     arms.forEach((a,i)=>{blend(a.rotation,"x",ax[i]);blend(a.rotation,"z",az[i]);});
@@ -198,7 +201,7 @@
       if(climbAction){
         climbAction.time+=frameDt;const t=clamp(climbAction.time/climbAction.duration,0,1);
         player.position.lerpVectors(climbAction.from,climbAction.to,smooth(t));
-        if(t>=1){player.position.copy(climbAction.to);climbAction=null;verticalVelocity=0;grounded=true;landingClock=.2;say("Oben angekommen!");}
+        if(t>=1){player.position.copy(climbAction.to);climbAction=null;vy=0;grounded=true;landingClock=.2;say("Oben angekommen!");}
       }else{
         const steps=Math.max(1,Math.ceil(frameDt/.01)),dt=frameDt/steps;
         for(let step=0;step<steps;step++){
@@ -206,7 +209,7 @@
           let dx=0,dz=0;
           if(f||r){const n=Math.hypot(f,r),ff=f/n,rr=r/n,mx=-Math.sin(yaw)*ff+Math.cos(yaw)*rr,mz=-Math.cos(yaw)*ff-Math.sin(yaw)*rr,speed=keys.shift?CONFIG.sprintSpeed:CONFIG.walkSpeed;dx=mx*speed*dt;dz=mz*speed*dt;player.rotation.y=Math.atan2(-mx,-mz);walkClock+=dt*(keys.shift?14:10.5);}
           const ox=player.position.x,oy=player.position.y,oz=player.position.z;player.position.x+=dx;player.position.z+=dz;
-          verticalVelocity-=CONFIG.gravity*dt;player.position.y+=verticalVelocity*dt;
+          vy-=CONFIG.gravity*dt;player.position.y+=vy*dt;
           const was=grounded;solveCollisions(ox,oy,oz);if(!was&&grounded)landingClock=.2;
         }
         if(player.position.y < -5){finishFall();}
@@ -235,7 +238,7 @@
     renderer.domElement.addEventListener("pointermove",e=>{if(!dragging||e.pointerId!==dragId)return;yaw-=(e.clientX-lastX)*CONFIG.cameraSensitivity;pitch=clamp(pitch+(e.clientY-lastY)*.003,-.12,.72);lastX=e.clientX;lastY=e.clientY;});
     function stopDrag(e){if(dragId===null||(e&&e.pointerId!==dragId))return;try{if(renderer.domElement.hasPointerCapture(dragId))renderer.domElement.releasePointerCapture(dragId);}catch(_){}dragging=false;dragId=null;}
     renderer.domElement.addEventListener("pointerup",stopDrag);renderer.domElement.addEventListener("pointercancel",stopDrag);renderer.domElement.addEventListener("lostpointercapture",()=>{dragging=false;dragId=null;});
-    document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(running&&["w","a","s","d"," ","shift","arrowup","arrowdown","arrowleft","arrowright","e"].includes(k))e.preventDefault();if(k==="e"&&!e.repeat)beginClimb();keys[k]=true;if(k===" "&&!e.repeat&&running&&grounded&&!climbAction){verticalVelocity=CONFIG.jumpVelocity;grounded=false;landingClock=0;}});
+    document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(running&&["w","a","s","d"," ","shift","arrowup","arrowdown","arrowleft","arrowright","e"].includes(k))e.preventDefault();if(k==="e"&&!e.repeat)beginClimb();keys[k]=true;if(k===" "&&!e.repeat&&running&&grounded&&!climbAction){vy=CONFIG.jumpVelocity;grounded=false;landingClock=0;}});
     document.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
     window.addEventListener("blur",()=>{Object.keys(keys).forEach(k=>keys[k]=false);dragging=false;dragId=null;});
     window.addEventListener("resize",resizeRenderer);
