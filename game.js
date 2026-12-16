@@ -40,7 +40,7 @@
   const loading = $("loading-cover"), startButton = $("start-button");
   const restartButton = $("restart-button"), climbPrompt = $("climb-prompt");
   const message = $("game-message"), heightValue = $("height-value");
-  const gemValue = $("gem-value"), levelValue = $("level-value");
+  const gemValue = $("gem-value"), levelValue = $("level-value"), timerValue = $("timer-value");
   let THREE, scene, camera, renderer, player, rig, platforms=[], crystals=[];
   let arms=[], legs=[], running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0;
