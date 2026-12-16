@@ -337,7 +337,10 @@
     const hood=new THREE.Mesh(new THREE.BoxGeometry(1.85,.22,1.05),bodyMat);hood.position.set(0,1.08,-1.08);raceCar.add(hood);
     const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.48,.78,1.55),glass);cabin.position.set(0,1.28,.22);raceCar.add(cabin);
     const roof=new THREE.Mesh(new THREE.BoxGeometry(1.35,.12,1.25),bodyMat);roof.position.set(0,1.7,.25);raceCar.add(roof);
-    const stripeMat=new THREE.MeshStandardMaterial({color:0xffe52b,metalness:.35,roughness:.25,emissive:0x665500,emissiveIntensity:.45});\n    for(const x of [-.48,.48]){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.2,.035,2.9),stripeMat);stripe.position.set(x,1.045,-.08);raceCar.add(stripe);}\n    const spoiler=new THREE.Mesh(new THREE.BoxGeometry(2.15,.13,.32),stripeMat);spoiler.position.set(0,1.55,1.72);raceCar.add(spoiler);\n    const underglow=new THREE.PointLight(0x00dfff,3.2,7);underglow.position.set(0,.18,0);raceCar.add(underglow);
+    const stripeMat=new THREE.MeshStandardMaterial({color:0xffe52b,metalness:.35,roughness:.25,emissive:0x665500,emissiveIntensity:.45});
+    for(const x of [-.48,.48]){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.2,.035,2.9),stripeMat);stripe.position.set(x,1.045,-.08);raceCar.add(stripe);}
+    const spoiler=new THREE.Mesh(new THREE.BoxGeometry(2.15,.13,.32),stripeMat);spoiler.position.set(0,1.55,1.72);raceCar.add(spoiler);
+    const underglow=new THREE.PointLight(0x00dfff,3.2,7);underglow.position.set(0,.18,0);raceCar.add(underglow);
     for(const x of [-1,1])for(const z of [-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,16),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x*1.03,.48,z*1.12);raceCar.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.3,12),rim);hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);raceCar.add(hub);}
     for(const x of [-.67,.67]){const head=new THREE.Mesh(new THREE.BoxGeometry(.34,.16,.08),lamp);head.position.set(x,.86,-1.79);raceCar.add(head);}
   }
