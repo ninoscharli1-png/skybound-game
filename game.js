@@ -236,6 +236,8 @@
   }
   function setGameMode(mode){
     gameMode=mode;
+    const mapSwitchButton=$("map-switch-button");
+    if(mapSwitchButton)mapSwitchButton.textContent=mode==="runner"?"↔ ZUR PARKOUR-MAP WECHSELN":"↔ ZUR LASER-RUN-MAP WECHSELN";
     if(mode==="runner"){
       buildRunnerMap();parkourObjects.forEach(object=>object.visible=false);runnerGroup.visible=true;
       $("overlay-title").textContent="LASER RUN";
