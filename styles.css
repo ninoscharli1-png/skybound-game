@@ -84,3 +84,6 @@ kbd{font:800 9px 'DM Sans',sans-serif;color:#eaf5ee;background:#273b4d;border:1p
 .shop-buy:disabled{opacity:.48;cursor:not-allowed}
 .shop-feedback{min-height:17px;margin:14px 0 0;color:#b8d7c8;font-size:11px}
 @media(max-width:560px){.shop-panel{padding:17px}.shop-items{grid-template-columns:1fr}.shop-item{grid-template-columns:38px 1fr auto}.shop-buy{grid-column:3;grid-row:1/3;align-self:center;margin:0;padding:9px 8px}.shop-header h2{font-size:32px}}
+
+.game-stage:fullscreen .shop-modal{position:absolute;z-index:30;inset:0}
+.game-stage:fullscreen .shop-panel{max-height:min(88vh,760px)}
