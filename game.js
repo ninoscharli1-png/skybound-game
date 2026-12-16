@@ -275,6 +275,7 @@
     const targetStrafe=strafe*CONFIG.walkSpeed*1.12;
     runnerStrafeVelocity+=(targetStrafe-runnerStrafeVelocity)*Math.min(1,dt*10);
     player.position.z-=11.5*dt;
+    walkClock+=dt*15;
     const newCenter=runnerCurveX(player.position.z);
     player.position.x+=newCenter-oldCenter+runnerStrafeVelocity*dt;
     const relativeX=player.position.x-newCenter;
@@ -428,10 +429,10 @@
   }
   function animateCharacter(dt){
     let ax=[0,0],az=[0,0],lx=[0,0],body=0,bob=0;
-    const moving=keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
+    const moving=gameMode==="runner"||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
     if(climbAction){ax=[-.65,-.65];az=[.9,-.9];lx=[.35,-.35];body=-.1;}
     else if(!grounded){if(vy>0){ax=[-.45,-.45];az=[.8,-.8];lx=[.72,.48];body=-.1;}else{ax=[-.2,-.2];az=[1.05,-1.05];lx=[-.15,.24];body=.12;}}
-    else if(moving){const s=Math.sin(walkClock)*.62;ax=[-s*.7,s*.7];lx=[s,-s];bob=Math.abs(Math.sin(walkClock*2))*.04;}
+    else if(moving){const runner=gameMode==="runner",s=Math.sin(walkClock)*(runner?.82:.62);ax=[-s*.9,s*.9];lx=[s,-s];bob=Math.abs(Math.sin(walkClock*2))*(runner?.055:.04);if(runner)body=-.1;}
     const ease=1-Math.exp(-13*dt),blend=(o,k,v)=>{o[k]+=(v-o[k])*ease;};
     arms.forEach((a,i)=>{blend(a.rotation,"x",ax[i]);blend(a.rotation,"z",az[i]);});
     legs.forEach((l,i)=>blend(l.rotation,"x",lx[i]));
