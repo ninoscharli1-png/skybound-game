@@ -44,7 +44,7 @@
   let THREE, scene, camera, renderer, player, rig, platforms=[], crystals=[];
   let arms=[], legs=[], running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0;
-  let previousTime=0, runStartTime=0;
+  let previousTime=0, runStartTime=0, timerEndTime=null;
   const keys=Object.create(null);
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const smooth=t=>t*t*(3-2*t);
@@ -144,14 +144,14 @@
     ROUTE.forEach((p,i)=>{if(i>0&&i<ROUTE.length-1&&i%3===1){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.29),crystalMat);m.position.set(p[0],p[1]+1.05,p[2]);scene.add(m);crystals.push({mesh:m,collected:false});}});
   }
   function updateHUD(){
-    const elapsed=Math.max(0,Math.floor(((running?performance.now():runStartTime)-runStartTime)/1000));
+    const elapsed=Math.max(0,Math.floor((((timerEndTime===null)?performance.now():timerEndTime)-runStartTime)/1000));
     timerValue.textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");
     heightValue.textContent=Math.max(0,Math.floor(player.position.y))+" m";gemValue.textContent=String(score);
     let current=0;for(let i=0;i<platforms.length;i++)if(player.position.y>=platforms[i].top-.02)current=i;
     levelValue.textContent=String(Math.min(24,current+1)).padStart(2,"0")+" / 24";
   }
   function resetGame(){
-    runStartTime=performance.now();
+    runStartTime=performance.now();timerEndTime=null;
     player.position.set(ROUTE[0][0],ROUTE[0][1]+.02,ROUTE[0][2]);player.rotation.set(0,0,0);
     rig.rotation.set(0,0,0);rig.position.set(0,0,0);rig.scale.set(1,1,1);
     yaw=0;pitch=.16;vy=0;grounded=true;climbAction=null;score=0;walkClock=0;landingClock=0;jumpVx=0;jumpVz=0;
@@ -236,7 +236,7 @@
           climbPrompt.style.display=findClimbTarget()?"block":"none";
           const summit=platforms[platforms.length-1];
           if(player.position.y>=summit.top-.02&&Math.hypot(player.position.x-summit.x,player.position.z-summit.z)<summit.radius*.7){
-            running=false;won=true;climbPrompt.style.display="none";
+            running=false;won=true;timerEndTime=performance.now();climbPrompt.style.display="none";
             $("overlay-title").textContent="SUMMIT REACHED!";
             $("overlay-copy").textContent="Du hast den Gipfel erreicht und "+score+" Kristalle gesammelt.";
             startButton.textContent="NOCHMAL SPIELEN ↗";overlay.hidden=false;say("Geschafft!");
