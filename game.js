@@ -566,9 +566,13 @@
     document.addEventListener("mousemove",e=>{if(document.pointerLockElement!==renderer.domElement||!running)return;yaw-=e.movementX*CONFIG.cameraSensitivity;pitch=clamp(pitch+e.movementY*.003,-.12,.72);});
     document.addEventListener("keydown",e=>{
       const k=e.key.toLowerCase();
+      if(k==="f"&&!e.repeat){
+        e.preventDefault();
+        if($("shop-modal").hidden)openShop();else closeShop();
+        return;
+      }
       if(running&&["w","a","s","d"," ","shift","arrowup","arrowdown","arrowleft","arrowright","e"].includes(k))e.preventDefault();
       if(k==="e"&&!e.repeat)beginClimb();
-      if(k==="f"&&!e.repeat)openShop();
       keys[k]=true;
       if(k===" "&&!e.repeat&&running&&gameMode!=="runner"&&!climbAction){
         jumpBufferedUntil=performance.now()+140;
