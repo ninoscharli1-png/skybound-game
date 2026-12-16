@@ -45,7 +45,7 @@
   let arms=[], legs=[], playerMaterials={}, running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0, coyoteUntil=0, jumpBufferedUntil=0;
   let previousTime=0, runStartTime=0, timerEndTime=null, boostUntil=0, speedUntil=0, shieldCharges=0, wallet=0, runnerPickups=[];
-  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0;
+  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0, raceGroup=null, raceCar=null, raceDistance=0, raceSpeed=0, raceBest=Number(loadStored("skybound-car-best",0))||0;
   const keys=Object.create(null);
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const smooth=t=>t*t*(3-2*t);
@@ -314,11 +314,63 @@
     const finishMat=mat(0xffd36b,.35);
     const finish=new THREE.Mesh(new THREE.TorusGeometry(2.1,.16,8,32),finishMat);finish.position.set(runnerCurveX(-176),1.6,-176);runnerGroup.add(finish);
   }
+
+  function raceCurveX(z){const p=-z/240;return Math.sin(p*Math.PI*2.2)*5+Math.sin(p*Math.PI*5.4)*1.6;}
+  function buildCarRace(){
+    if(raceGroup)return;
+    raceGroup=new THREE.Group();scene.add(raceGroup);
+    const asphalt=mat(0x252e3b,.95),edge=mat(0x31d9e8,.35),white=mat(0xeaf2f5,.5),gold=mat(0xffcf68,.35);
+    for(let z=10;z>-255;z-=2){
+      const x=raceCurveX(z),road=new THREE.Mesh(new THREE.BoxGeometry(17,.45,2.2),asphalt);road.position.set(x,-.3,z-1);raceGroup.add(road);
+      for(const side of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.22,.18,2.2),edge);rail.position.set(x+side*8.45,.02,z-1);raceGroup.add(rail);}
+      if(Math.round(z/2)%5===0){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.22,.025,1.1),white);stripe.position.set(x,0,z-1);raceGroup.add(stripe);}
+    }
+    for(let i=0;i<18;i++){const z=4-i*14,x=raceCurveX(z),height=9+(i%4)*4;for(const side of [-1,1]){const tower=new THREE.Mesh(new THREE.BoxGeometry(3,height,3),mat(i%2?0x344b62:0x526779,.85));tower.position.set(x+side*(13+i%2*2),height/2-.2,z);raceGroup.add(tower);}}
+    const start=new THREE.Mesh(new THREE.BoxGeometry(17,.18,.7),gold);start.position.set(0,.12,5);raceGroup.add(start);
+    const finish=new THREE.Group();finish.position.set(raceCurveX(-240),0,-240);raceGroup.add(finish);
+    for(const side of [-1,1]){const post=new THREE.Mesh(new THREE.BoxGeometry(.35,5,.35),gold);post.position.set(side*7,2.5,0);finish.add(post);}
+    const beam=new THREE.Mesh(new THREE.BoxGeometry(14.4,.35,.4),gold);beam.position.y=5;finish.add(beam);
+    raceCar=new THREE.Group();raceGroup.add(raceCar);
+    const bodyMat=mat(0xe34e54,.35),glass=new THREE.MeshStandardMaterial({color:0x8ed7eb,metalness:.35,roughness:.18}),rubber=mat(0x111820,.9),rim=mat(0xb9c9d3,.3),lamp=new THREE.MeshStandardMaterial({color:0xfff2c0,emissive:0xffd477,emissiveIntensity:1.3});
+    const body=new THREE.Mesh(new THREE.BoxGeometry(2.05,.62,3.5),bodyMat);body.position.y=.72;raceCar.add(body);
+    const hood=new THREE.Mesh(new THREE.BoxGeometry(1.85,.22,1.05),bodyMat);hood.position.set(0,1.08,-1.08);raceCar.add(hood);
+    const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.48,.78,1.55),glass);cabin.position.set(0,1.28,.22);raceCar.add(cabin);
+    const roof=new THREE.Mesh(new THREE.BoxGeometry(1.35,.12,1.25),bodyMat);roof.position.set(0,1.7,.25);raceCar.add(roof);
+    for(const x of [-1,1])for(const z of [-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,16),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x*1.03,.48,z*1.12);raceCar.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.3,12),rim);hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);raceCar.add(hub);}
+    for(const x of [-.67,.67]){const head=new THREE.Mesh(new THREE.BoxGeometry(.34,.16,.08),lamp);head.position.set(x,.86,-1.79);raceCar.add(head);}
+  }
+  function updateCarRace(dt){
+    const steer=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+    if(keys.w||keys.arrowup)raceSpeed=Math.min(34,raceSpeed+22*dt);else raceSpeed=Math.max(17,raceSpeed-7*dt);
+    if(keys.s||keys.arrowdown)raceSpeed=Math.max(8,raceSpeed-34*dt);
+    raceDistance+=raceSpeed*dt;
+    const z=-raceDistance,x=raceCurveX(z);
+    raceCar.position.x=clamp(raceCar.position.x+steer*dt*(5+raceSpeed*.12),x-7.2,x+7.2);
+    raceCar.position.z=z;raceCar.position.y=.02;
+    raceCar.rotation.y=-Math.atan2(raceCurveX(z-.8)-x,.8)-steer*.12;
+    const elapsed=(performance.now()-runStartTime)/1000;
+    heightValue.textContent=Math.floor(raceDistance)+" m";levelValue.textContent=Math.min(100,Math.floor(raceDistance/2.4))+"%";
+    timerValue.textContent=elapsed.toFixed(2)+" s";gemValue.textContent=raceBest?raceBest.toFixed(2)+" s":"—";
+    if(raceDistance>=240){
+      running=false;won=true;timerEndTime=performance.now();
+      const result=(timerEndTime-runStartTime)/1000,record=!raceBest||result<raceBest;
+      if(record){raceBest=result;try{localStorage.setItem("skybound-car-best",String(raceBest));}catch(_){}}
+      $("overlay-title").textContent=record?"NEUER BESTZEIT-REKORD!":"RENNEN GESCHAFFT!";
+      $("overlay-copy").textContent="Deine Zeit: "+result.toFixed(2)+" Sekunden. Bestzeit: "+raceBest.toFixed(2)+" Sekunden.";
+      startButton.textContent="NOCH EIN RENNEN ↗";overlay.hidden=false;say(record?"Neue persönliche Bestzeit!":"Versuch, deine Bestzeit zu schlagen!");
+    }
+  }
   function setGameMode(mode){
     gameMode=mode;
-    const mapSwitchButton=$("map-switch-button");
+    const mapSwitchButton=$("map-switch-button"),carButton=$("car-race-button");
     if(mapSwitchButton)mapSwitchButton.textContent=mode==="runner"?"↔ ZUR PARKOUR-MAP WECHSELN":"↔ ZUR LASER-RUN-MAP WECHSELN";
-    if(mode==="runner"){
+    if(carButton)carButton.textContent=mode==="car"?"↔ ZUR PARKOUR-MAP WECHSELN":"🏁 AUTORENNEN · BESTZEIT SCHLAGEN";
+    if(mode==="car"){
+      buildCarRace();parkourObjects.forEach(object=>object.visible=false);if(runnerGroup)runnerGroup.visible=false;raceGroup.visible=true;
+      $("overlay-title").textContent="TIME ATTACK";$("overlay-copy").textContent="Fahre die Strecke so schnell du kannst! W beschleunigen, S bremsen, A/D lenken. Deine Bestzeit wird gespeichert.";
+      startButton.textContent="AUTORENNEN STARTEN ↗";document.querySelector(".game-heading h2 span")?.replaceChildren(document.createTextNode("— Time Attack"));
+      say("W beschleunigen · S bremsen · A/D lenken. Schlage deine Bestzeit!");
+    }else if(mode==="runner"){
       buildRunnerMap();parkourObjects.forEach(object=>object.visible=false);runnerGroup.visible=true;
       $("overlay-title").textContent="LASER RUN";
       $("overlay-copy").textContent="Laufe automatisch geradeaus und weiche den Lasern mit A und D aus. Leertaste hilft beim Springen.";
@@ -326,7 +378,7 @@
       document.querySelector(".game-heading h2 span")?.replaceChildren(document.createTextNode("— Laser Run"));
       say("Laser Run: A/D zum Ausweichen, Leertaste zum Springen.");
     }else{
-      if(runnerGroup)runnerGroup.visible=false;
+      if(runnerGroup)runnerGroup.visible=false;if(raceGroup)raceGroup.visible=false;
       parkourObjects.forEach(object=>object.visible=true);
       $("overlay-title").textContent="READY TO CLIMB?";
       $("overlay-copy").textContent="24 Plattformen. Keine Checkpoints. Ein Weg zum Gipfel.";
@@ -507,6 +559,7 @@
     runStartTime=performance.now();timerEndTime=null;boostUntil=0;speedUntil=0;runnerJumping=false;runnerJumpCooldown=0;runnerJumpArmed=true;runnerStrafeVelocity=0;
     player.position.set(ROUTE[0][0],ROUTE[0][1]+.02,ROUTE[0][2]);
     if(gameMode==="runner")player.position.set(0,.02,0);
+    if(gameMode==="car"){buildCarRace();raceDistance=0;raceSpeed=0;raceCar.position.set(0,.02,0);}
     player.rotation.set(0,0,0);
     rig.rotation.set(0,0,0);rig.position.set(0,0,0);rig.scale.set(1,1,1);
     yaw=0;pitch=.16;vy=0;grounded=true;climbAction=null;score=0;walkClock=0;landingClock=0;jumpVx=0;jumpVz=0;coyoteUntil=0;jumpBufferedUntil=0;
@@ -554,6 +607,7 @@
     vy=0;grounded=false;say("Du ziehst dich an der Kante hoch!");
   }
   function animateCharacter(dt){
+    if(gameMode==="car")return;
     let ax=[0,0],az=[0,0],lx=[0,0],body=0,bob=0;
     const moving=gameMode==="runner"||keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
     if(climbAction){ax=[-.65,-.65];az=[.9,-.9];lx=[.35,-.35];body=-.1;}
@@ -570,7 +624,9 @@
   function gameLoop(time){
     requestAnimationFrame(gameLoop);const frameDt=Math.min((time-previousTime)/1000,.035);previousTime=time;
     if(running&&$("shop-modal").hidden){
-      if(gameMode==="runner"){
+      if(gameMode==="car"){
+        updateCarRace(frameDt);
+      }else if(gameMode==="runner"){
         updateRunner(frameDt);
       }else if(climbAction){
         climbAction.time+=frameDt;const t=clamp(climbAction.time/climbAction.duration,0,1);
@@ -605,12 +661,13 @@
       }
       if(gameMode!=="runner")updateHUD();animateCharacter(frameDt);
     }
-    const target=new THREE.Vector3(player.position.x,player.position.y+1.25,player.position.z),d=gameMode==="runner"?9:CONFIG.cameraDistance,h=Math.cos(pitch)*d;
+    const follow=gameMode==="car"?raceCar:player;const target=new THREE.Vector3(follow.position.x,follow.position.y+1.25,follow.position.z),d=gameMode==="runner"?9:gameMode==="car"?11:CONFIG.cameraDistance,h=Math.cos(pitch)*d;
     const desired=new THREE.Vector3(target.x+Math.sin(yaw)*h,target.y+Math.sin(pitch)*d+1,target.z+Math.cos(yaw)*h);
     camera.position.lerp(desired,1-Math.exp(-8*frameDt));camera.lookAt(target);renderer.render(scene,camera);
   }
   function bindControls(){
-    $("map-switch-button").addEventListener("click",()=>setGameMode(gameMode==="parkour"?"runner":"parkour"));
+    $("map-switch-button").addEventListener("click",()=>setGameMode(gameMode==="runner"?"parkour":"runner"));
+    $("car-race-button").addEventListener("click",()=>setGameMode(gameMode==="car"?"parkour":"car"));
     $("shop-button").addEventListener("click",openShop);
     $("shop-close").addEventListener("click",closeShop);
     $("shop-modal").addEventListener("click",e=>{if(e.target===$("shop-modal"))closeShop();});
