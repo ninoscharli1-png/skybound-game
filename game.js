@@ -44,7 +44,7 @@
   let THREE, scene, camera, renderer, player, rig, platforms=[], crystals=[];
   let arms=[], legs=[], running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0;
-  let previousTime=0;
+  let previousTime=0, runStartTime=0;
   const keys=Object.create(null);
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const smooth=t=>t*t*(3-2*t);
@@ -144,11 +144,14 @@
     ROUTE.forEach((p,i)=>{if(i>0&&i<ROUTE.length-1&&i%3===1){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.29),crystalMat);m.position.set(p[0],p[1]+1.05,p[2]);scene.add(m);crystals.push({mesh:m,collected:false});}});
   }
   function updateHUD(){
+    const elapsed=Math.max(0,Math.floor(((running?performance.now():runStartTime)-runStartTime)/1000));
+    timerValue.textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");
     heightValue.textContent=Math.max(0,Math.floor(player.position.y))+" m";gemValue.textContent=String(score);
     let current=0;for(let i=0;i<platforms.length;i++)if(player.position.y>=platforms[i].top-.02)current=i;
     levelValue.textContent=String(Math.min(24,current+1)).padStart(2,"0")+" / 24";
   }
   function resetGame(){
+    runStartTime=performance.now();
     player.position.set(ROUTE[0][0],ROUTE[0][1]+.02,ROUTE[0][2]);player.rotation.set(0,0,0);
     rig.rotation.set(0,0,0);rig.position.set(0,0,0);rig.scale.set(1,1,1);
     yaw=0;pitch=.16;vy=0;grounded=true;climbAction=null;score=0;walkClock=0;landingClock=0;jumpVx=0;jumpVz=0;
@@ -156,7 +159,7 @@
     climbPrompt.style.display="none";updateHUD();
   }
   function startGame(){
-    resetGame();won=false;running=true;overlay.hidden=true;
+    resetGame();won=false;running=true;runStartTime=performance.now();overlay.hidden=true;
     say("Viel Glück! Keine Checkpoints.");previousTime=performance.now();
   }
   function isInsideTop(p,x,z){
@@ -208,7 +211,7 @@
     if(landingClock>0){rig.scale.y=1-Math.sin(landingClock/.2*Math.PI)*.12;landingClock=Math.max(0,landingClock-dt);}
     else rig.scale.y+=(1-rig.scale.y)*ease;
   }
-  function finishFall(){resetGame();say("Du bist gefallen. Sofort zurück zum Start!");}
+  function finishFall(){resetGame();runStartTime=performance.now();say("Du bist gefallen. Timer zurückgesetzt – sofort zurück zum Start!");}
   function gameLoop(time){
     requestAnimationFrame(gameLoop);const frameDt=Math.min((time-previousTime)/1000,.035);previousTime=time;
     if(running){
