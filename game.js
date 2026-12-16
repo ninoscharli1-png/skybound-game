@@ -245,7 +245,14 @@
   function useShop(){
     if(!running||!nearShop())return;
     if(score<3){say("HÄNDLER: 3 Kristalle für einen Feder-Sprung. Sammle noch "+(3-score)+"!");return;}
-    score-=3;boostUntil=performance.now()+20000;say("Gekauft! Feder-Sprung aktiv – 20 Sekunden höher springen.");
+    score-=3;
+    boostUntil=performance.now()+20000;
+    // Launch immediately when the spring is purchased, then keep boosted jumps for 20 seconds.
+    vy=CONFIG.jumpVelocity*1.65;
+    grounded=false;
+    climbAction=null;
+    landingClock=0;
+    say("FEDER AKTIV! Du wirst sofort hochgeschleudert – 20 Sekunden stärkere Sprünge!");
     updateHUD();
   }
   function updateHUD(){
@@ -389,7 +396,7 @@
       if(k==="f"&&!e.repeat)useShop();
       keys[k]=true;
       if(k===" "&&!e.repeat&&running&&grounded&&!climbAction){
-        vy=CONFIG.jumpVelocity*(performance.now()<boostUntil?1.25:1);
+        vy=CONFIG.jumpVelocity*(performance.now()<boostUntil?1.4:1);
         grounded=false;
         landingClock=0;
       }
