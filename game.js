@@ -264,7 +264,9 @@
         if(player.position.y < -5){finishFall();}
         else{
           crystals.forEach(c=>{if(c.collected)return;c.mesh.rotation.y+=frameDt*1.4;if(player.position.distanceTo(c.mesh.position)<1.2){c.collected=true;c.mesh.visible=false;score++;}});
-          climbPrompt.style.display=findClimbTarget()?"block":"none";\n          $("shop-prompt").style.display=nearShop()?"block":"none";\n          if(nearShop())$("shop-prompt").textContent="F · SHOP · 3 KRISTALLE = FEDER-SPRUNG";
+          climbPrompt.style.display=findClimbTarget()?"block":"none";
+          $("shop-prompt").style.display=nearShop()?"block":"none";
+          if(nearShop())$("shop-prompt").textContent="F · SHOP · 3 KRISTALLE = FEDER-SPRUNG";
           const summit=platforms[platforms.length-1];
           if(player.position.y>=summit.top-.02&&Math.hypot(player.position.x-summit.x,player.position.z-summit.z)<summit.radius*.7){
             running=false;won=true;timerEndTime=performance.now();climbPrompt.style.display="none";
@@ -309,7 +311,8 @@
     document.addEventListener("keydown",e=>{
       const k=e.key.toLowerCase();
       if(running&&["w","a","s","d"," ","shift","arrowup","arrowdown","arrowleft","arrowright","e"].includes(k))e.preventDefault();
-      if(k==="e"&&!e.repeat)beginClimb();\n      if(k==="f"&&!e.repeat)useShop();
+      if(k==="e"&&!e.repeat)beginClimb();
+      if(k==="f"&&!e.repeat)useShop();
       keys[k]=true;
       if(k===" "&&!e.repeat&&running&&grounded&&!climbAction){
         vy=CONFIG.jumpVelocity*(performance.now()<boostUntil?1.25:1);
