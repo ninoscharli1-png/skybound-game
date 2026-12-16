@@ -328,15 +328,15 @@
     const finish=new THREE.Mesh(new THREE.TorusGeometry(2.1,.16,8,32),finishMat);finish.position.set(runnerCurveX(-176),1.6,-176);runnerGroup.add(finish);
   }
 
-  function raceCurveX(z){const p=Math.max(0,(-z-24)/800);return Math.sin(p*Math.PI*6.4)*13.5+Math.sin(p*Math.PI*12.8)*3.8+Math.sin(p*Math.PI*3.1)*5.2+Math.sin(p*Math.PI*9.6)*2.1;}
+  function raceCurveX(z){const p=Math.max(0,(-z-24)/800);return Math.sin(p*Math.PI*5.2)*8.5+Math.sin(p*Math.PI*10.4)*2.2+Math.sin(p*Math.PI*2.7)*3.2+Math.sin(p*Math.PI*7.8)*1.2;}
   function buildCarRace(){
     if(raceGroup)return;
     raceGroup=new THREE.Group();scene.add(raceGroup);raceObstacles=[];
     const asphalt=mat(0x252e3b,.95),edge=mat(0x31d9e8,.35),white=mat(0xeaf2f5,.5),gold=mat(0xffcf68,.35),roadColors=[0x202b3b,0x29364a,0x252d42,0x30364c].map(c=>mat(c,.85)),laneGlow=new THREE.MeshStandardMaterial({color:0x8cf7ff,emissive:0x19a9c5,emissiveIntensity:.85}),groundRace=mat(0x172b32,1);
     const raceGround=new THREE.Mesh(new THREE.PlaneGeometry(260,920),groundRace);raceGround.rotation.x=-Math.PI/2;raceGround.position.set(0,-.57,-398);raceGroup.add(raceGround);
     for(let z=10;z>-815;z-=2){
-      const x=raceCurveX(z),road=new THREE.Mesh(new THREE.BoxGeometry(17,.45,2.2),roadColors[Math.floor(Math.abs(z/2))%roadColors.length]);road.position.set(x,-.3,z-1);raceGroup.add(road);
-      for(const side of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.3,.2,2.2),edge);rail.position.set(x+side*8.45,.02,z-1);raceGroup.add(rail);const neon=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,2.2),side===-1?mat(0xff3caa,.3):mat(0xffd52a,.3));neon.position.set(x+side*8.12,.045,z-1);raceGroup.add(neon);}
+      const x=raceCurveX(z),road=new THREE.Mesh(new THREE.BoxGeometry(21,.45,2.2),roadColors[Math.floor(Math.abs(z/2))%roadColors.length]);road.position.set(x,-.3,z-1);raceGroup.add(road);
+      for(const side of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.3,.2,2.2),edge);rail.position.set(x+side*10.45,.02,z-1);raceGroup.add(rail);const neon=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,2.2),side===-1?mat(0xff3caa,.3):mat(0xffd52a,.3));neon.position.set(x+side*10.12,.045,z-1);raceGroup.add(neon);}
       if(Math.round(z/2)%3===0){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.13,.028,1.05),white);stripe.position.set(x,0,z-1);raceGroup.add(stripe);}
       for(const lane of [-1,1]){const mark=new THREE.Mesh(new THREE.BoxGeometry(.1,.025,2.15),laneGlow);mark.position.set(x+lane*4.25,.008,z-1);raceGroup.add(mark);}
     }
@@ -345,7 +345,7 @@
     for(let i=0;i<18;i++){const z=-28-i*43,x=raceCurveX(z);const group=new THREE.Group();group.position.set(x,.02,z);for(let lane=-1;lane<=1;lane++){const pad=new THREE.Mesh(new THREE.BoxGeometry(2.15,.09,3.1),padMats[(i+lane+1)%padMats.length]);pad.position.x=lane*2.35;group.add(pad);const arrow=new THREE.Mesh(new THREE.ConeGeometry(.32,.65,3),padMats[(i+lane+1)%padMats.length]);arrow.rotation.x=-Math.PI/2;arrow.position.set(lane*2.35,.14,0);group.add(arrow);}raceGroup.add(group);raceBoostPads.push({x,z,used:false});}
     const treeTrunk=mat(0x60452f,1),treeLeaf=[0x247d68,0x36a17d,0x438b72].map(c=>mat(c,1));
     for(let i=0;i<50;i++){const z=5-i*16,x=raceCurveX(z);for(const side of [-1,1]){
-      const treeX=x+side*(7.65+(i%2)*.25),trunk=new THREE.Mesh(new THREE.CylinderGeometry(.24,.3,2.1,6),treeTrunk);trunk.position.set(treeX,1,z-4);raceGroup.add(trunk);raceObstacles.push({x:treeX,z:z-4,radius:1.55});const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15,3.1,7),treeLeaf[i%3]);crown.position.set(treeX,2.9,z-4);raceGroup.add(crown);
+      const treeX=x+side*(12+(i%2)*.25),trunk=new THREE.Mesh(new THREE.CylinderGeometry(.24,.3,2.1,6),treeTrunk);trunk.position.set(treeX,1,z-4);raceGroup.add(trunk);raceObstacles.push({x:treeX,z:z-4,radius:1.0});const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15,3.1,7),treeLeaf[i%3]);crown.position.set(treeX,2.9,z-4);raceGroup.add(crown);
       const lampPole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.08,3.2,6),mat(0x263e50,.7));lampPole.position.set(x+side*9.3,1.6,z-7);raceGroup.add(lampPole);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),new THREE.MeshStandardMaterial({color:0x9af8ff,emissive:0x27cfff,emissiveIntensity:2.1}));bulb.position.set(x+side*9.3,3.25,z-7);raceGroup.add(bulb);}}
     for(let i=0;i<16;i++){const z=-18-i*50,x=raceCurveX(z),arch=new THREE.Group();arch.position.set(x,0,z);for(const side of [-1,1]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.3,5,.3),gold);pillar.position.set(side*8,2.5,0);arch.add(pillar);}const top=new THREE.Mesh(new THREE.BoxGeometry(16.3,.28,.35),edge);top.position.y=5;arch.add(top);raceGroup.add(arch);}
     const start=new THREE.Mesh(new THREE.BoxGeometry(17,.18,.7),gold);start.position.set(0,.12,5);raceGroup.add(start);
@@ -391,18 +391,18 @@
   function updateCarRace(dt){
     const steer=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
     raceSteer+=(steer-raceSteer)*(1-Math.exp(-13*dt));
-    raceSpeed=Math.min(52,raceSpeed+34*dt);
-    if(keys.s||keys.arrowdown)raceSpeed=Math.max(0,raceSpeed-48*dt);else raceSpeed=Math.max(20,raceSpeed);
+    raceSpeed=Math.min(40,raceSpeed+22*dt);
+    if(keys.s||keys.arrowdown)raceSpeed=Math.max(0,raceSpeed-48*dt);else raceSpeed=Math.max(24,raceSpeed);
     const boosted=performance.now()<boostUntil;
     raceDistance+=raceSpeed*dt;
     const z=-raceDistance,x=raceCurveX(z);
     const steeringPower=boosted?1.5:1;
-    raceLateral=clamp(raceLateral+raceSteer*dt*(7+raceSpeed*.19)*steeringPower,-34,34);
+    raceLateral=clamp(raceLateral+raceSteer*dt*(9+raceSpeed*.22)*steeringPower,-34,34);
     raceCar.position.x=raceLateral;
     raceCar.position.z=z;raceCar.position.y=.02;
     raceCar.rotation.y=-raceSteer*.28;
     raceCar.rotation.z=-raceSteer*.075;raceCar.position.y=.02+Math.sin(performance.now()*.012)*.018*(raceSpeed/30);
-    for(const pad of raceBoostPads){if(!pad.used&&Math.abs(z-pad.z)<2.1&&Math.abs(raceCar.position.x-pad.x)<5.1){pad.used=true;raceSpeed=Math.min(58,raceSpeed+19);say("BOOST! Turbo-Schub!");}}
+    for(const pad of raceBoostPads){if(!pad.used&&Math.abs(z-pad.z)<2.1&&Math.abs(raceCar.position.x-pad.x)<5.1){pad.used=true;raceSpeed=Math.min(44,raceSpeed+10);say("BOOST! Turbo-Schub!");}}
     for(const obstacle of raceObstacles){
       if(Math.abs(z-obstacle.z)<1.45&&Math.abs(raceCar.position.x-obstacle.x)<obstacle.radius+1.05){
         say("CRASH! Du bist gegen einen Baum gefahren!");
