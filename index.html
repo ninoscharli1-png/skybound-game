@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b2c">
+  <meta name="description" content="Skybound – ein vertikales 3D-Parkour-Abenteuer. Springe, klettere und erreiche den Gipfel.">
+  <title>SKYBOUND — Only Up Adventure</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Skybound Startseite">
+        <span class="brand-mark">S</span>
+        <span>SKYBOUND<span class="brand-dot">.</span></span>
+      </a>
+      <div class="topbar-tag"><span class="live-dot"></span> 3D PARKOUR ADVENTURE</div>
+    </header>
+    <main id="top">
+      <section class="intro">
+        <div class="eyebrow">THE SKY IS NOT THE LIMIT</div>
+        <h1>ONE WAY.<br><span>UP.</span></h1>
+        <p class="intro-copy">Springe über schwebende Felsen, finde deinen Weg nach oben und verliere nicht den Halt.</p>
+      </section>
+      <section class="game-section" aria-label="Spiel">
+        <div class="game-heading">
+          <div>
+            <div class="section-kicker">DEIN ABENTEUER BEGINNT HIER</div>
+            <h2>Skybound <span>— Summit Run</span></h2>
+          </div>
+          <div class="difficulty"><span></span> EXTREME ROUTE</div>
+        </div>
+        <div class="game-frame">
+          <div id="game-stage" class="game-stage">
+            <div class="hud" aria-live="polite">
+              <div class="hud-chip"><small>HÖHE</small><strong id="height-value">0 m</strong></div>
+              <div class="hud-chip"><small>KRISTALLE</small><strong id="gem-value">0</strong></div>
+              <div class="hud-chip"><small>STRECKE</small><strong id="level-value">01 / 24</strong></div>
+            </div>
+            <div id="climb-prompt" class="climb-prompt">E DRÜCKEN · HOCHZIEHEN</div>
+            <div id="game-overlay" class="game-overlay">
+              <div class="overlay-content">
+                <div class="overlay-icon">↟</div>
+                <div class="overlay-kicker">A VERTICAL ADVENTURE</div>
+                <h3 id="overlay-title">READY TO CLIMB?</h3>
+                <p id="overlay-copy">24 Plattformen. Keine Checkpoints. Ein Weg zum Gipfel.</p>
+                <button id="start-button" class="primary-button">SPIEL STARTEN <span>↗</span></button>
+                <div class="overlay-note">BEST WITH KEYBOARD + MOUSE</div>
+              </div>
+            </div>
+            <div id="loading-cover" class="loading-cover">
+              <div class="loader"></div>
+              <strong>WELT WIRD GELADEN</strong>
+              <span>Bereite die Route zum Gipfel vor ...</span>
+            </div>
+            <div id="game-error" class="game-overlay" hidden>
+              <div class="overlay-content">
+                <div class="overlay-icon">!</div>
+                <h3>SPIEL NICHT VERFÜGBAR</h3>
+                <p id="game-error-copy">Bitte lade die Seite erneut.</p>
+                <button class="primary-button" type="button" onclick="location.reload()">NEU LADEN ↗</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="game-toolbar">
+          <div class="control-summary">
+            <span><kbd>W A S D</kbd> Bewegen</span>
+            <span><kbd>SPACE</kbd> Springen</span>
+            <span><kbd>E</kbd> Klettern</span>
+            <span><kbd>SHIFT</kbd> Sprint</span>
+            <span><kbd>MAUS</kbd> Kamera</span>
+          </div>
+          <button id="restart-button" class="text-button" type="button">↻ Neustart</button>
+        </div>
+        <p id="game-message" class="game-message">Lade die Spielwelt ...</p>
+      </section>
+      <section class="info-grid">
+        <article class="info-card">
+          <div class="info-icon">01</div>
+          <h3>Präzise springen</h3>
+          <p>Nutze Anlauf und Timing, um schmale Felsplattformen zu erreichen.</p>
+        </article>
+        <article class="info-card">
+          <div class="info-icon">02</div>
+          <h3>Höher klettern</h3>
+          <p>Stehst du nahe an einer erreichbaren Kante, kannst du dich mit E hochziehen.</p>
+        </article>
+        <article class="info-card">
+          <div class="info-icon">03</div>
+          <h3>Kein Zurück</h3>
+          <p>Es gibt keine Checkpoints. Ein Sturz schickt dich zurück zum Start.</p>
+        </article>
+      </section>
+    </main>
+    <footer class="footer">
+      <span>SKYBOUND · SUMMIT RUN</span>
+      <span>BUILT FOR THE CLIMB <b>↟</b></span>
+    </footer>
+  </div>
+</body>
+</html>
