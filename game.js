@@ -241,7 +241,7 @@
       $("overlay-title").textContent="LASER RUN";
       $("overlay-copy").textContent="Laufe automatisch geradeaus und weiche den Lasern mit A und D aus. Leertaste hilft beim Springen.";
       startButton.textContent="LASER-RUN STARTEN ↗";
-      $("game-heading")?.querySelector("h2 span")?.replaceChildren(document.createTextNode("— Laser Run"));
+      document.querySelector(".game-heading h2 span")?.replaceChildren(document.createTextNode("— Laser Run"));
       say("Laser Run: A/D zum Ausweichen, Leertaste zum Springen.");
     }else{
       if(runnerGroup)runnerGroup.visible=false;
@@ -249,7 +249,7 @@
       $("overlay-title").textContent="READY TO CLIMB?";
       $("overlay-copy").textContent="24 Plattformen. Keine Checkpoints. Ein Weg zum Gipfel.";
       startButton.textContent="SPIEL STARTEN ↗";
-      $("game-heading")?.querySelector("h2 span")?.replaceChildren(document.createTextNode("— Summit Run"));
+      document.querySelector(".game-heading h2 span")?.replaceChildren(document.createTextNode("— Summit Run"));
       say("Summit Run ausgewählt.");
     }
     running=false;won=false;resetGame();overlay.hidden=false;
@@ -261,15 +261,15 @@
     player.position.y=0;
     player.rotation.y=0;
     runnerGroup.children.forEach(object=>{if(object.material&&object.material.emissive&&object.geometry&&object.geometry.type==="BoxGeometry"){}});
-    for(const gate of runnerGates){
-      if(Math.abs(player.position.z-gate.z)<.48&&Math.abs(player.position.x-gate.gap)>1.35){
-        finishFall();say("Vom Laser getroffen! Versuch es nochmal.");return;
-      }
-    }
     if(keys[" "]&&!runnerJumping&&runnerJumpCooldown<=0){runnerJumping=true;runnerJumpUntil=performance.now()+620;runnerJumpCooldown=.85;}
     if(runnerJumping&&performance.now()>runnerJumpUntil)runnerJumping=false;
     if(runnerJumpCooldown>0)runnerJumpCooldown=Math.max(0,runnerJumpCooldown-dt);
     if(runnerJumping)player.position.y=.75;
+    for(const gate of runnerGates){
+      if(!runnerJumping&&Math.abs(player.position.z-gate.z)<.48&&Math.abs(player.position.x-gate.gap)>1.35){
+        finishFall();say("Vom Laser getroffen! Versuch es nochmal.");return;
+      }
+    }
     heightValue.textContent=Math.max(0,Math.floor(-player.position.z))+" m";
     levelValue.textContent=Math.min(11,Math.max(1,Math.floor((-player.position.z)/14)+1)).toString().padStart(2,"0")+" / 11";
     const elapsed=Math.max(0,Math.floor((performance.now()-runStartTime)/1000));
@@ -447,7 +447,7 @@
           }
         }
       }
-      updateHUD();animateCharacter(frameDt);
+      if(gameMode!=="runner")updateHUD();animateCharacter(frameDt);
     }
     const target=new THREE.Vector3(player.position.x,player.position.y+1.25,player.position.z),d=gameMode==="runner"?9:CONFIG.cameraDistance,h=Math.cos(pitch)*d;
     const desired=new THREE.Vector3(target.x+Math.sin(yaw)*h,target.y+Math.sin(pitch)*d+1,target.z+Math.cos(yaw)*h);
