@@ -401,7 +401,7 @@
       startButton.textContent="AUTORENNEN STARTEN ↗";document.querySelector(".game-heading h2 span")?.replaceChildren(document.createTextNode("— Time Attack"));
       say("W beschleunigen · S bremsen · A/D lenken. Schlage deine Bestzeit!");
     }else if(mode==="runner"){
-      buildRunnerMap();parkourObjects.forEach(object=>object.visible=false);runnerGroup.visible=true;
+      buildRunnerMap();parkourObjects.forEach(object=>object.visible=false);if(raceGroup)raceGroup.visible=false;runnerGroup.visible=true;
       $("overlay-title").textContent="LASER RUN";
       $("overlay-copy").textContent="Laufe automatisch geradeaus und weiche den Lasern mit A und D aus. Leertaste hilft beim Springen.";
       startButton.textContent="LASER-RUN STARTEN ↗";
