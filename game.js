@@ -366,7 +366,8 @@
     if(mapSwitchButton)mapSwitchButton.textContent=mode==="runner"?"↔ ZUR PARKOUR-MAP WECHSELN":"↔ ZUR LASER-RUN-MAP WECHSELN";
     if(carButton)carButton.textContent=mode==="car"?"↔ ZUR PARKOUR-MAP WECHSELN":"🏁 AUTORENNEN · BESTZEIT SCHLAGEN";
     if(mode==="car"){
-      buildCarRace();parkourObjects.forEach(object=>object.visible=false);if(runnerGroup)runnerGroup.visible=false;raceGroup.visible=true;
+      buildCarRace();player.visible=false;parkourObjects.forEach(object=>object.visible=false);if(runnerGroup)runnerGroup.visible=false;raceGroup.visible=true;
+      $("height-value").parentElement.querySelector("small").textContent="STRECKE";$("gem-value").parentElement.querySelector("small").textContent="BESTZEIT";$("level-value").parentElement.querySelector("small").textContent="FORTSCHRITT";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";
       $("overlay-title").textContent="TIME ATTACK";$("overlay-copy").textContent="Fahre die Strecke so schnell du kannst! W beschleunigen, S bremsen, A/D lenken. Deine Bestzeit wird gespeichert.";
       startButton.textContent="AUTORENNEN STARTEN ↗";document.querySelector(".game-heading h2 span")?.replaceChildren(document.createTextNode("— Time Attack"));
       say("W beschleunigen · S bremsen · A/D lenken. Schlage deine Bestzeit!");
@@ -378,8 +379,9 @@
       document.querySelector(".game-heading h2 span")?.replaceChildren(document.createTextNode("— Laser Run"));
       say("Laser Run: A/D zum Ausweichen, Leertaste zum Springen.");
     }else{
-      if(runnerGroup)runnerGroup.visible=false;if(raceGroup)raceGroup.visible=false;
+      player.visible=true;if(runnerGroup)runnerGroup.visible=false;if(raceGroup)raceGroup.visible=false;
       parkourObjects.forEach(object=>object.visible=true);
+      $("height-value").parentElement.querySelector("small").textContent="HÖHE";$("gem-value").parentElement.querySelector("small").textContent="KRISTALLE";$("level-value").parentElement.querySelector("small").textContent="STRECKE";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";
       $("overlay-title").textContent="READY TO CLIMB?";
       $("overlay-copy").textContent="24 Plattformen. Keine Checkpoints. Ein Weg zum Gipfel.";
       startButton.textContent="SPIEL STARTEN ↗";
