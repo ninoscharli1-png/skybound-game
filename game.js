@@ -361,7 +361,8 @@
     }
   }
   function setGameMode(mode){
-    gameMode=mode;
+    gameMode=mode;player.visible=mode!=="car";
+    if(mode!=="car"){$("height-value").parentElement.querySelector("small").textContent="HÖHE";$("gem-value").parentElement.querySelector("small").textContent="KRISTALLE";$("level-value").parentElement.querySelector("small").textContent="STRECKE";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";}
     const mapSwitchButton=$("map-switch-button"),carButton=$("car-race-button");
     if(mapSwitchButton)mapSwitchButton.textContent=mode==="runner"?"↔ ZUR PARKOUR-MAP WECHSELN":"↔ ZUR LASER-RUN-MAP WECHSELN";
     if(carButton)carButton.textContent=mode==="car"?"↔ ZUR PARKOUR-MAP WECHSELN":"🏁 AUTORENNEN · BESTZEIT SCHLAGEN";
