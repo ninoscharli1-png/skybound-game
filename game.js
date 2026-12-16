@@ -271,6 +271,28 @@
     runnerGroup=new THREE.Group();scene.add(runnerGroup);
     runnerGroup.add(new THREE.HemisphereLight(0xd9efff,0x172438,2.1));
     const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-8,18,12);runnerGroup.add(sun);
+    // Colorful little houses stay beside the Laser Run track, never on it.
+    const houseColors=[0x2588b8,0xe65b83,0x37a88a,0x8d68c9,0xe6a33d,0x3e70bd,0xd65e45];
+    const windowColors=[0x8ff6ff,0xffe58a,0xffa9df];
+    for(let i=0;i<14;i++){
+      const z=4-i*13,center=runnerCurveX(z);
+      for(const side of [-1,1]){
+        const width=3.1+(i%3)*.45,depth=3.8+(i%2)*.55,height=4.8+(i*5%7);
+        const x=center+side*(9.5+width/2);
+        const color=houseColors[(i+(side===1?3:0))%houseColors.length];
+        const houseMat=new THREE.MeshStandardMaterial({color,roughness:.78,metalness:.08});
+        const house=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),houseMat);
+        house.position.set(x,height/2-.35,z);runnerGroup.add(house);
+        const roofMat=new THREE.MeshStandardMaterial({color:houseColors[(i+2)%houseColors.length],roughness:.7});
+        const roof=new THREE.Mesh(new THREE.ConeGeometry(width*.78,1.25,4),roofMat);
+        roof.rotation.y=Math.PI/4;roof.position.set(x,height+.25,z);runnerGroup.add(roof);
+        const windowMat=new THREE.MeshStandardMaterial({color:windowColors[i%windowColors.length],emissive:windowColors[i%windowColors.length],emissiveIntensity:.75});
+        for(let row=0;row<Math.max(1,Math.floor((height-1)/2.2));row++)for(const front of [-1,1]){
+          const pane=new THREE.Mesh(new THREE.BoxGeometry(.62,.78,.08),windowMat);
+          pane.position.set(x+(front===-1?-width*.23:width*.23),1.15+row*2.05,z+front*(depth/2+.045));runnerGroup.add(pane);
+        }
+      }
+    }
     const floorMat=mat(0x202c3c,.92),edgeMat=mat(0x36d9e8,.35);
     const dashMat=mat(0x91a9bb,.45);
     // The track is built from short sections following a winding center line.
@@ -389,6 +411,10 @@
     }
   }
   function setGameMode(mode){
+    // Switching maps cancels any active start countdown immediately.
+    countdownEndsAt=0;
+    const countdownOverlay=$("race-countdown");
+    if(countdownOverlay){countdownOverlay.hidden=true;countdownOverlay.classList.remove("go");}
     gameMode=mode;player.visible=mode!=="car";
     if(mode!=="car"){$("height-value").parentElement.querySelector("small").textContent="HÖHE";$("gem-value").parentElement.querySelector("small").textContent="KRISTALLE";$("level-value").parentElement.querySelector("small").textContent="STRECKE";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";}
     const mapSwitchButton=$("map-switch-button"),carButton=$("car-race-button");
