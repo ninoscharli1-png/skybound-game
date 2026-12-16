@@ -10,30 +10,30 @@
   // [x, height, z, island radius]
   const ROUTE = [
     [0,0,0,8.2],
-    [2.8,1.45,-1.1,1.9],
-    [5.1,2.9,-3.8,1.75],
-    [3.2,4.35,-6.4,1.72],
-    [-.4,5.75,-5.2,1.78],
-    [-3.8,7.2,-7.1,1.68],
-    [-5.2,8.65,-3.5,1.72],
-    [-2.1,10.1,-1.2,1.68],
-    [1.8,11.55,-3.1,1.7],
-    [4.9,13,-.7,1.66],
-    [2.3,14.45,2.7,1.65],
-    [-1.7,15.9,1.2,1.68],
-    [-4.9,17.35,3.8,1.62],
-    [-2.8,18.8,6.9,1.62],
-    [1.1,20.25,5.3,1.62],
-    [4.7,21.7,7.2,1.6],
-    [6.3,23.15,3.5,1.58],
-    [3.1,24.6,.7,1.58],
-    [-.9,26.05,2.5,1.56],
-    [-4.7,27.5,.1,1.55],
-    [-6.1,28.95,-3.7,1.55],
-    [-2.7,30.4,-6.4,1.52],
-    [1.3,31.85,-4.6,1.52],
-    [4.8,33.3,-7.1,1.5],
-    [1.2,34.75,-9.2,2.7]
+    [3,1.4,-1.2,1.95],
+    [5.8,2.85,-3.5,1.62],
+    [3.7,4.25,-6.5,1.82],
+    [.1,5.7,-7.5,1.55],
+    [-3.7,7.1,-5.9,1.78],
+    [-5.9,8.55,-2.3,1.58],
+    [-3.2,10,1.1,1.9],
+    [.8,11.45,2.2,1.58],
+    [4.3,12.9,.1,1.82],
+    [5.6,14.35,3.8,1.55],
+    [2.2,15.8,6.3,1.88],
+    [-1.8,17.25,5.1,1.55],
+    [-5.2,18.7,7.5,1.82],
+    [-6.2,20.15,11.4,1.55],
+    [-2.5,21.6,13.7,1.9],
+    [1.7,23.05,11.9,1.55],
+    [5.2,24.5,14.3,1.82],
+    [4,25.95,18.1,1.55],
+    [.2,27.4,20,1.88],
+    [-3.8,28.85,18,1.55],
+    [-5.5,30.3,21.9,1.82],
+    [-1.8,31.75,24.7,1.55],
+    [2.5,33.2,23.4,1.88],
+    [5,34.65,26.7,2.8]
   ];  const $ = id => document.getElementById(id);
   const mat = (color, roughness=.86) => new THREE.MeshStandardMaterial({color, roughness});
   const stage = $("game-stage"), overlay = $("game-overlay");
@@ -67,7 +67,7 @@
     mesh.instanceMatrix.needsUpdate=true;scene.add(mesh);
   }
   function buildWorld(){
-    scene=new THREE.Scene();scene.background=new THREE.Color(0x91bfd8);scene.fog=new THREE.Fog(0x91bfd8,48,122);
+    scene=new THREE.Scene();scene.background=new THREE.Color(0x8bbbd5);scene.fog=new THREE.Fog(0x8bbbd5,55,145);
     camera=new THREE.PerspectiveCamera(67,1,.1,190);
     renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
     renderer.setPixelRatio(Math.min(devicePixelRatio||1,CONFIG.maxPixelRatio));
@@ -75,10 +75,14 @@
     renderer.shadowMap.enabled=false;renderer.setSize(stage.clientWidth,stage.clientHeight,false);
     renderer.domElement.setAttribute("aria-label","Skybound 3D-Parkour-Spiel");renderer.domElement.tabIndex=0;
     stage.insertBefore(renderer.domElement,stage.firstChild);
-    scene.add(new THREE.HemisphereLight(0xeaf7ff,0x51483c,2));
+    scene.add(new THREE.HemisphereLight(0xeaf7ff,0x354354,2.25));
+    const glowLight=new THREE.PointLight(0x67d9ff,1.25,42);glowLight.position.set(0,18,5);scene.add(glowLight);
     const sun=new THREE.DirectionalLight(0xffe9c8,2.7);sun.position.set(-24,38,24);scene.add(sun);
     const fill=new THREE.DirectionalLight(0xa6d4ed,.55);fill.position.set(20,14,-18);scene.add(fill);
-    const grass=new THREE.MeshStandardMaterial({map:texture("#548f4e",900,37),roughness:.96});
+    const grass=new THREE.MeshStandardMaterial({map:texture("#548f4e",1100,37),roughness:.92});
+    const platformGreens=[0x548f4e,0x668f57,0x527f68,0x718e58,0x4c806e].map(color=>new THREE.MeshStandardMaterial({color,map:texture("#548f4e",420,color),roughness:.9}));
+    const crystalGlow=new THREE.MeshStandardMaterial({color:0x6beaff,metalness:.35,roughness:.18,emissive:0x087b9c,emissiveIntensity:1.1});
+    const runeGold=mat(0xf1c978,.42);
     const rock=new THREE.MeshStandardMaterial({map:texture("#76675b",700,86),roughness:1});
     const rockDark=mat(0x55504c,1),moss=mat(0x50764a,1),bark=mat(0x70482f,1);
     const leaf=mat(0x28754a,1),leaf2=mat(0x4b9856,1),gold=mat(0xffd36b,.35);
@@ -88,12 +92,21 @@
       const [x,y,z,r]=p,group=new THREE.Group();group.position.set(x,y,z);
       const side=new THREE.Mesh(new THREE.CylinderGeometry(r*.98,r*.48,1.65,28,3),rock);
       side.position.y=-.83;group.add(side);
-      const top=new THREE.Mesh(new THREE.CircleGeometry(r*.98,32),grass);
+      const top=new THREE.Mesh(new THREE.CircleGeometry(r*.98,40),i===0?grass:platformGreens[i%platformGreens.length]);
       top.rotation.x=-Math.PI/2;top.position.y=.008;group.add(top);
-      const rim=new THREE.Mesh(new THREE.TorusGeometry(r*.94,.035,5,32),moss);
+      const rim=new THREE.Mesh(new THREE.TorusGeometry(r*.94,.045,6,40),i%4===0?runeGold:moss);
       rim.rotation.x=Math.PI/2;rim.position.y=.012;group.add(rim);
       scene.add(group);
       platforms.push({x,y,z,radius:r,top:y,bottom:y-1.66,index:i});
+      if(i>0&&i%3===0){
+        const halo=new THREE.Mesh(new THREE.TorusGeometry(r*.66,.025,5,36),crystalGlow);
+        halo.rotation.x=Math.PI/2;halo.position.set(x,y+.025,z);scene.add(halo);
+      }
+      if(i>0&&i%4===2){
+        const marker=new THREE.Group();marker.position.set(x+r*.56,y+.12,z-r*.48);
+        const shard=new THREE.Mesh(new THREE.OctahedronGeometry(.22),crystalGlow);shard.scale.set(.65,1.65,.65);marker.add(shard);
+        const base=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,.12,7),runeGold);base.position.y=-.12;marker.add(base);scene.add(marker);
+      }
       for(let k=0;k<3;k++){const a=i*2.4+k*2.1,rr=r*(.48+(k%2)*.24);rocks.push({x:x+Math.cos(a)*rr,y:y-.28-(k%2)*.28,z:z+Math.sin(a)*rr,s:.7+(k%3)*.18,ry:a});}
       for(let k=0;k<4;k++){const a=i*1.7+k*Math.PI/2,rr=r*(.68+(k%2)*.08);tufts.push({x:x+Math.cos(a)*rr,y:y+.04,z:z+Math.sin(a)*rr,ry:a});}
       if(i>1&&i<ROUTE.length-2&&i%5===2){
@@ -111,10 +124,20 @@
     addInstances(new THREE.ConeGeometry(.05,.25,4),leaf2,tufts);
     addInstances(new THREE.CylinderGeometry(.1,.15,1.25,6),bark,trunks);
     addInstances(new THREE.IcosahedronGeometry(.45,0),leaf,crowns);
-    const mountain=mat(0x7894a5,1);
-    for(let i=0;i<16;i++){const a=i*Math.PI*2/16,m=new THREE.Mesh(new THREE.ConeGeometry(5+i%3,15+i%4*3,7),mountain);m.position.set(Math.sin(a)*54,6+i%3*2,Math.cos(a)*54);scene.add(m);}
-    const cloudGeo=new THREE.SphereGeometry(1,8,6),cloudMat=new THREE.MeshLambertMaterial({color:0xfafcff,transparent:true,opacity:.82}),clouds=[];
-    for(let i=0;i<12;i++)for(let k=0;k<3;k++)clouds.push({x:Math.sin(i*2.31)*36+k*.7,y:(i*3.8)%57,z:Math.cos(i*2.31)*34,s:.9+(k%2)*.2});
+    const mountain=mat(0x718da4,1);
+    const farRidge=mat(0x9ab6c4,1);
+    for(let i=0;i<22;i++){
+      const a=i*Math.PI*2/22,dist=58+(i%4)*7;
+      const m=new THREE.Mesh(new THREE.ConeGeometry(5+i%4,17+i%5*3,7),i%3===0?farRidge:mountain);
+      m.position.set(Math.sin(a)*dist,5+i%4*2,Math.cos(a)*dist);scene.add(m);
+    }
+    const starGeo=new THREE.BufferGeometry(),starPositions=[];
+    for(let i=0;i<260;i++){const a=i*2.399,r=65+(i%7)*7;starPositions.push(Math.cos(a)*r,12+(i%19)*2.7,Math.sin(a)*r);}
+    starGeo.setAttribute("position",new THREE.Float32BufferAttribute(starPositions,3));
+    const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xe7f7ff,size:.22,transparent:true,opacity:.7}));
+    scene.add(stars);
+    const cloudGeo=new THREE.SphereGeometry(1,12,8),cloudMat=new THREE.MeshLambertMaterial({color:0xfafcff,transparent:true,opacity:.68}),clouds=[];
+    for(let i=0;i<18;i++)for(let k=0;k<4;k++)clouds.push({x:Math.sin(i*2.31)*43+k*1.15,y:(i*3.8)%63,z:Math.cos(i*2.31)*39,s:1.15+(k%2)*.32});
     addInstances(cloudGeo,cloudMat,clouds);
 
     buildPlayer();buildCrystals();buildShop();
