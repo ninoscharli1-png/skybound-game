@@ -390,12 +390,14 @@
   }
   function updateCarRace(dt){
     const steer=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
-    raceSteer+=(steer-raceSteer)*(1-Math.exp(-8*dt));
+    raceSteer+=(steer-raceSteer)*(1-Math.exp(-13*dt));
     raceSpeed=Math.min(52,raceSpeed+34*dt);
     if(keys.s||keys.arrowdown)raceSpeed=Math.max(0,raceSpeed-48*dt);else raceSpeed=Math.max(20,raceSpeed);
+    const boosted=performance.now()<boostUntil;
     raceDistance+=raceSpeed*dt;
     const z=-raceDistance,x=raceCurveX(z);
-    raceLateral=clamp(raceLateral+raceSteer*dt*(7+raceSpeed*.19),-34,34);
+    const steeringPower=boosted?1.5:1;
+    raceLateral=clamp(raceLateral+raceSteer*dt*(7+raceSpeed*.19)*steeringPower,-34,34);
     raceCar.position.x=raceLateral;
     raceCar.position.z=z;raceCar.position.y=.02;
     raceCar.rotation.y=-raceSteer*.28;
