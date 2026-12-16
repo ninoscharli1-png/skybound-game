@@ -8,8 +8,44 @@
   <title>SKYBOUND — Only Up Adventure</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js'"></script>
-  <script defer src="game.js"></script>
+  <script>
+    (function loadThree(sources) {
+      if (!sources.length) {
+        const status = document.getElementById("game-message");
+        if (status) status.textContent = "3D-Bibliothek konnte nicht geladen werden. Bitte Seite neu laden.";
+        const cover = document.getElementById("loading-cover");
+        if (cover) cover.hidden = true;
+        const error = document.getElementById("game-error");
+        if (error) {
+          error.hidden = false;
+          document.getElementById("game-error-copy").textContent = "Die 3D-Bibliothek ist nicht erreichbar. Prüfe deine Internetverbindung und lade die Seite neu.";
+        }
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = sources[0];
+      script.onload = function () {
+        const game = document.createElement("script");
+        game.src = "game.js";
+        game.onerror = function () {
+          const cover = document.getElementById("loading-cover");
+          if (cover) cover.hidden = true;
+          const error = document.getElementById("game-error");
+          if (error) {
+            error.hidden = false;
+            document.getElementById("game-error-copy").textContent = "Die Spieldatei konnte nicht geladen werden. Bitte lade die Seite neu.";
+          }
+        };
+        document.body.appendChild(game);
+      };
+      script.onerror = function () { loadThree(sources.slice(1)); };
+      document.head.appendChild(script);
+    })([
+      "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js",
+      "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
+      "https://unpkg.com/three@0.160.0/build/three.min.js"
+    ]);
+  </script>
 </head>
 <body>
   <div class="site-shell">
@@ -42,7 +78,8 @@
               <div class="hud-chip"><small>STRECKE</small><strong id="level-value">01 / 24</strong></div>
               <div class="hud-chip"><small>ZEIT</small><strong id="timer-value">00:00</strong></div>
             </div>
-            <div id="climb-prompt" class="climb-prompt">E DRÜCKEN · HOCHZIEHEN</div>\n            <div id="shop-prompt" class="climb-prompt" style="display:none;bottom:58px">F · SHOP · 3 KRISTALLE = FEDER-SPRUNG</div>
+            <div id="climb-prompt" class="climb-prompt">E DRÜCKEN · HOCHZIEHEN</div>
+            <div id="shop-prompt" class="climb-prompt" style="display:none;bottom:58px">F · SHOP · 3 KRISTALLE = FEDER-SPRUNG</div>
             <div id="game-overlay" class="game-overlay">
               <div class="overlay-content">
                 <div class="overlay-icon">↟</div>
