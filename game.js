@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const CONFIG = {
-    gravity: 22, jumpVelocity: 12.2, walkSpeed: 7.2, sprintSpeed: 10,
+    gravity: 22, jumpVelocity: 11.4, walkSpeed: 7.2, sprintSpeed: 10,
     playerHeight: 1.95, playerRadius: 0.27, cameraDistance: 7.2,
     cameraSensitivity: 0.004, climbReach: 2.35, climbDuration: 0.62,
     maxPixelRatio: 1.25
