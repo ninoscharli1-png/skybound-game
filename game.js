@@ -233,7 +233,25 @@
   function bindControls(){
     startButton.addEventListener("click",()=>{if(won){$("overlay-title").textContent="READY TO CLIMB?";$("overlay-copy").textContent="24 Plattformen. Keine Checkpoints. Ein Weg zum Gipfel.";startButton.textContent="SPIEL STARTEN ↗";}startGame();});
     restartButton.addEventListener("click",()=>{if(running){resetGame();say("Neustart – zurück zum Start!");}else startGame();});
-    $("fullscreen-button").addEventListener("click",async()=>{try{if(!document.fullscreenElement)await stage.requestFullscreen();else await document.exitFullscreen();}catch(_){say("Vollbild wird von diesem Browser nicht unterstützt.");}});
+    const fullscreenButton=$("fullscreen-button");
+    const isFullscreen=()=>Boolean(document.fullscreenElement||document.webkitFullscreenElement);
+    const enterFullscreen=()=>stage.requestFullscreen?stage.requestFullscreen():stage.webkitRequestFullscreen?stage.webkitRequestFullscreen():null;
+    const leaveFullscreen=()=>document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen?document.webkitExitFullscreen():null;
+    fullscreenButton.addEventListener("click",async()=>{
+      try{
+        if(!isFullscreen()){
+          const result=enterFullscreen();
+          if(!result){say("Vollbild wird von diesem Browser nicht unterstützt. Bitte nutze F11.");return;}
+          await result;
+        }else{
+          const result=leaveFullscreen();
+          if(result)await result;
+        }
+      }catch(_){say("Vollbild konnte nicht gestartet werden. Bitte nutze F11 oder erlaube Vollbild im Browser.");}
+    });
+    const updateFullscreenLabel=()=>{fullscreenButton.textContent=isFullscreen()?"⛶ Vollbild verlassen":"⛶ Vollbild";resizeRenderer();};
+    document.addEventListener("fullscreenchange",updateFullscreenLabel);
+    document.addEventListener("webkitfullscreenchange",updateFullscreenLabel);
     renderer.domElement.addEventListener("pointerdown",()=>{if(running&&document.pointerLockElement!==renderer.domElement){renderer.domElement.requestPointerLock?.();}});
     renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
     document.addEventListener("pointerlockchange",()=>{say(document.pointerLockElement===renderer.domElement?"Maussteuerung aktiv · ESC zum Freigeben.":"Klicke ins Spiel, um die Maussteuerung zu aktivieren.");});
