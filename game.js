@@ -28,7 +28,7 @@
   const gemValue = $("gem-value"), levelValue = $("level-value");
   let THREE, scene, camera, renderer, player, rig, platforms=[], crystals=[];
   let arms=[], legs=[], running=false, won=false, score=0, vy=0, grounded=true;
-  let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0;
+  let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0;
   let previousTime=0;
   const keys=Object.create(null);
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -136,7 +136,7 @@
   function resetGame(){
     player.position.set(ROUTE[0][0],ROUTE[0][1]+.02,ROUTE[0][2]);player.rotation.set(0,0,0);
     rig.rotation.set(0,0,0);rig.position.set(0,0,0);rig.scale.set(1,1,1);
-    yaw=0;pitch=.16;vy=0;grounded=true;climbAction=null;score=0;walkClock=0;landingClock=0;
+    yaw=0;pitch=.16;vy=0;grounded=true;climbAction=null;score=0;walkClock=0;landingClock=0;jumpVx=0;jumpVz=0;
     crystals.forEach(c=>{c.collected=false;c.mesh.visible=true;});
     climbPrompt.style.display="none";updateHUD();
   }
@@ -256,7 +256,7 @@
     renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
     document.addEventListener("pointerlockchange",()=>{say(document.pointerLockElement===renderer.domElement?"Maussteuerung aktiv · ESC zum Freigeben.":"Klicke ins Spiel, um die Maussteuerung zu aktivieren.");});
     document.addEventListener("mousemove",e=>{if(document.pointerLockElement!==renderer.domElement||!running)return;yaw-=e.movementX*CONFIG.cameraSensitivity;pitch=clamp(pitch+e.movementY*.003,-.12,.72);});
-    document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(running&&["w","a","s","d"," ","shift","arrowup","arrowdown","arrowleft","arrowright","e"].includes(k))e.preventDefault();if(k==="e"&&!e.repeat)beginClimb();keys[k]=true;if(k===" "&&!e.repeat&&running&&grounded&&!climbAction){vy=CONFIG.jumpVelocity;grounded=false;landingClock=0;}});
+    document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(running&&["w","a","s","d"," ","shift","arrowup","arrowdown","arrowleft","arrowright","e"].includes(k))e.preventDefault();if(k==="e"&&!e.repeat)beginClimb();keys[k]=true;if(k===" "&&!e.repeat&&running&&grounded&&!climbAction){\n      const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),r=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);\n      if(f||r){const n=Math.hypot(f,r),ff=f/n,rr=r/n;jumpVx=(-Math.sin(yaw)*ff+Math.cos(yaw)*rr)*4.4;jumpVz=(-Math.cos(yaw)*ff-Math.sin(yaw)*rr)*4.4;}\n      else{jumpVx=-Math.sin(yaw)*3.2;jumpVz=-Math.cos(yaw)*3.2;}\n      vy=CONFIG.jumpVelocity;grounded=false;landingClock=0;\n    }});
     document.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
     window.addEventListener("blur",()=>{Object.keys(keys).forEach(k=>keys[k]=false);});
     window.addEventListener("resize",resizeRenderer);
