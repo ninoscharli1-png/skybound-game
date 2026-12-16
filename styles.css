@@ -167,3 +167,20 @@ kbd{font:800 9px 'DM Sans',sans-serif;color:#eaf5ee;background:#273b4d;border:1p
 .race-countdown.go .countdown-label{color:#8bffcf}
 .race-countdown.go strong{font-size:clamp(100px,20vw,190px);color:#6dffad;-webkit-text-stroke:4px #fff;text-shadow:6px 7px 0 #087b69,0 0 34px #30ffc2}
 @keyframes countdown-pop{0%{transform:scale(1.7) rotate(-8deg);opacity:0}35%{opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+
+
+/* Audio settings dialog */
+.settings-modal{position:absolute;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;padding:16px;background:#050b13df;backdrop-filter:blur(9px)}
+.settings-modal[hidden]{display:none!important}
+.settings-panel{width:min(520px,100%);padding:24px;border:1px solid #5b7890;border-radius:16px;background:linear-gradient(145deg,#1a3048,#0d1929);box-shadow:0 25px 90px #000b}
+.settings-header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:22px}
+.settings-header h2{font-family:'Barlow Condensed',sans-serif;font-size:36px;letter-spacing:1px;margin:4px 0}
+.settings-header p{margin:0;color:#aebdcb;font-size:12px}
+.sound-setting{display:grid;grid-template-columns:1fr minmax(100px,1.15fr) 42px;gap:12px;align-items:center;padding:15px 0;border-top:1px solid #ffffff20;color:#f3f7fb}
+.sound-setting span{display:flex;flex-direction:column;gap:4px}
+.sound-setting strong{font-size:12px}.sound-setting small{font-size:10px;color:#9eafbd}
+.sound-setting input{width:100%;accent-color:#9cebc4;cursor:pointer}
+.sound-setting output{font-size:12px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;color:#b6edce}
+.settings-hint{margin:18px 0 0;color:#9eafbd;font-size:10px}
+.game-stage:fullscreen .settings-modal,.game-stage:-webkit-full-screen .settings-modal{position:absolute;inset:0;z-index:10000}
+@media(max-width:560px){.settings-panel{padding:17px}.settings-header h2{font-size:30px}.sound-setting{grid-template-columns:1fr 1fr 38px;gap:8px}.sound-setting strong{font-size:11px}.sound-setting small{font-size:9px}}
