@@ -395,10 +395,10 @@
     if(keys.s||keys.arrowdown)raceSpeed=Math.max(0,raceSpeed-48*dt);else raceSpeed=Math.max(20,raceSpeed);
     raceDistance+=raceSpeed*dt;
     const z=-raceDistance,x=raceCurveX(z);
-    raceLateral=clamp(raceLateral+raceSteer*dt*(7+raceSpeed*.19),-6.8,6.8);
-    raceCar.position.x=x+raceLateral;
+    raceLateral=clamp(raceLateral+raceSteer*dt*(7+raceSpeed*.19),-34,34);
+    raceCar.position.x=raceLateral;
     raceCar.position.z=z;raceCar.position.y=.02;
-    raceCar.rotation.y=-Math.atan2(raceCurveX(z-.8)-x,.8)-raceSteer*.2;
+    raceCar.rotation.y=-raceSteer*.28;
     raceCar.rotation.z=-raceSteer*.075;raceCar.position.y=.02+Math.sin(performance.now()*.012)*.018*(raceSpeed/30);
     for(const pad of raceBoostPads){if(!pad.used&&Math.abs(z-pad.z)<2.1&&Math.abs(raceCar.position.x-pad.x)<5.1){pad.used=true;raceSpeed=Math.min(58,raceSpeed+19);say("BOOST! Turbo-Schub!");}}
     for(const obstacle of raceObstacles){
