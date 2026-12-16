@@ -198,41 +198,54 @@
     }
   }
 
+  function runnerCurveX(z){
+    const progress=(8-z)/184;
+    return Math.sin(progress*Math.PI*2.15)*2.35+Math.sin(progress*Math.PI*4.1)*.75;
+  }
   function buildRunnerMap(){
     if(runnerGroup)return;
     runnerGroup=new THREE.Group();scene.add(runnerGroup);
     runnerGroup.add(new THREE.HemisphereLight(0xd9efff,0x172438,2.1));
     const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-8,18,12);runnerGroup.add(sun);
     const floorMat=mat(0x202c3c,.92),edgeMat=mat(0x36d9e8,.35);
-    const floor=new THREE.Mesh(new THREE.BoxGeometry(13,.5,190),floorMat);floor.position.set(0,-.28,-82);runnerGroup.add(floor);
-    const sideGeo=new THREE.BoxGeometry(.16,.06,190);
-    for(const x of [-6.35,6.35]){const edge=new THREE.Mesh(sideGeo,edgeMat);edge.position.set(x,.02,-82);runnerGroup.add(edge);}
     const dashMat=mat(0x91a9bb,.45);
-    for(let z=8;z>-178;z-=8){const dash=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,2.2),dashMat);dash.position.set(0,.015,z);runnerGroup.add(dash);}
+    // The track is built from short sections following a winding center line.
+    for(let z=9;z>-188;z-=2){
+      const center=runnerCurveX(z);
+      const floor=new THREE.Mesh(new THREE.BoxGeometry(11.5,.5,2.15),floorMat);
+      floor.position.set(center,-.28,z-1);runnerGroup.add(floor);
+      for(const side of [-1,1]){
+        const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,.09,2.15),edgeMat);
+        rail.position.set(center+side*5.65,.02,z-1);runnerGroup.add(rail);
+      }
+      if(Math.round(z/2)%4===0){
+        const dash=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,1.1),dashMat);
+        dash.position.set(center,.015,z-1);runnerGroup.add(dash);
+      }
+    }
     const towerMat=mat(0x344b62,.8),windowMat=new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0x9c6426,emissiveIntensity:.55});
     for(let side of [-1,1])for(let i=0;i<13;i++){
       const z=8-i*14,h=8+(i%4)*4,w=2.5+(i%3)*.7;
-      const tower=new THREE.Mesh(new THREE.BoxGeometry(w,h,3.2),towerMat);tower.position.set(side*(10+(i%2)*2),h/2-0.25,z);runnerGroup.add(tower);
-      const win=new THREE.Mesh(new THREE.BoxGeometry(.75,1.05,.08),windowMat);win.position.set(side*(10+(i%2)*2),h*.58,z-1.64);runnerGroup.add(win);
+      const tower=new THREE.Mesh(new THREE.BoxGeometry(w,h,3.2),towerMat);tower.position.set(side*(12+(i%2)*2),h/2-0.25,z);runnerGroup.add(tower);
+      const win=new THREE.Mesh(new THREE.BoxGeometry(.75,1.05,.08),windowMat);win.position.set(side*(12+(i%2)*2),h*.58,z-1.64);runnerGroup.add(win);
     }
     const postMat=mat(0x60778a,.55),laserMat=new THREE.MeshStandardMaterial({color:0xff315d,emissive:0xff174b,emissiveIntensity:2.4});
     runnerGates=[];
-    for(let i=0;i<11;i++){
-      const z=-14-i*14, gap=(i%2===0?-2.45:2.45), beamY=i%3===1?1.45:.78;
+    for(let i=0;i<15;i++){
+      const z=-12-i*10.5,center=runnerCurveX(z),gap=center+(i%2===0?-2.35:2.35),beamY=i%3===1?1.45:.78;
       for(const side of [-1,1]){
-        const post=new THREE.Mesh(new THREE.BoxGeometry(.22,2.8,.22),postMat);post.position.set(side*5.9,1.15,z);runnerGroup.add(post);
+        const post=new THREE.Mesh(new THREE.BoxGeometry(.22,2.8,.22),postMat);post.position.set(center+side*5.25,1.15,z);runnerGroup.add(post);
       }
-      // Two glowing laser segments leave a safe opening that alternates sides.
       for(const side of [-1,1]){
-        const start=side===-1?-5.8:gap+1.25,end=side===-1?gap-1.25:5.8;
+        const start=side===-1?center-5.15:gap+.92,end=side===-1?gap-.92:center+5.15;
         const width=end-start;if(width<=0)continue;
         const beam=new THREE.Mesh(new THREE.BoxGeometry(width,.12,.12),laserMat);beam.position.set((start+end)/2,beamY,z);runnerGroup.add(beam);
       }
-      const glow=new THREE.Mesh(new THREE.BoxGeometry(2.25,.035,.22),edgeMat);glow.position.set(gap,.08,z);runnerGroup.add(glow);
+      const glow=new THREE.Mesh(new THREE.BoxGeometry(1.75,.035,.22),edgeMat);glow.position.set(gap,.08,z);runnerGroup.add(glow);
       runnerGates.push({z,gap,beamY});
     }
     const finishMat=mat(0xffd36b,.35);
-    const finish=new THREE.Mesh(new THREE.TorusGeometry(2.4,.16,8,32),finishMat);finish.position.set(0,1.6,-166);runnerGroup.add(finish);
+    const finish=new THREE.Mesh(new THREE.TorusGeometry(2.1,.16,8,32),finishMat);finish.position.set(runnerCurveX(-176),1.6,-176);runnerGroup.add(finish);
   }
   function setGameMode(mode){
     gameMode=mode;
@@ -257,39 +270,42 @@
     running=false;won=false;resetGame();overlay.hidden=false;
   }
   function updateRunner(dt){
+    const oldZ=player.position.z,oldCenter=runnerCurveX(oldZ);
     const strafe=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
-    const targetStrafe=strafe*CONFIG.walkSpeed;
-    runnerStrafeVelocity+=(targetStrafe-runnerStrafeVelocity)*Math.min(1,dt*12);
-    player.position.x=clamp(player.position.x+runnerStrafeVelocity*dt,-5.25,5.25);
-    if((player.position.x<=-5.25&&runnerStrafeVelocity<0)||(player.position.x>=5.25&&runnerStrafeVelocity>0))runnerStrafeVelocity=0;
-    player.position.z-=9.5*dt;
-    player.position.y=0;
-    player.rotation.y=0;
-    // One jump per key press, with a smooth arc and enough airtime for low lasers.
+    const targetStrafe=strafe*CONFIG.walkSpeed*1.12;
+    runnerStrafeVelocity+=(targetStrafe-runnerStrafeVelocity)*Math.min(1,dt*10);
+    player.position.z-=11.5*dt;
+    const newCenter=runnerCurveX(player.position.z);
+    player.position.x+=newCenter-oldCenter+runnerStrafeVelocity*dt;
+    const relativeX=player.position.x-newCenter;
+    if(relativeX<-4.65){player.position.x=newCenter-4.65;if(runnerStrafeVelocity<0)runnerStrafeVelocity=0;}
+    if(relativeX>4.65){player.position.x=newCenter+4.65;if(runnerStrafeVelocity>0)runnerStrafeVelocity=0;}
+    player.position.y=0;player.rotation.y=0;
+    // One jump per key press, with a slightly tighter timing window.
     if(keys[" "]&&runnerJumpArmed&&!runnerJumping&&runnerJumpCooldown<=0){
-      runnerJumping=true;runnerJumpStart=performance.now();runnerJumpCooldown=.55;runnerJumpArmed=false;
+      runnerJumping=true;runnerJumpStart=performance.now();runnerJumpCooldown=.72;runnerJumpArmed=false;
     }
     if(runnerJumpCooldown>0)runnerJumpCooldown=Math.max(0,runnerJumpCooldown-dt);
     if(runnerJumping){
-      const t=(performance.now()-runnerJumpStart)/900;
+      const t=(performance.now()-runnerJumpStart)/820;
       if(t>=1)runnerJumping=false;
-      else player.position.y=Math.sin(Math.PI*t)*1.85;
+      else player.position.y=Math.sin(Math.PI*t)*1.75;
     }
     for(const gate of runnerGates){
-      const inBeamLane=Math.abs(player.position.x-gate.gap)>1.35;
+      const inBeamLane=Math.abs(player.position.x-gate.gap)>.98;
       const overlapsBeam=player.position.y<gate.beamY+.16&&player.position.y+CONFIG.playerHeight>gate.beamY-.16;
       if(inBeamLane&&overlapsBeam&&Math.abs(player.position.z-gate.z)<.48){
-        finishFall();say(gate.beamY>1?"Zu hoher Laser! Weiche mit A/D aus.":"Vom Laser getroffen! Springe über niedrige Laser.");return;
+        finishFall();say(gate.beamY>1?"Hoher Laser! Weiche rechtzeitig mit A/D aus.":"Laser getroffen! Springe im richtigen Moment.");return;
       }
     }
     heightValue.textContent=Math.max(0,Math.floor(-player.position.z))+" m";
-    levelValue.textContent=Math.min(11,Math.max(1,Math.floor((-player.position.z)/14)+1)).toString().padStart(2,"0")+" / 11";
+    levelValue.textContent=Math.min(15,Math.max(1,Math.floor((-player.position.z-2)/10.5)+1)).toString().padStart(2,"0")+" / 15";
     const elapsed=Math.max(0,Math.floor((performance.now()-runStartTime)/1000));
     timerValue.textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");
-    if(player.position.z<-166){
+    if(player.position.z<-176){
       running=false;won=true;timerEndTime=performance.now();
       $("overlay-title").textContent="LASER RUN COMPLETE!";
-      $("overlay-copy").textContent="Geschafft! Du bist durch den Laser-Parcours gekommen.";
+      $("overlay-copy").textContent="Geschafft! Du hast alle 15 Kurven und Laser überwunden.";
       startButton.textContent="NOCHMAL SPIELEN ↗";overlay.hidden=false;say("Laser Run geschafft!");
     }
   }
