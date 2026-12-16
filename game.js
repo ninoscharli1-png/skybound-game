@@ -45,6 +45,7 @@
   let arms=[], legs=[], running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0;
   let previousTime=0, runStartTime=0, timerEndTime=null, boostUntil=0;
+  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpUntil=0, runnerJumpCooldown=0;
   const keys=Object.create(null);
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const smooth=t=>t*t*(3-2*t);
@@ -141,6 +142,7 @@
     addInstances(cloudGeo,cloudMat,clouds);
 
     buildCity();buildPlayer();buildCrystals();buildShop();
+    parkourObjects=scene.children.filter(object=>object!==player);
     if (window.ResizeObserver) new ResizeObserver(resizeRenderer).observe(stage);
     else window.addEventListener("resize", resize);
   }
@@ -193,6 +195,90 @@
       pole.position.set(x,groundY+1.55,z);scene.add(pole);
       const bulb=new THREE.Mesh(new THREE.SphereGeometry(.19,8,6),lampMat);
       bulb.position.set(x,groundY+3.15,z);scene.add(bulb);
+    }
+  }
+
+  function buildRunnerMap(){
+    if(runnerGroup)return;
+    runnerGroup=new THREE.Group();scene.add(runnerGroup);
+    runnerGroup.add(new THREE.HemisphereLight(0xd9efff,0x172438,2.1));
+    const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-8,18,12);runnerGroup.add(sun);
+    const floorMat=mat(0x202c3c,.92),edgeMat=mat(0x36d9e8,.35);
+    const floor=new THREE.Mesh(new THREE.BoxGeometry(13,.5,190),floorMat);floor.position.set(0,-.28,-82);runnerGroup.add(floor);
+    const sideGeo=new THREE.BoxGeometry(.16,.06,190);
+    for(const x of [-6.35,6.35]){const edge=new THREE.Mesh(sideGeo,edgeMat);edge.position.set(x,.02,-82);runnerGroup.add(edge);}
+    const dashMat=mat(0x91a9bb,.45);
+    for(let z=8;z>-178;z-=8){const dash=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,2.2),dashMat);dash.position.set(0,.015,z);runnerGroup.add(dash);}
+    const towerMat=mat(0x344b62,.8),windowMat=new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0x9c6426,emissiveIntensity:.55});
+    for(let side of [-1,1])for(let i=0;i<13;i++){
+      const z=8-i*14,h=8+(i%4)*4,w=2.5+(i%3)*.7;
+      const tower=new THREE.Mesh(new THREE.BoxGeometry(w,h,3.2),towerMat);tower.position.set(side*(10+(i%2)*2),h/2-0.25,z);runnerGroup.add(tower);
+      const win=new THREE.Mesh(new THREE.BoxGeometry(.75,1.05,.08),windowMat);win.position.set(side*(10+(i%2)*2),h*.58,z-1.64);runnerGroup.add(win);
+    }
+    const postMat=mat(0x60778a,.55),laserMat=new THREE.MeshStandardMaterial({color:0xff315d,emissive:0xff174b,emissiveIntensity:2.4});
+    runnerGates=[];
+    for(let i=0;i<11;i++){
+      const z=-14-i*14, gap=(i%2===0?-2.45:2.45), beamY=i%3===1?1.45:.78;
+      for(const side of [-1,1]){
+        const post=new THREE.Mesh(new THREE.BoxGeometry(.22,2.8,.22),postMat);post.position.set(side*5.9,1.15,z);runnerGroup.add(post);
+      }
+      // Two glowing laser segments leave a safe opening that alternates sides.
+      for(const side of [-1,1]){
+        const start=side===-1?-5.8:gap+1.25,end=side===-1?gap-1.25:5.8;
+        const width=end-start;if(width<=0)continue;
+        const beam=new THREE.Mesh(new THREE.BoxGeometry(width,.12,.12),laserMat);beam.position.set((start+end)/2,beamY,z);runnerGroup.add(beam);
+      }
+      const glow=new THREE.Mesh(new THREE.BoxGeometry(2.25,.035,.22),edgeMat);glow.position.set(gap,.08,z);runnerGroup.add(glow);
+      runnerGates.push({z,gap,beamY});
+    }
+    const finishMat=mat(0xffd36b,.35);
+    const finish=new THREE.Mesh(new THREE.TorusGeometry(2.4,.16,8,32),finishMat);finish.position.set(0,1.6,-166);runnerGroup.add(finish);
+  }
+  function setGameMode(mode){
+    gameMode=mode;
+    if(mode==="runner"){
+      buildRunnerMap();parkourObjects.forEach(object=>object.visible=false);runnerGroup.visible=true;
+      $("overlay-title").textContent="LASER RUN";
+      $("overlay-copy").textContent="Laufe automatisch geradeaus und weiche den Lasern mit A und D aus. Leertaste hilft beim Springen.";
+      startButton.textContent="LASER-RUN STARTEN ↗";
+      $("game-heading")?.querySelector("h2 span")?.replaceChildren(document.createTextNode("— Laser Run"));
+      say("Laser Run: A/D zum Ausweichen, Leertaste zum Springen.");
+    }else{
+      if(runnerGroup)runnerGroup.visible=false;
+      parkourObjects.forEach(object=>object.visible=true);
+      $("overlay-title").textContent="READY TO CLIMB?";
+      $("overlay-copy").textContent="24 Plattformen. Keine Checkpoints. Ein Weg zum Gipfel.";
+      startButton.textContent="SPIEL STARTEN ↗";
+      $("game-heading")?.querySelector("h2 span")?.replaceChildren(document.createTextNode("— Summit Run"));
+      say("Summit Run ausgewählt.");
+    }
+    running=false;won=false;resetGame();overlay.hidden=false;
+  }
+  function updateRunner(dt){
+    const strafe=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+    player.position.x=clamp(player.position.x+strafe*CONFIG.walkSpeed*dt,-5.25,5.25);
+    player.position.z-=9.5*dt;
+    player.position.y=0;
+    player.rotation.y=0;
+    runnerGroup.children.forEach(object=>{if(object.material&&object.material.emissive&&object.geometry&&object.geometry.type==="BoxGeometry"){}});
+    for(const gate of runnerGates){
+      if(Math.abs(player.position.z-gate.z)<.48&&Math.abs(player.position.x-gate.gap)>1.35){
+        finishFall();say("Vom Laser getroffen! Versuch es nochmal.");return;
+      }
+    }
+    if(keys[" "]&&!runnerJumping&&runnerJumpCooldown<=0){runnerJumping=true;runnerJumpUntil=performance.now()+620;runnerJumpCooldown=.85;}
+    if(runnerJumping&&performance.now()>runnerJumpUntil)runnerJumping=false;
+    if(runnerJumpCooldown>0)runnerJumpCooldown=Math.max(0,runnerJumpCooldown-dt);
+    if(runnerJumping)player.position.y=.75;
+    heightValue.textContent=Math.max(0,Math.floor(-player.position.z))+" m";
+    levelValue.textContent=Math.min(11,Math.max(1,Math.floor((-player.position.z)/14)+1)).toString().padStart(2,"0")+" / 11";
+    const elapsed=Math.max(0,Math.floor((performance.now()-runStartTime)/1000));
+    timerValue.textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");
+    if(player.position.z<-166){
+      running=false;won=true;timerEndTime=performance.now();
+      $("overlay-title").textContent="LASER RUN COMPLETE!";
+      $("overlay-copy").textContent="Geschafft! Du bist durch den Laser-Parcours gekommen.";
+      startButton.textContent="NOCHMAL SPIELEN ↗";overlay.hidden=false;say("Laser Run geschafft!");
     }
   }
   function buildPlayer(){
@@ -263,8 +349,10 @@
     levelValue.textContent=String(Math.min(24,current+1)).padStart(2,"0")+" / 24";
   }
   function resetGame(){
-    runStartTime=performance.now();timerEndTime=null;boostUntil=0;
-    player.position.set(ROUTE[0][0],ROUTE[0][1]+.02,ROUTE[0][2]);player.rotation.set(0,0,0);
+    runStartTime=performance.now();timerEndTime=null;boostUntil=0;runnerJumping=false;runnerJumpCooldown=0;
+    player.position.set(ROUTE[0][0],ROUTE[0][1]+.02,ROUTE[0][2]);
+    if(gameMode==="runner")player.position.set(0,.02,0);
+    player.rotation.set(0,0,0);
     rig.rotation.set(0,0,0);rig.position.set(0,0,0);rig.scale.set(1,1,1);
     yaw=0;pitch=.16;vy=0;grounded=true;climbAction=null;score=0;walkClock=0;landingClock=0;jumpVx=0;jumpVz=0;
     crystals.forEach(c=>{c.collected=false;c.mesh.visible=true;});
@@ -327,7 +415,9 @@
   function gameLoop(time){
     requestAnimationFrame(gameLoop);const frameDt=Math.min((time-previousTime)/1000,.035);previousTime=time;
     if(running){
-      if(climbAction){
+      if(gameMode==="runner"){
+        updateRunner(frameDt);
+      }else if(climbAction){
         climbAction.time+=frameDt;const t=clamp(climbAction.time/climbAction.duration,0,1);
         player.position.lerpVectors(climbAction.from,climbAction.to,smooth(t));
         if(t>=1){player.position.copy(climbAction.to);climbAction=null;vy=0;grounded=true;landingClock=.2;say("Oben angekommen!");}
@@ -359,11 +449,12 @@
       }
       updateHUD();animateCharacter(frameDt);
     }
-    const target=new THREE.Vector3(player.position.x,player.position.y+1.25,player.position.z),d=CONFIG.cameraDistance,h=Math.cos(pitch)*d;
+    const target=new THREE.Vector3(player.position.x,player.position.y+1.25,player.position.z),d=gameMode==="runner"?9:CONFIG.cameraDistance,h=Math.cos(pitch)*d;
     const desired=new THREE.Vector3(target.x+Math.sin(yaw)*h,target.y+Math.sin(pitch)*d+1,target.z+Math.cos(yaw)*h);
     camera.position.lerp(desired,1-Math.exp(-8*frameDt));camera.lookAt(target);renderer.render(scene,camera);
   }
   function bindControls(){
+    $("map-switch-button").addEventListener("click",()=>setGameMode(gameMode==="parkour"?"runner":"parkour"));
     startButton.addEventListener("click",()=>{if(won){$("overlay-title").textContent="READY TO CLIMB?";$("overlay-copy").textContent="24 Plattformen. Keine Checkpoints. Ein Weg zum Gipfel.";startButton.textContent="SPIEL STARTEN ↗";}startGame();});
     restartButton.addEventListener("click",()=>{if(running){resetGame();say("Neustart – zurück zum Start!");}else startGame();});
     const fullscreenButton=$("fullscreen-button");
