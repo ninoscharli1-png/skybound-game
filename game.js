@@ -471,7 +471,7 @@
     heightValue.textContent=Math.floor(raceDistance)+" m";levelValue.textContent=Math.min(100,Math.floor(raceDistance/8))+"%";
     timerValue.textContent=elapsed.toFixed(2)+" s";gemValue.textContent=raceBest?raceBest.toFixed(2)+" s":"—";
     if(raceDistance>=800){
-      running=false;won=true;timerEndTime=performance.now();
+      setEngineSound(false);running=false;won=true;timerEndTime=performance.now();
       const result=(timerEndTime-runStartTime)/1000,record=!raceBest||result<raceBest;
       if(record){raceBest=result;try{localStorage.setItem("skybound-car-best",String(raceBest));}catch(_){}}
       $("overlay-title").textContent=record?"NEUER BESTZEIT-REKORD!":"RENNEN GESCHAFFT!";
@@ -898,7 +898,7 @@
         jumpBufferedUntil=performance.now()+140;
         if(grounded||performance.now()<coyoteUntil){
           vy=CONFIG.jumpVelocity*(performance.now()<boostUntil?1.4:1);
-          grounded=false;jumpBufferedUntil=0;landingClock=0;
+          grounded=false;jumpBufferedUntil=0;landingClock=0;playJumpSound();
         }
       }
     });
