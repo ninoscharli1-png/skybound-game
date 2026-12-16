@@ -385,21 +385,74 @@
   }
   function buildPlayer(){
     player=new THREE.Group();rig=new THREE.Group();player.add(rig);scene.add(player);
-    const hoodie=mat(0x286f91),hoodDark=mat(0x17465d),skin=mat(0xe5b58f),hair=mat(0x30251f),pants=mat(0x29364c),shoes=mat(0xf0eee7),orange=mat(0xe37b42);playerMaterials={hoodie,pants,pack:orange};
-    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.7,4,8),hoodie);torso.position.y=1.05;rig.add(torso);rig.userData.torso=torso;
-    const hood=new THREE.Mesh(new THREE.SphereGeometry(.37,12,10),hoodDark);hood.position.set(0,1.65,.12);hood.scale.set(1,.8,.85);rig.add(hood);
-    const head=new THREE.Mesh(new THREE.SphereGeometry(.28,14,10),skin);head.position.y=1.79;rig.add(head);
-    const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.3,12,8),hair);hairCap.scale.y=.5;hairCap.position.set(0,1.98,.02);rig.add(hairCap);
+    const hoodie=mat(0x286f91,.72),hoodDark=mat(0x17465d,.88),skin=mat(0xe5b58f,.78),hair=mat(0x30251f,.9),pants=mat(0x29364c,.82),shoes=mat(0xf0eee7,.48),orange=mat(0xe37b42,.68);
+    const trim=mat(0x9bd8d1,.55),dark=mat(0x142432,.8),sole=mat(0x202a32,.9),lace=mat(0xffffff,.55);
+    playerMaterials={hoodie,pants,pack:orange};
+    const sphere=(parent,material,pos,scale,segments=12)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,segments,Math.max(8,segments-2)),material);m.position.set(...pos);m.scale.set(...scale);parent.add(m);return m;};
+    const box=(parent,material,size,pos)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(...size),material);m.position.set(...pos);parent.add(m);return m;};
+    const link=(parent,material,a,b,radius,radial=8)=>{const av=new THREE.Vector3(...a),bv=new THREE.Vector3(...b),delta=bv.clone().sub(av),m=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,delta.length(),radial),material);m.position.copy(av.add(bv).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());parent.add(m);return m;};
+
+    // Layered hoodie torso with pocket, zipper, drawstrings and reinforced seams.
+    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.7,5,12),hoodie);torso.position.y=1.05;rig.add(torso);rig.userData.torso=torso;
+    const hood=new THREE.Mesh(new THREE.SphereGeometry(.37,16,12),hoodDark);hood.position.set(0,1.65,.12);hood.scale.set(1,.8,.85);rig.add(hood);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.28,18,14),skin);head.position.y=1.79;rig.add(head);
+    const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),hair);hairCap.scale.set(1,.53,.96);hairCap.position.set(0,1.99,.015);rig.add(hairCap);
+    // Hair fringe and side locks.
+    sphere(rig,hair,[0,1.91,-.235],[.23,.105,.09],12);
+    sphere(rig,hair,[-.235,1.82,-.04],[.075,.19,.09],10);
+    sphere(rig,hair,[.235,1.82,-.04],[.075,.19,.09],10);
+    // Face details sit on the forward (-Z) side.
+    const eye=mat(0x20242a,.35),white=mat(0xf8f4e9,.3),mouth=mat(0x854c43,.7);
+    sphere(rig,white,[-.095,1.81,-.247],[.044,.035,.018],10);
+    sphere(rig,white,[.095,1.81,-.247],[.044,.035,.018],10);
+    sphere(rig,eye,[-.095,1.81,-.265],[.019,.025,.012],8);
+    sphere(rig,eye,[.095,1.81,-.265],[.019,.025,.012],8);
+    link(rig,hair,[-.14,1.87,-.25],[-.055,1.88,-.26],.018,6);
+    link(rig,hair,[.055,1.88,-.26],[.14,1.87,-.25],.018,6);
+    sphere(rig,skin,[0,1.745,-.28],[.035,.035,.035],8);
+    link(rig,mouth,[-.055,1.695,-.267],[.055,1.695,-.267],.012,6);
+
+    // Backpack, shoulder straps and orange details.
     const pack=new THREE.Mesh(new THREE.BoxGeometry(.52,.65,.28),orange);pack.position.set(0,1.07,.41);rig.add(pack);
+    box(rig,dark,[.36,.38,.035],[0,1.1,.565]);
+    box(rig,trim,[.17,.045,.025],[0,1.28,.59]);
+    [-1,1].forEach(side=>{
+      link(rig,orange,[side*.29,1.53,-.13],[side*.2,.83,-.29],.052,8);
+      sphere(rig,trim,[side*.29,1.52,-.13],[.065,.065,.035],8);
+    });
+    box(rig,hoodDark,[.38,.18,.035],[0,.79,-.335]);
+    box(rig,trim,[.035,.68,.025],[0,1.05,-.382]);
+    for(const side of [-1,1]){
+      link(rig,trim,[side*.055,1.47,-.385],[side*.065,1.28,-.39],.012,6);
+      sphere(rig,orange,[side*.065,1.27,-.39],[.025,.025,.018],8);
+    }
+    // Arms with shoulder pads, cuffs and hands.
     arms=[];legs=[];
     for(const side of [-1,1]){
       const arm=new THREE.Group();arm.position.set(side*.44,1.36,0);rig.add(arm);
-      const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.135,.48,4,7),hoodie);sleeve.position.y=-.34;arm.add(sleeve);
-      const hand=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),skin);hand.position.y=-.72;arm.add(hand);arms.push(arm);
+      sphere(arm,hoodDark,[0,.02,0],[.16,.17,.16],10);
+      const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.135,.48,5,10),hoodie);sleeve.position.y=-.34;arm.add(sleeve);
+      const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.115,.125,.09,10),trim);cuff.position.y=-.61;arm.add(cuff);
+      const hand=new THREE.Mesh(new THREE.SphereGeometry(.12,12,9),skin);hand.position.y=-.72;arm.add(hand);
+      sphere(arm,skin,[0,-.78,-.045],[.075,.055,.09],8);
+      arms.push(arm);
       const leg=new THREE.Group();leg.position.set(side*.19,.66,0);rig.add(leg);
-      const trouser=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.43,4,7),pants);trouser.position.y=-.29;leg.add(trouser);
-      const shoe=new THREE.Mesh(new THREE.BoxGeometry(.31,.16,.43),shoes);shoe.position.set(0,-.61,-.07);leg.add(shoe);legs.push(leg);
+      const trouser=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.43,5,10),pants);trouser.position.y=-.29;leg.add(trouser);
+      // Cargo pocket and stitched knee panel.
+      box(leg,dark,[.19,.19,.045],[side*.025,-.22,-.139]);
+      box(leg,trim,[.13,.018,.012],[side*.025,-.13,-.165]);
+      box(leg,hoodDark,[.22,.13,.035],[0,-.47,-.13]);
+      const shoe=new THREE.Group();shoe.position.set(0,-.61,-.07);leg.add(shoe);
+      box(shoe,sole,[.33,.09,.46],[0,-.035,-.015]);
+      const upper=new THREE.Mesh(new THREE.BoxGeometry(.31,.16,.42),shoes);upper.position.set(0,.035,-.015);shoe.add(upper);
+      box(shoe,orange,[.315,.035,.09],[0,.025,-.17]);
+      for(let laceIndex=0;laceIndex<3;laceIndex++)link(shoe,lace,[-.075,.12,-.13+laceIndex*.09],[.075,.12,-.13+laceIndex*.09],.009,5);
+      legs.push(leg);
     }
+    // Small sleeve badge and backpack side pockets.
+    sphere(rig,trim,[.575,1.29,-.015],[.035,.065,.035],8);
+    box(rig,dark,[.12,.28,.3],[.29,1.04,.42]);
+    box(rig,orange,[.13,.045,.31],[.29,1.17,.42]);
   }
   function buildCrystals(){
     crystals=[];const crystalMat=new THREE.MeshStandardMaterial({color:0x55eaff,metalness:.45,roughness:.2,emissive:0x087b9c,emissiveIntensity:.65});
