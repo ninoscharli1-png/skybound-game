@@ -348,6 +348,16 @@
     }
     const beamMat=new THREE.MeshStandardMaterial({color:0xffd52a,emissive:0xff8c18,emissiveIntensity:1.5,metalness:.55,roughness:.2});
     const beam=new THREE.Mesh(new THREE.BoxGeometry(14.8,.48,.55),beamMat);beam.position.y=5.25;finish.add(beam);
+    const signBack=new THREE.Mesh(new THREE.BoxGeometry(8.8,2.15,.38),new THREE.MeshStandardMaterial({color:0x101b35,emissive:0x07142b,emissiveIntensity:.8,metalness:.35,roughness:.3}));
+    signBack.position.set(0,4.25,.42);finish.add(signBack);
+    const signCanvas=document.createElement("canvas");signCanvas.width=1024;signCanvas.height=256;
+    const signCtx=signCanvas.getContext("2d");signCtx.fillStyle="#101b35";signCtx.fillRect(0,0,1024,256);
+    signCtx.strokeStyle="#35eaff";signCtx.lineWidth=18;signCtx.strokeRect(12,12,1000,232);
+    signCtx.font="900 164px Arial";signCtx.textAlign="center";signCtx.textBaseline="middle";
+    signCtx.shadowColor="#ffcf35";signCtx.shadowBlur=28;signCtx.fillStyle="#ffffff";signCtx.fillText("ZIEL",512,132);
+    const signTexture=new THREE.CanvasTexture(signCanvas);signTexture.colorSpace=THREE.SRGBColorSpace;
+    const sign=new THREE.Mesh(new THREE.PlaneGeometry(8.45,1.8),new THREE.MeshBasicMaterial({map:signTexture,side:THREE.DoubleSide}));
+    sign.position.set(0,4.25,.63);finish.add(sign);
     const crown=new THREE.Mesh(new THREE.TorusGeometry(2.15,.16,10,40),new THREE.MeshStandardMaterial({color:0x43f5ff,emissive:0x13cfff,emissiveIntensity:2}));
     crown.position.set(0,6.35,0);finish.add(crown);
     const finishLine=new THREE.Group();finishLine.position.set(0,.13,1.2);finish.add(finishLine);
