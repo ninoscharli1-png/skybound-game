@@ -328,7 +328,7 @@
     const finish=new THREE.Mesh(new THREE.TorusGeometry(2.1,.16,8,32),finishMat);finish.position.set(runnerCurveX(-176),1.6,-176);runnerGroup.add(finish);
   }
 
-  function raceCurveX(z){const p=-z/800;return Math.sin(p*Math.PI*6.4)*13.5+Math.sin(p*Math.PI*12.8)*3.8+Math.sin(p*Math.PI*3.1)*5.2+Math.sin(p*Math.PI*9.6)*2.1;}
+  function raceCurveX(z){const p=Math.max(0,(-z-24)/800);return Math.sin(p*Math.PI*6.4)*13.5+Math.sin(p*Math.PI*12.8)*3.8+Math.sin(p*Math.PI*3.1)*5.2+Math.sin(p*Math.PI*9.6)*2.1;}
   function buildCarRace(){
     if(raceGroup)return;
     raceGroup=new THREE.Group();scene.add(raceGroup);raceObstacles=[];
