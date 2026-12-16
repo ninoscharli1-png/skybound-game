@@ -87,3 +87,9 @@ kbd{font:800 9px 'DM Sans',sans-serif;color:#eaf5ee;background:#273b4d;border:1p
 
 .game-stage:fullscreen .shop-modal{position:absolute;z-index:30;inset:0}
 .game-stage:fullscreen .shop-panel{max-height:min(88vh,760px)}
+
+#shop-modal[hidden]{display:none!important}
+.game-stage:fullscreen #shop-modal,
+.game-stage:-webkit-full-screen #shop-modal{position:absolute;inset:0;z-index:9999}
+.game-stage:fullscreen #shop-modal .shop-panel,
+.game-stage:-webkit-full-screen #shop-modal .shop-panel{max-height:88vh}
