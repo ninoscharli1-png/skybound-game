@@ -1,0 +1,255 @@
+/* SKYBOUND — 3D parkour game. Edit CONFIG and ROUTE to tune the game. */
+(() => {
+  "use strict";
+  const CONFIG = {
+    gravity: 22, jumpVelocity: 9.8, walkSpeed: 6.1, sprintSpeed: 7.4,
+    playerHeight: 1.95, playerRadius: 0.27, cameraDistance: 7.2,
+    cameraSensitivity: 0.004, climbReach: 2.35, climbDuration: 0.62,
+    maxPixelRatio: 1.25
+  };
+  // [x, height, z, island radius]
+  const ROUTE = [
+    [0,0,0,4.8],[2.2,1.55,-1.7,1.9],[4.5,3.1,-4,1.82],
+    [4.3,4.65,-7.2,1.78],[1,6.2,-8.5,1.82],[-2.4,7.75,-6.7,1.78],
+    [-4.8,9.3,-3.5,1.72],[-3.6,10.85,.1,1.73],[0,12.4,2.2,1.7],
+    [3.7,13.95,.1,1.7],[4.7,15.5,-3.5,1.66],[1.5,17.05,-6,1.66],
+    [-2.5,18.6,-4.4,1.64],[-4.5,20.15,-.7,1.62],[-1.4,21.7,2.4,1.62],
+    [2.4,23.25,2.3,1.6],[4.8,24.8,-1,1.58],[2.4,26.35,-4.1,1.58],
+    [-1.6,27.9,-4.9,1.56],[-4.7,29.45,-1.5,1.55],[-2.7,31,2.3,1.53],
+    [1.2,32.55,3.1,1.52],[4.5,34.1,-.1,1.5],[2,35.65,-3.5,1.5],
+    [-1.5,37.2,-2,2.7]
+  ];
+  const $ = id => document.getElementById(id);
+  const stage = $("game-stage"), overlay = $("game-overlay");
+  const loading = $("loading-cover"), startButton = $("start-button");
+  const restartButton = $("restart-button"), climbPrompt = $("climb-prompt");
+  const message = $("game-message"), heightValue = $("height-value");
+  const gemValue = $("gem-value"), levelValue = $("level-value");
+  let THREE, scene, camera, renderer, player, rig, platforms=[], crystals=[];
+  let arms=[], legs=[], running=false, won=false, score=0, vy=0, grounded=true;
+  let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0;
+  let previousTime=0, dragging=false, dragId=null, lastX=0, lastY=0;
+  const keys=Object.create(null);
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const smooth=t=>t*t*(3-2*t);
+  const say=t=>{message.textContent=t;};
+  function error(text){
+    loading.hidden=true;overlay.hidden=true;
+    $("game-error").hidden=false;$("game-error-copy").textContent=text;
+  }
+  function texture(color,count,seed){
+    const c=document.createElement("canvas");c.width=c.height=128;
+    const x=c.getContext("2d");x.fillStyle=color;x.fillRect(0,0,128,128);
+    let n=seed>>>0;const rand=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296;};
+    for(let i=0;i<count;i++){x.globalAlpha=.05+rand()*.2;x.fillStyle=rand()>.5?"#f5efdc":"#29392e";x.beginPath();x.arc(rand()*128,rand()*128,.5+rand()*2,0,Math.PI*2);x.fill();}
+    x.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=2;return t;
+  }
+  function mat(color,roughness=.86){return new THREE.MeshStandardMaterial({color,roughness});}
+  function addInstances(geometry,material,items){
+    if(!items.length)return;
+    const mesh=new THREE.InstancedMesh(geometry,material,items.length),o=new THREE.Object3D();
+    items.forEach((p,i)=>{o.position.set(p.x,p.y,p.z);o.rotation.set(p.rx||0,p.ry||0,p.rz||0);o.scale.setScalar(p.s||1);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);});
+    mesh.instanceMatrix.needsUpdate=true;scene.add(mesh);
+  }
+  function buildWorld(){
+    scene=new THREE.Scene();scene.background=new THREE.Color(0x91bfd8);scene.fog=new THREE.Fog(0x91bfd8,48,122);
+    camera=new THREE.PerspectiveCamera(67,1,.1,190);
+    renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,CONFIG.maxPixelRatio));
+    renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+    renderer.shadowMap.enabled=false;renderer.setSize(stage.clientWidth,stage.clientHeight,false);
+    renderer.domElement.setAttribute("aria-label","Skybound 3D-Parkour-Spiel");renderer.domElement.tabIndex=0;
+    stage.insertBefore(renderer.domElement,stage.firstChild);
+    scene.add(new THREE.HemisphereLight(0xeaf7ff,0x51483c,2));
+    const sun=new THREE.DirectionalLight(0xffe9c8,2.7);sun.position.set(-24,38,24);scene.add(sun);
+    const fill=new THREE.DirectionalLight(0xa6d4ed,.55);fill.position.set(20,14,-18);scene.add(fill);
+    const grass=new THREE.MeshStandardMaterial({map:texture("#548f4e",900,37),roughness:.96});
+    const rock=new THREE.MeshStandardMaterial({map:texture("#76675b",700,86),roughness:1});
+    const rockDark=mat(0x55504c,1),moss=mat(0x50764a,1),bark=mat(0x70482f,1);
+    const leaf=mat(0x28754a,1),leaf2=mat(0x4b9856,1),gold=mat(0xffd36b,.35);
+    const rocks=[],tufts=[],trunks=[],crowns=[];
+    platforms=[];
+    ROUTE.forEach((p,i)=>{
+      const [x,y,z,r]=p,group=new THREE.Group();group.position.set(x,y,z);
+      const side=new THREE.Mesh(new THREE.CylinderGeometry(r*.98,r*.48,1.65,28,3),rock);
+      side.position.y=-.83;group.add(side);
+      const top=new THREE.Mesh(new THREE.CircleGeometry(r*.98,32),grass);
+      top.rotation.x=-Math.PI/2;top.position.y=.008;group.add(top);
+      const rim=new THREE.Mesh(new THREE.TorusGeometry(r*.94,.035,5,32),moss);
+      rim.rotation.x=Math.PI/2;rim.position.y=.012;group.add(rim);
+      scene.add(group);
+      platforms.push({x,y,z,radius:r,top:y,bottom:y-1.66,index:i});
+      for(let k=0;k<3;k++){const a=i*2.4+k*2.1,rr=r*(.48+(k%2)*.24);rocks.push({x:x+Math.cos(a)*rr,y:y-.28-(k%2)*.28,z:z+Math.sin(a)*rr,s:.7+(k%3)*.18,ry:a});}
+      for(let k=0;k<4;k++){const a=i*1.7+k*Math.PI/2,rr=r*(.68+(k%2)*.08);tufts.push({x:x+Math.cos(a)*rr,y:y+.04,z:z+Math.sin(a)*rr,ry:a});}
+      if(i>1&&i<ROUTE.length-2&&i%5===2){
+        const a=i*2.3,tx=x+Math.cos(a)*r*.5,tz=z+Math.sin(a)*r*.5;
+        trunks.push({x:tx,y:y+.62,z:tz});
+        for(let k=0;k<4;k++)crowns.push({x:tx+Math.sin(k*1.57)*.3,y:y+1.5+(k%2)*.3,z:tz+Math.cos(k*1.57)*.3,s:.58+(k%2)*.12});
+      }
+      if(i===ROUTE.length-1){
+        const arch=new THREE.Group();
+        [-1.25,1.25].forEach(px=>{const post=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,2.8,8),gold);post.position.set(px,1.4,-.65);arch.add(post);});
+        const beam=new THREE.Mesh(new THREE.BoxGeometry(2.7,.17,.18),gold);beam.position.set(0,2.8,-.65);arch.add(beam);group.add(arch);
+      }
+    });
+    addInstances(new THREE.DodecahedronGeometry(.24,0),rockDark,rocks);
+    addInstances(new THREE.ConeGeometry(.05,.25,4),leaf2,tufts);
+    addInstances(new THREE.CylinderGeometry(.1,.15,1.25,6),bark,trunks);
+    addInstances(new THREE.IcosahedronGeometry(.45,0),leaf,crowns);
+    const mountain=mat(0x7894a5,1);
+    for(let i=0;i<16;i++){const a=i*Math.PI*2/16,m=new THREE.Mesh(new THREE.ConeGeometry(5+i%3,15+i%4*3,7),mountain);m.position.set(Math.sin(a)*54,6+i%3*2,Math.cos(a)*54);scene.add(m);}
+    const cloudGeo=new THREE.SphereGeometry(1,8,6),cloudMat=new THREE.MeshLambertMaterial({color:0xfafcff,transparent:true,opacity:.82}),clouds=[];
+    for(let i=0;i<12;i++)for(let k=0;k<3;k++)clouds.push({x:Math.sin(i*2.31)*36+k*.7,y:(i*3.8)%57,z:Math.cos(i*2.31)*34,s:.9+(k%2)*.2});
+    addInstances(cloudGeo,cloudMat,clouds);
+
+    buildPlayer();buildCrystals();
+  }
+  function buildPlayer(){
+    player=new THREE.Group();rig=new THREE.Group();player.add(rig);scene.add(player);
+    const hoodie=mat(0x286f91),hoodDark=mat(0x17465d),skin=mat(0xe5b58f),hair=mat(0x30251f),pants=mat(0x29364c),shoes=mat(0xf0eee7),orange=mat(0xe37b42);
+    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.7,4,8),hoodie);torso.position.y=1.05;rig.add(torso);rig.userData.torso=torso;
+    const hood=new THREE.Mesh(new THREE.SphereGeometry(.37,12,10),hoodDark);hood.position.set(0,1.65,.12);hood.scale.set(1,.8,.85);rig.add(hood);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.28,14,10),skin);head.position.y=1.79;rig.add(head);
+    const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.3,12,8),hair);hairCap.scale.y=.5;hairCap.position.set(0,1.98,.02);rig.add(hairCap);
+    const pack=new THREE.Mesh(new THREE.BoxGeometry(.52,.65,.28),orange);pack.position.set(0,1.07,.41);rig.add(pack);
+    arms=[];legs=[];
+    for(const side of [-1,1]){
+      const arm=new THREE.Group();arm.position.set(side*.44,1.36,0);rig.add(arm);
+      const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.135,.48,4,7),hoodie);sleeve.position.y=-.34;arm.add(sleeve);
+      const hand=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),skin);hand.position.y=-.72;arm.add(hand);arms.push(arm);
+      const leg=new THREE.Group();leg.position.set(side*.19,.66,0);rig.add(leg);
+      const trouser=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.43,4,7),pants);trouser.position.y=-.29;leg.add(trouser);
+      const shoe=new THREE.Mesh(new THREE.BoxGeometry(.31,.16,.43),shoes);shoe.position.set(0,-.61,-.07);leg.add(shoe);legs.push(leg);
+    }
+  }
+  function buildCrystals(){
+    crystals=[];const crystalMat=new THREE.MeshStandardMaterial({color:0x55eaff,metalness:.45,roughness:.2,emissive:0x087b9c,emissiveIntensity:.65});
+    ROUTE.forEach((p,i)=>{if(i>0&&i<ROUTE.length-1&&i%3===1){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.29),crystalMat);m.position.set(p[0],p[1]+1.05,p[2]);scene.add(m);crystals.push({mesh:m,collected:false});}});
+  }
+  function updateHUD(){
+    heightValue.textContent=Math.max(0,Math.floor(player.position.y))+" m";gemValue.textContent=String(score);
+    let current=0;for(let i=0;i<platforms.length;i++)if(player.position.y>=platforms[i].top-.02)current=i;
+    levelValue.textContent=String(Math.min(24,current+1)).padStart(2,"0")+" / 24";
+  }
+  function resetGame(){
+    player.position.set(ROUTE[0][0],ROUTE[0][1]+.02,ROUTE[0][2]);player.rotation.set(0,0,0);
+    rig.rotation.set(0,0,0);rig.position.set(0,0,0);rig.scale.set(1,1,1);
+    yaw=0;pitch=.16;verticalVelocity=0;grounded=true;climbAction=null;score=0;walkClock=0;landingClock=0;
+    crystals.forEach(c=>{c.collected=false;c.mesh.visible=true;});
+    climbPrompt.style.display="none";updateHUD();
+  }
+  function startGame(){
+    resetGame();won=false;running=true;overlay.hidden=true;
+    say("Viel Glück! Keine Checkpoints.");previousTime=performance.now();
+  }
+  function isInsideTop(p,x,z){
+    const r=Math.max(.15,p.radius-CONFIG.playerRadius*.55),dx=(x-p.x)/r,dz=(z-p.z)/r;
+    return dx*dx+dz*dz<=1;
+  }
+  function solveCollisions(oldX,oldY,oldZ){
+    let x=player.position.x,y=player.position.y,z=player.position.z,onTop=false;
+    for(const p of platforms){
+      const inside=isInsideTop(p,x,z);
+      if(inside&&verticalVelocity<=0&&oldY>=p.top-.012&&y<=p.top){y=p.top;verticalVelocity=0;onTop=true;continue;}
+      if(inside&&verticalVelocity>0&&oldY+CONFIG.playerHeight<=p.bottom+.002&&y+CONFIG.playerHeight>=p.bottom){y=p.bottom-CONFIG.playerHeight;verticalVelocity=0;continue;}
+      const overlap=y<p.top-.025&&y+CONFIG.playerHeight>p.bottom+.02;
+      if(overlap){
+        const depth=clamp((p.top-(y+.45))/(p.top-p.bottom),0,1),wall=p.radius*(1-depth*.58)+CONFIG.playerRadius;
+        const dx=x-p.x,dz=z-p.z,dist=Math.hypot(dx,dz);
+        if(dist<wall&&dist>.0001){const f=wall/dist;x=p.x+dx*f;z=p.z+dz*f;}
+      }
+    }
+    player.position.set(x,y,z);grounded=onTop;
+  }
+  function findClimbTarget(){
+    let best=null,bestScore=Infinity;
+    for(const p of platforms){
+      const rise=p.top-player.position.y;if(rise<.3||rise>CONFIG.climbReach)continue;
+      const d=Math.hypot(player.position.x-p.x,player.position.z-p.z);
+      if(d<p.radius*.58||d>p.radius+1.05)continue;
+      const candidate=d+rise*.2;if(candidate<bestScore){best=p;bestScore=candidate;}
+    }
+    return best;
+  }
+  function beginClimb(){
+    if(!running||climbAction)return;
+    const p=findClimbTarget();if(!p){say("Keine Kletterkante in Reichweite.");return;}
+    const dx=player.position.x-p.x,dz=player.position.z-p.z,len=Math.hypot(dx,dz)||1;
+    climbAction={from:player.position.clone(),to:new THREE.Vector3(p.x+dx/len*p.radius*.34,p.top,p.z+dz/len*p.radius*.34),time:0,duration:CONFIG.climbDuration};
+    verticalVelocity=0;grounded=false;say("Du ziehst dich an der Kante hoch!");
+  }
+  function animateCharacter(dt){
+    let ax=[0,0],az=[0,0],lx=[0,0],body=0,bob=0;
+    const moving=keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright;
+    if(climbAction){ax=[-.65,-.65];az=[.9,-.9];lx=[.35,-.35];body=-.1;}
+    else if(!grounded){if(verticalVelocity>0){ax=[-.45,-.45];az=[.8,-.8];lx=[.72,.48];body=-.1;}else{ax=[-.2,-.2];az=[1.05,-1.05];lx=[-.15,.24];body=.12;}}
+    else if(moving){const s=Math.sin(walkClock)*.62;ax=[-s*.7,s*.7];lx=[s,-s];bob=Math.abs(Math.sin(walkClock*2))*.04;}
+    const ease=1-Math.exp(-13*dt),blend=(o,k,v)=>{o[k]+=(v-o[k])*ease;};
+    arms.forEach((a,i)=>{blend(a.rotation,"x",ax[i]);blend(a.rotation,"z",az[i]);});
+    legs.forEach((l,i)=>blend(l.rotation,"x",lx[i]));
+    blend(rig.rotation,"x",body);blend(rig.position,"y",bob);
+    if(landingClock>0){rig.scale.y=1-Math.sin(landingClock/.2*Math.PI)*.12;landingClock=Math.max(0,landingClock-dt);}
+    else rig.scale.y+=(1-rig.scale.y)*ease;
+  }
+  function finishFall(){resetGame();say("Du bist gefallen. Sofort zurück zum Start!");}
+  function gameLoop(time){
+    requestAnimationFrame(gameLoop);const frameDt=Math.min((time-previousTime)/1000,.035);previousTime=time;
+    if(running){
+      if(climbAction){
+        climbAction.time+=frameDt;const t=clamp(climbAction.time/climbAction.duration,0,1);
+        player.position.lerpVectors(climbAction.from,climbAction.to,smooth(t));
+        if(t>=1){player.position.copy(climbAction.to);climbAction=null;verticalVelocity=0;grounded=true;landingClock=.2;say("Oben angekommen!");}
+      }else{
+        const steps=Math.max(1,Math.ceil(frameDt/.01)),dt=frameDt/steps;
+        for(let step=0;step<steps;step++){
+          const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),r=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+          let dx=0,dz=0;
+          if(f||r){const n=Math.hypot(f,r),ff=f/n,rr=r/n,mx=-Math.sin(yaw)*ff+Math.cos(yaw)*rr,mz=-Math.cos(yaw)*ff-Math.sin(yaw)*rr,speed=keys.shift?CONFIG.sprintSpeed:CONFIG.walkSpeed;dx=mx*speed*dt;dz=mz*speed*dt;player.rotation.y=Math.atan2(-mx,-mz);walkClock+=dt*(keys.shift?14:10.5);}
+          const ox=player.position.x,oy=player.position.y,oz=player.position.z;player.position.x+=dx;player.position.z+=dz;
+          verticalVelocity-=CONFIG.gravity*dt;player.position.y+=verticalVelocity*dt;
+          const was=grounded;solveCollisions(ox,oy,oz);if(!was&&grounded)landingClock=.2;
+        }
+        if(player.position.y < -5){finishFall();}
+        else{
+          crystals.forEach(c=>{if(c.collected)return;c.mesh.rotation.y+=frameDt*1.4;if(player.position.distanceTo(c.mesh.position)<1.2){c.collected=true;c.mesh.visible=false;score++;}});
+          climbPrompt.style.display=findClimbTarget()?"block":"none";
+          const summit=platforms[platforms.length-1];
+          if(player.position.y>=summit.top-.02&&Math.hypot(player.position.x-summit.x,player.position.z-summit.z)<summit.radius*.7){
+            running=false;won=true;climbPrompt.style.display="none";
+            $("overlay-title").textContent="SUMMIT REACHED!";
+            $("overlay-copy").textContent="Du hast den Gipfel erreicht und "+score+" Kristalle gesammelt.";
+            startButton.textContent="NOCHMAL SPIELEN ↗";overlay.hidden=false;say("Geschafft!");
+          }
+        }
+      }
+      updateHUD();animateCharacter(frameDt);
+    }
+    const target=new THREE.Vector3(player.position.x,player.position.y+1.25,player.position.z),d=CONFIG.cameraDistance,h=Math.cos(pitch)*d;
+    const desired=new THREE.Vector3(target.x+Math.sin(yaw)*h,target.y+Math.sin(pitch)*d+1,target.z+Math.cos(yaw)*h);
+    camera.position.lerp(desired,1-Math.exp(-8*frameDt));camera.lookAt(target);renderer.render(scene,camera);
+  }
+  function bindControls(){
+    startButton.addEventListener("click",()=>{if(won){$("overlay-title").textContent="READY TO CLIMB?";$("overlay-copy").textContent="24 Plattformen. Keine Checkpoints. Ein Weg zum Gipfel.";startButton.textContent="SPIEL STARTEN ↗";}startGame();});
+    restartButton.addEventListener("click",()=>{if(running){resetGame();say("Neustart – zurück zum Start!");}else startGame();});
+    renderer.domElement.addEventListener("pointerdown",e=>{if(!running)return;dragging=true;dragId=e.pointerId;lastX=e.clientX;lastY=e.clientY;try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}});
+    renderer.domElement.addEventListener("pointermove",e=>{if(!dragging||e.pointerId!==dragId)return;yaw-=(e.clientX-lastX)*CONFIG.cameraSensitivity;pitch=clamp(pitch+(e.clientY-lastY)*.003,-.12,.72);lastX=e.clientX;lastY=e.clientY;});
+    function stopDrag(e){if(dragId===null||(e&&e.pointerId!==dragId))return;try{if(renderer.domElement.hasPointerCapture(dragId))renderer.domElement.releasePointerCapture(dragId);}catch(_){}dragging=false;dragId=null;}
+    renderer.domElement.addEventListener("pointerup",stopDrag);renderer.domElement.addEventListener("pointercancel",stopDrag);renderer.domElement.addEventListener("lostpointercapture",()=>{dragging=false;dragId=null;});
+    document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(running&&["w","a","s","d"," ","shift","arrowup","arrowdown","arrowleft","arrowright","e"].includes(k))e.preventDefault();if(k==="e"&&!e.repeat)beginClimb();keys[k]=true;if(k===" "&&!e.repeat&&running&&grounded&&!climbAction){verticalVelocity=CONFIG.jumpVelocity;grounded=false;landingClock=0;}});
+    document.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
+    window.addEventListener("blur",()=>{Object.keys(keys).forEach(k=>keys[k]=false);dragging=false;dragId=null;});
+    window.addEventListener("resize",resizeRenderer);
+  }
+  function resizeRenderer(){if(!renderer||!camera)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+  function init(){
+    if(!window.THREE){error("Three.js konnte nicht geladen werden. Prüfe deine Internetverbindung.");return;}
+    THREE=window.THREE;
+    try{buildWorld();resizeRenderer();resetGame();camera.position.set(0,4,9);camera.lookAt(0,1,0);bindControls();loading.hidden=true;overlay.hidden=false;say("Welt bereit. Drücke E an einer erreichbaren Felskante.");previousTime=performance.now();requestAnimationFrame(gameLoop);}
+    catch(e){error(e&&e.message?e.message:"Unbekannter Fehler beim Aufbau der Spielwelt.");}
+  }
+  function boot(){
+    if(window.THREE)init();
+    else{let tries=0;const timer=setInterval(()=>{if(window.THREE){clearInterval(timer);init();}else if(++tries>240){clearInterval(timer);error("Three.js konnte nicht geladen werden. Bitte Internetverbindung prüfen.");}},50);}
+  }
+  boot();
+})();
