@@ -343,8 +343,8 @@
     for(const gate of runnerGates){
       const inBeamLane=Math.abs(player.position.x-gate.gap)>.98;
       const overlapsBeam=player.position.y<gate.beamY+.16&&player.position.y+CONFIG.playerHeight>gate.beamY-.16;
-      if(inBeamLane&&overlapsBeam&&Math.abs(player.position.z-gate.z)<.48){
-        if(shieldCharges>0){shieldCharges--;say("Schutzschild hat den Laser abgefangen!");continue;}
+      if(!gate.passed&&inBeamLane&&overlapsBeam&&Math.abs(player.position.z-gate.z)<.48){
+        if(shieldCharges>0){shieldCharges--;gate.passed=true;say("Schutzschild hat den Laser abgefangen!");continue;}
         finishFall();say(gate.beamY>1?"Hoher Laser! Weiche rechtzeitig mit A/D aus.":"Laser getroffen! Springe im richtigen Moment.");return;
       }
     }
@@ -433,7 +433,7 @@
     player.rotation.set(0,0,0);
     rig.rotation.set(0,0,0);rig.position.set(0,0,0);rig.scale.set(1,1,1);
     yaw=0;pitch=.16;vy=0;grounded=true;climbAction=null;score=0;walkClock=0;landingClock=0;jumpVx=0;jumpVz=0;coyoteUntil=0;jumpBufferedUntil=0;
-    crystals.forEach(c=>{c.collected=false;c.mesh.visible=true;});runnerPickups.forEach(c=>{c.collected=false;c.mesh.visible=true;});
+    crystals.forEach(c=>{c.collected=false;c.mesh.visible=true;});runnerPickups.forEach(c=>{c.collected=false;c.mesh.visible=true;});runnerGates.forEach(g=>{g.passed=false;});
     climbPrompt.style.display="none";$("shop-prompt").style.display="none";updateHUD();
   }
   function startGame(){
@@ -516,7 +516,7 @@
           crystals.forEach(c=>{if(c.collected)return;c.mesh.rotation.y+=frameDt*1.4;if(player.position.distanceTo(c.mesh.position)<1.2){c.collected=true;c.mesh.visible=false;score++;wallet++;saveWallet();updateShopUI();}});
           climbPrompt.style.display=findClimbTarget()?"block":"none";
           $("shop-prompt").style.display=nearShop()?"block":"none";
-          if(nearShop())$("shop-prompt").textContent="F · SHOP · 3 KRISTALLE = FEDER-SPRUNG";
+          if(nearShop())$("shop-prompt").textContent="F · SHOP ÖFFNEN";
           const summit=platforms[platforms.length-1];
           if(player.position.y>=summit.top-.02&&Math.hypot(player.position.x-summit.x,player.position.z-summit.z)<summit.radius*.7){
             running=false;won=true;timerEndTime=performance.now();climbPrompt.style.display="none";
