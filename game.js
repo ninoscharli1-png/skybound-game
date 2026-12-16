@@ -69,23 +69,35 @@
   }
   function openShop(){
     updateShopUI();
+    if(document.pointerLockElement)document.exitPointerLock?.();
+    Object.keys(keys).forEach(k=>keys[k]=false);
     const modal=$("shop-modal");
     if(!stage.contains(modal))stage.appendChild(modal);
     modal.hidden=false;
     modal.style.display="flex";
     modal.setAttribute("aria-hidden","false");
+    $("shop-close").focus();
   }
   function closeShop(){
     const modal=$("shop-modal");
     modal.hidden=true;
     modal.style.display="none";
     modal.setAttribute("aria-hidden","true");
+    if(running)say("Shop geschlossen. Klicke ins Spiel, um die Maussteuerung wieder zu aktivieren.");
   }
   function applySkin(skin){
     selectedSkin=skin;
     const palettes={default:[0x286f91,0x29364c,0xe37b42],"skin-cyan":[0x13b9d0,0x173d58,0x48f0ff],"skin-ember":[0xd94b32,0x482b39,0xffa044]};
     const colors=palettes[skin]||palettes.default;
-    if(playerMaterials.hoodie){playerMaterials.hoodie.color.setHex(colors[0]);playerMaterials.pants.color.setHex(colors[1]);playerMaterials.pack.color.setHex(colors[2]);}
+    if(playerMaterials.hoodie){
+      const glow=skin==="skin-cyan"?0x28eaff:skin==="skin-ember"?0xff5528:0x000000;
+      [playerMaterials.hoodie,playerMaterials.pants,playerMaterials.pack].forEach((material,index)=>{
+        material.color.setHex(colors[index]);
+        material.emissive.setHex(glow);
+        material.emissiveIntensity=skin==="default"?0:([.95,.42,1.25][index]);
+        material.needsUpdate=true;
+      });
+    }
     saveSkins();updateShopUI();
   }
   function buyShopItem(item){
@@ -97,7 +109,7 @@
     wallet-=cost;saveWallet();
     if(item==="jump"){boostUntil=performance.now()+20000;$("shop-feedback").textContent="Feder-Sprung aktiv: 20 Sekunden stärkere Sprünge!";}
     if(item==="speed"){speedUntil=performance.now()+20000;$("shop-feedback").textContent="Speed-Schuhe aktiv: 20 Sekunden schneller!";}
-    if(item==="shield"){shieldCharges++;$("shop-feedback").textContent="Schutzschild bereit: Der nächste Laser-Treffer wird abgefangen.";}
+    if(item==="shield"){shieldCharges++;$("shop-feedback").textContent="Schutzschild bereit: Der nächste Laser-Treffer wird abgefangen. Bestand: "+shieldCharges+".";}
     if(skin){ownedSkins.push(item);applySkin(item);$("shop-feedback").textContent="Neuer Skin freigeschaltet und angezogen!";}
     updateShopUI();
   }
@@ -504,7 +516,7 @@
   function finishFall(){resetGame();runStartTime=performance.now();say("Du bist gefallen. Timer zurückgesetzt – sofort zurück zum Start!");}
   function gameLoop(time){
     requestAnimationFrame(gameLoop);const frameDt=Math.min((time-previousTime)/1000,.035);previousTime=time;
-    if(running){
+    if(running&&$("shop-modal").hidden){
       if(gameMode==="runner"){
         updateRunner(frameDt);
       }else if(climbAction){
@@ -549,8 +561,15 @@
     $("shop-button").addEventListener("click",openShop);
     $("shop-close").addEventListener("click",closeShop);
     $("shop-modal").addEventListener("click",e=>{if(e.target===$("shop-modal"))closeShop();});
+    $("shop-panel").addEventListener("click",e=>e.stopPropagation());
     document.querySelectorAll(".shop-buy").forEach(button=>button.addEventListener("click",()=>buyShopItem(button.dataset.shopItem)));
-    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("shop-modal").hidden)closeShop();});
+    document.addEventListener("keydown",e=>{
+      if(!$("shop-modal").hidden){
+        if(e.key==="Escape"||e.key.toLowerCase()==="f"){e.preventDefault();closeShop();}
+        if([" ","ArrowUp","ArrowDown"].includes(e.key))e.preventDefault();
+        return;
+      }
+    });
     startButton.addEventListener("click",()=>{if(won){$("overlay-title").textContent="READY TO CLIMB?";$("overlay-copy").textContent="24 Plattformen. Keine Checkpoints. Ein Weg zum Gipfel.";startButton.textContent="SPIEL STARTEN ↗";}startGame();});
     restartButton.addEventListener("click",()=>{if(running){resetGame();say("Neustart – zurück zum Start!");}else startGame();});
     const fullscreenButton=$("fullscreen-button");
@@ -572,10 +591,10 @@
     const updateFullscreenLabel=()=>{fullscreenButton.textContent=isFullscreen()?"⛶ Vollbild verlassen":"⛶ Vollbild";resizeRenderer();};
     document.addEventListener("fullscreenchange",updateFullscreenLabel);
     document.addEventListener("webkitfullscreenchange",updateFullscreenLabel);
-    renderer.domElement.addEventListener("pointerdown",()=>{if(running&&document.pointerLockElement!==renderer.domElement){renderer.domElement.requestPointerLock?.();}});
+    renderer.domElement.addEventListener("pointerdown",()=>{if(running&&$("shop-modal").hidden&&document.pointerLockElement!==renderer.domElement){renderer.domElement.requestPointerLock?.();}});
     renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
     document.addEventListener("pointerlockchange",()=>{say(document.pointerLockElement===renderer.domElement?"Maussteuerung aktiv · ESC zum Freigeben.":"Klicke ins Spiel, um die Maussteuerung zu aktivieren.");});
-    document.addEventListener("mousemove",e=>{if(document.pointerLockElement!==renderer.domElement||!running)return;yaw-=e.movementX*CONFIG.cameraSensitivity;pitch=clamp(pitch+e.movementY*.003,-.12,.72);});
+    document.addEventListener("mousemove",e=>{if(document.pointerLockElement!==renderer.domElement||!running||!$("shop-modal").hidden)return;yaw-=e.movementX*CONFIG.cameraSensitivity;pitch=clamp(pitch+e.movementY*.003,-.12,.72);});
     document.addEventListener("keydown",e=>{
       const k=e.key.toLowerCase();
       if(k==="f"&&!e.repeat){
@@ -583,6 +602,7 @@
         if($("shop-modal").hidden)openShop();else closeShop();
         return;
       }
+      if(!$("shop-modal").hidden)return;
       if(running&&["w","a","s","d"," ","shift","arrowup","arrowdown","arrowleft","arrowright","e"].includes(k))e.preventDefault();
       if(k==="e"&&!e.repeat)beginClimb();
       keys[k]=true;
