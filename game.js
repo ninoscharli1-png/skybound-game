@@ -44,7 +44,7 @@
   let THREE, scene, camera, renderer, player, rig, platforms=[], crystals=[];
   let arms=[], legs=[], playerMaterials={}, running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0, coyoteUntil=0, jumpBufferedUntil=0;
-  let previousTime=0, runStartTime=0, timerEndTime=null, countdownEndsAt=0, boostUntil=0, speedUntil=0, shieldCharges=0, wallet=0, runnerPickups=[];
+  let previousTime=0, runStartTime=0, timerEndTime=null, countdownEndsAt=0, countdownSoundNumber=0, boostUntil=0, speedUntil=0, shieldCharges=0, wallet=0, runnerPickups=[];
   let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0, raceGroup=null, raceCar=null, raceDistance=0, raceSpeed=0, raceBoostPads=[], raceLateral=0, raceSteer=0, raceObstacles=[];
 
   // Procedural, copyright-free ambient soundtrack and synthesized game effects.
@@ -84,6 +84,7 @@
     gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
     osc.connect(gain);gain.connect(effectsGain);osc.start(now);osc.stop(now+duration+.03);
   }
+  function playCountdownSound(number){const pitch=number===3?520:number===2?660:820;tone(pitch,pitch*.72,.14,"square",.16);}
   function playJumpSound(){tone(230,640,.22,"sine",.2);}
   function playLaserSound(){tone(920,105,.34,"sawtooth",.19);}
   function playBoostSound(){tone(150,980,.48,"sawtooth",.17);}
@@ -759,7 +760,7 @@
     else rig.scale.y+=(1-rig.scale.y)*ease;
   }
   function beginRestartCountdown(label){
-    setEngineSound(false);running=false;won=false;runStartTime=0;countdownEndsAt=performance.now()+3000;overlay.hidden=true;
+    setEngineSound(false);running=false;won=false;runStartTime=0;countdownSoundNumber=0;countdownEndsAt=performance.now()+3000;overlay.hidden=true;
     const countdown=$("race-countdown");countdown.hidden=false;countdown.classList.remove("go");
     $("race-countdown-number").textContent="3";countdown.querySelector(".countdown-label").textContent="BEREIT?";
     say(label||"NEUSTART IN 3");previousTime=performance.now();
@@ -770,6 +771,7 @@
     if(countdownEndsAt&&!running){
       const left=Math.ceil((countdownEndsAt-time)/1000),countdown=$("race-countdown");
       if(left>0){
+        if(left!==countdownSoundNumber){countdownSoundNumber=left;playCountdownSound(left);}
         $("race-countdown-number").textContent=String(left);
         countdown.classList.remove("go");
         countdown.querySelector(".countdown-label").textContent="BEREIT?";
