@@ -338,8 +338,21 @@
     for(let i=0;i<10;i++){const z=-18-i*50,x=raceCurveX(z),arch=new THREE.Group();arch.position.set(x,0,z);for(const side of [-1,1]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.3,5,.3),gold);pillar.position.set(side*8,2.5,0);arch.add(pillar);}const top=new THREE.Mesh(new THREE.BoxGeometry(16.3,.28,.35),edge);top.position.y=5;arch.add(top);raceGroup.add(arch);}
     const start=new THREE.Mesh(new THREE.BoxGeometry(17,.18,.7),gold);start.position.set(0,.12,5);raceGroup.add(start);
     const finish=new THREE.Group();finish.position.set(raceCurveX(-520),0,-520);raceGroup.add(finish);
-    for(const side of [-1,1]){const post=new THREE.Mesh(new THREE.BoxGeometry(.35,5,.35),gold);post.position.set(side*7,2.5,0);finish.add(post);}
-    const beam=new THREE.Mesh(new THREE.BoxGeometry(14.4,.35,.4),gold);beam.position.y=5;finish.add(beam);
+    const finishColors=[0xff3b8d,0x35eaff,0xffd52a,0x8d5bff];
+    for(const side of [-1,1]){
+      const postMat=new THREE.MeshStandardMaterial({color:finishColors[side===-1?0:1],emissive:finishColors[side===-1?0:1],emissiveIntensity:1.15,metalness:.45,roughness:.22});
+      const post=new THREE.Mesh(new THREE.BoxGeometry(.48,5.4,.48),postMat);post.position.set(side*7,2.7,0);finish.add(post);
+      const orb=new THREE.Mesh(new THREE.SphereGeometry(.62,16,12),new THREE.MeshStandardMaterial({color:finishColors[side===-1?2:3],emissive:finishColors[side===-1?2:3],emissiveIntensity:1.8}));
+      orb.position.set(side*7,5.7,0);finish.add(orb);
+      const sideRing=new THREE.Mesh(new THREE.TorusGeometry(.82,.09,8,24),postMat);sideRing.position.set(side*7,3.9,0);finish.add(sideRing);
+    }
+    const beamMat=new THREE.MeshStandardMaterial({color:0xffd52a,emissive:0xff8c18,emissiveIntensity:1.5,metalness:.55,roughness:.2});
+    const beam=new THREE.Mesh(new THREE.BoxGeometry(14.8,.48,.55),beamMat);beam.position.y=5.25;finish.add(beam);
+    const crown=new THREE.Mesh(new THREE.TorusGeometry(2.15,.16,10,40),new THREE.MeshStandardMaterial({color:0x43f5ff,emissive:0x13cfff,emissiveIntensity:2}));
+    crown.position.set(0,6.35,0);finish.add(crown);
+    const finishLine=new THREE.Group();finishLine.position.set(0,.13,1.2);finish.add(finishLine);
+    for(let i=0;i<14;i++){const tile=new THREE.Mesh(new THREE.BoxGeometry(1,.08,.65),mat(i%2===0?0xffffff:0x202633,.65));tile.position.set(-6.5+i,0,0);finishLine.add(tile);}
+    for(let i=0;i<7;i++){const sparkle=new THREE.Mesh(new THREE.OctahedronGeometry(.22),new THREE.MeshStandardMaterial({color:finishColors[i%4],emissive:finishColors[i%4],emissiveIntensity:1.8}));sparkle.position.set(-5.5+i*1.8,6.6+(i%2)*.45,.15);finish.add(sparkle);}
     raceCar=new THREE.Group();raceGroup.add(raceCar);
     const bodyMat=new THREE.MeshStandardMaterial({color:0xff3b18,metalness:.48,roughness:.22,emissive:0x661000,emissiveIntensity:.32}),glass=new THREE.MeshStandardMaterial({color:0x27dfff,metalness:.48,roughness:.12,emissive:0x087b9c,emissiveIntensity:.35}),rubber=mat(0x10131b,.9),rim=new THREE.MeshStandardMaterial({color:0xffd52a,metalness:.72,roughness:.2,emissive:0x664400,emissiveIntensity:.25}),lamp=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x9ceeff,emissiveIntensity:2.2});
     const body=new THREE.Mesh(new THREE.BoxGeometry(2.05,.62,3.5),bodyMat);body.position.y=.72;raceCar.add(body);
