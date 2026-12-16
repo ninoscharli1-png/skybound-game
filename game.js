@@ -34,7 +34,7 @@
     [-1.8,31.75,24.7,1.55],
     [2.5,33.2,23.4,1.88],
     [5,34.65,26.7,2.8]
-  ];  const $ = id => document.getElementById(id);
+  ].map(([x,y,z,r])=>[x,y*1.5,z,r]);  const $ = id => document.getElementById(id);
   const mat = (color, roughness=.86) => new THREE.MeshStandardMaterial({color, roughness});
   const stage = $("game-stage"), overlay = $("game-overlay");
   const loading = $("loading-cover"), startButton = $("start-button");
@@ -591,7 +591,23 @@
     const updateFullscreenLabel=()=>{fullscreenButton.textContent=isFullscreen()?"⛶ Vollbild verlassen":"⛶ Vollbild";resizeRenderer();};
     document.addEventListener("fullscreenchange",updateFullscreenLabel);
     document.addEventListener("webkitfullscreenchange",updateFullscreenLabel);
-    renderer.domElement.addEventListener("pointerdown",()=>{if(running&&$("shop-modal").hidden&&document.pointerLockElement!==renderer.domElement){renderer.domElement.requestPointerLock?.();}});
+    const isTouchDevice=()=>window.matchMedia("(pointer: coarse)").matches||("ontouchstart" in window);
+    renderer.domElement.addEventListener("pointerdown",e=>{
+      if(!running||!$("shop-modal").hidden)return;
+      if(e.pointerType==="touch"){touchLook={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture?.(e.pointerId);}
+      else if(document.pointerLockElement!==renderer.domElement){renderer.domElement.requestPointerLock?.();}
+    });
+    let touchLook=null;
+    renderer.domElement.addEventListener("pointermove",e=>{
+      if(e.pointerType!=="touch"||!touchLook||!running||!$("shop-modal").hidden)return;
+      const dx=e.clientX-touchLook.x,dy=e.clientY-touchLook.y;
+      yaw-=dx*CONFIG.cameraSensitivity*1.45;
+      pitch=clamp(pitch+dy*.0035,-.12,.72);
+      touchLook={x:e.clientX,y:e.clientY};
+    });
+    const endTouchLook=()=>{touchLook=null;};
+    renderer.domElement.addEventListener("pointerup",endTouchLook);
+    renderer.domElement.addEventListener("pointercancel",endTouchLook);
     renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
     document.addEventListener("pointerlockchange",()=>{say(document.pointerLockElement===renderer.domElement?"Maussteuerung aktiv · ESC zum Freigeben.":"Klicke ins Spiel, um die Maussteuerung zu aktivieren.");});
     document.addEventListener("mousemove",e=>{if(document.pointerLockElement!==renderer.domElement||!running||!$("shop-modal").hidden)return;yaw-=e.movementX*CONFIG.cameraSensitivity;pitch=clamp(pitch+e.movementY*.003,-.12,.72);});
@@ -615,6 +631,24 @@
       }
     });
     document.addEventListener("keyup",e=>{const k=e.key.toLowerCase();keys[k]=false;if(k===" ")runnerJumpArmed=true;});
+    const pad=$("touch-joystick"),stick=$("touch-stick"),base=$("touch-base");
+    let stickPointer=null;
+    const updateStick=e=>{
+      const rect=base.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+      const max=rect.width*.34,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),scale=len>max?max/len:1;
+      stick.style.transform="translate("+dx*scale+"px,"+dy*scale+"px)";
+      const nx=dx/max,ny=dy/max;
+      keys.a=nx<-.22;keys.d=nx>.22;keys.w=ny<-.22;keys.s=ny>.22;
+    };
+    base.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();stickPointer=e.pointerId;base.setPointerCapture(e.pointerId);updateStick(e);});
+    base.addEventListener("pointermove",e=>{if(e.pointerId===stickPointer){e.preventDefault();updateStick(e);}});
+    const releaseStick=e=>{if(!e||e.pointerId===stickPointer){stickPointer=null;stick.style.transform="translate(0,0)";keys.w=keys.a=keys.s=keys.d=false;}};
+    base.addEventListener("pointerup",releaseStick);base.addEventListener("pointercancel",releaseStick);
+    const holdButton=(id,key)=>{const el=$(id);el.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);keys[key]=true;if(key===" "&&running&&gameMode!=="runner"&&!climbAction){jumpBufferedUntil=performance.now()+160;if(grounded||performance.now()<coyoteUntil){vy=CONFIG.jumpVelocity*(performance.now()<boostUntil?1.4:1);grounded=false;jumpBufferedUntil=0;}}if(key===" "&&gameMode==="runner"&&runnerJumpArmed&&!runnerJumping&&runnerJumpCooldown<=0){runnerJumping=true;runnerJumpStart=performance.now();runnerJumpCooldown=.72;runnerJumpArmed=false;}});const release=()=>{keys[key]=false;if(key===" ")runnerJumpArmed=true;};el.addEventListener("pointerup",release);el.addEventListener("pointercancel",release);el.addEventListener("lostpointercapture",release);};
+    holdButton("touch-jump"," ");holdButton("touch-sprint","shift");
+    $("touch-climb").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();beginClimb();});
+    $("touch-shop").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();openShop();});
+    if(!isTouchDevice())pad.hidden=true;
     window.addEventListener("blur",()=>{Object.keys(keys).forEach(k=>keys[k]=false);});
     window.addEventListener("resize",resizeRenderer);
   }
