@@ -45,7 +45,7 @@
   let arms=[], legs=[], running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0;
   let previousTime=0, runStartTime=0, timerEndTime=null, boostUntil=0;
-  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpUntil=0, runnerJumpCooldown=0;
+  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0;
   const keys=Object.create(null);
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const smooth=t=>t*t*(3-2*t);
@@ -256,17 +256,23 @@
   }
   function updateRunner(dt){
     const strafe=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
-    player.position.x=clamp(player.position.x+strafe*CONFIG.walkSpeed*dt,-5.25,5.25);
+    const targetStrafe=strafe*CONFIG.walkSpeed;
+    runnerStrafeVelocity+=(targetStrafe-runnerStrafeVelocity)*Math.min(1,dt*12);
+    player.position.x=clamp(player.position.x+runnerStrafeVelocity*dt,-5.25,5.25);
+    if((player.position.x<=-5.25&&runnerStrafeVelocity<0)||(player.position.x>=5.25&&runnerStrafeVelocity>0))runnerStrafeVelocity=0;
     player.position.z-=9.5*dt;
     player.position.y=0;
     player.rotation.y=0;
-    runnerGroup.children.forEach(object=>{if(object.material&&object.material.emissive&&object.geometry&&object.geometry.type==="BoxGeometry"){}});
-    if(keys[" "]&&!runnerJumping&&runnerJumpCooldown<=0){runnerJumping=true;runnerJumpUntil=performance.now()+620;runnerJumpCooldown=.85;}
-    if(runnerJumping&&performance.now()>runnerJumpUntil)runnerJumping=false;
+    // One jump per key press, with a smooth arc and enough airtime for low lasers.
+    if(keys[" "]&&runnerJumpArmed&&!runnerJumping&&runnerJumpCooldown<=0){
+      runnerJumping=true;runnerJumpStart=performance.now();runnerJumpCooldown=.55;runnerJumpArmed=false;
+    }
     if(runnerJumpCooldown>0)runnerJumpCooldown=Math.max(0,runnerJumpCooldown-dt);
-    // A jump lifts the player's feet high enough to clear low lasers,
-    // while the higher laser beams still block the route.
-    if(runnerJumping)player.position.y=1.05;
+    if(runnerJumping){
+      const t=(performance.now()-runnerJumpStart)/900;
+      if(t>=1)runnerJumping=false;
+      else player.position.y=Math.sin(Math.PI*t)*1.85;
+    }
     for(const gate of runnerGates){
       const inBeamLane=Math.abs(player.position.x-gate.gap)>1.35;
       const overlapsBeam=player.position.y<gate.beamY+.16&&player.position.y+CONFIG.playerHeight>gate.beamY-.16;
@@ -353,7 +359,7 @@
     levelValue.textContent=String(Math.min(24,current+1)).padStart(2,"0")+" / 24";
   }
   function resetGame(){
-    runStartTime=performance.now();timerEndTime=null;boostUntil=0;runnerJumping=false;runnerJumpCooldown=0;
+    runStartTime=performance.now();timerEndTime=null;boostUntil=0;runnerJumping=false;runnerJumpCooldown=0;runnerJumpArmed=true;runnerStrafeVelocity=0;
     player.position.set(ROUTE[0][0],ROUTE[0][1]+.02,ROUTE[0][2]);
     if(gameMode==="runner")player.position.set(0,.02,0);
     player.rotation.set(0,0,0);
@@ -496,7 +502,7 @@
         landingClock=0;
       }
     });
-    document.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
+    document.addEventListener("keyup",e=>{const k=e.key.toLowerCase();keys[k]=false;if(k===" ")runnerJumpArmed=true;});
     window.addEventListener("blur",()=>{Object.keys(keys).forEach(k=>keys[k]=false);});
     window.addEventListener("resize",resizeRenderer);
   }
