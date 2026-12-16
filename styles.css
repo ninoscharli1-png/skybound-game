@@ -132,3 +132,26 @@ kbd{font:800 9px 'DM Sans',sans-serif;color:#eaf5ee;background:#273b4d;border:1p
   .touch-jump{min-width:90px;min-height:52px;font-size:11px}
   .hud-chip:nth-child(3){display:none}
 }
+
+
+/* Landscape fullscreen gameplay on phones and tablets. */
+.game-stage:fullscreen,
+.game-stage:-webkit-full-screen{width:100vw;height:100vh;height:100dvh;max-height:none;min-height:0;aspect-ratio:auto;border-radius:0}
+.game-stage:fullscreen .touch-controls,
+.game-stage:-webkit-full-screen .touch-controls{position:absolute;inset:0}
+@media (orientation:landscape) and (pointer:coarse){
+  .game-stage:fullscreen,
+  .game-stage:-webkit-full-screen{width:100vw;height:100vh;height:100dvh}
+  .game-stage:fullscreen .touch-joystick,
+  .game-stage:-webkit-full-screen .touch-joystick{left:24px;bottom:18px;width:142px;height:142px}
+  .game-stage:fullscreen .touch-base,
+  .game-stage:-webkit-full-screen .touch-base{width:122px;height:122px}
+  .game-stage:fullscreen .touch-actions,
+  .game-stage:-webkit-full-screen .touch-actions{right:24px;bottom:18px;gap:9px}
+  .game-stage:fullscreen .touch-action,
+  .game-stage:-webkit-full-screen .touch-action{min-width:94px;min-height:46px;font-size:11px}
+  .game-stage:fullscreen .touch-jump,
+  .game-stage:-webkit-full-screen .touch-jump{min-width:116px;min-height:62px;font-size:14px}
+  .game-stage:fullscreen .hud,
+  .game-stage:-webkit-full-screen .hud{top:12px;left:16px;right:16px}
+}
