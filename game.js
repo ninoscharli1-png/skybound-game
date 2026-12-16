@@ -67,8 +67,20 @@
       button.textContent=owned?(selectedSkin===item?"Ausgewählt":"Anziehen"):cost+" ✧ Kaufen";
     });
   }
-  function openShop(){updateShopUI();$("shop-modal").hidden=false;}
-  function closeShop(){$("shop-modal").hidden=true;}
+  function openShop(){
+    updateShopUI();
+    const modal=$("shop-modal");
+    if(!stage.contains(modal))stage.appendChild(modal);
+    modal.hidden=false;
+    modal.style.display="flex";
+    modal.setAttribute("aria-hidden","false");
+  }
+  function closeShop(){
+    const modal=$("shop-modal");
+    modal.hidden=true;
+    modal.style.display="none";
+    modal.setAttribute("aria-hidden","true");
+  }
   function applySkin(skin){
     selectedSkin=skin;
     const palettes={default:[0x286f91,0x29364c,0xe37b42],"skin-cyan":[0x13b9d0,0x173d58,0x48f0ff],"skin-ember":[0xd94b32,0x482b39,0xffa044]};
