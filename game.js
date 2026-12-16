@@ -58,18 +58,38 @@
       musicGain=audioContext.createGain();musicGain.gain.value=musicVolume;musicGain.connect(audioContext.destination);
       effectsGain=audioContext.createGain();effectsGain.gain.value=effectsVolume;effectsGain.connect(audioContext.destination);
       const rate=audioContext.sampleRate,duration=24,length=Math.floor(rate*duration),buffer=audioContext.createBuffer(1,length,rate),data=buffer.getChannelData(0);
+      // Original, gentle block-piano arrangement: warm major-7th chords and a
+      // slow, freely composed arpeggio. It aims for a dreamy sandbox-game mood.
       const chords=[[130.81,164.81,196,246.94],[110,130.81,164.81,196],[87.31,110,130.81,174.61],[98,123.47,146.83,196]];
+      const arpeggios=[[261.63,329.63,392,493.88,392,329.63,293.66,392],
+                       [220,261.63,329.63,392,329.63,261.63,293.66,392],
+                       [174.61,220,261.63,349.23,261.63,220,196,261.63],
+                       [196,246.94,293.66,392,293.66,246.94,220,293.66]];
       for(let i=0;i<length;i++){
         const t=i/rate,section=Math.floor(t/6)%4,local=t%6,fade=Math.min(1,t/1.5,(duration-t)/1.5);
-        const chord=chords[section];let sample=0;
+        const chord=chords[section];let pad=0;
         for(let n=0;n<chord.length;n++){
           const f=chord[n],phase=2*Math.PI*f*t;
-          sample+=Math.sin(phase+n*.23)*(.105/(1+n*.22))+Math.sin(phase*2)*.018;
+          pad+=Math.sin(phase+n*.23)*(.052/(1+n*.22))+Math.sin(phase*2)*.008;
         }
-        const beat=local%1.5,pluck=Math.exp(-beat*4.8)*Math.sin(2*Math.PI*([523.25,392,440,587.33][Math.min(3,Math.floor(local/1.5))])*t)*.075;
-        const pulse=.88+.12*Math.sin(2*Math.PI*.11*t);
-        data[i]=(sample*.24+pluck)*pulse*fade;
+        data[i]=pad*.3*fade;
       }
+      // Render soft piano-like notes into the buffer with a rounded attack
+      // and a natural, short decay; note events are spaced 0.75 seconds apart.
+      for(let section=0;section<4;section++){
+        for(let note=0;note<8;note++){
+          const start=Math.floor((section*6+note*.75)*rate),freq=arpeggios[section][note];
+          const noteLength=Math.min(Math.floor(1.35*rate),length-start);
+          for(let j=0;j<noteLength;j++){
+            const t=j/rate,attack=1-Math.exp(-t*95),decay=Math.exp(-t*2.65);
+            const fundamental=Math.sin(2*Math.PI*freq*t);
+            const second=Math.sin(2*Math.PI*freq*2.01*t)*.24;
+            const third=Math.sin(2*Math.PI*freq*3.98*t)*.055;
+            data[start+j]+=(fundamental+second+third)*attack*decay*.105*fadeAt(start+j,length);
+          }
+        }
+      }
+      function fadeAt(index,total){const t=index/rate;return Math.min(1,t/1.5,(duration-t)/1.5);}
       musicSource=audioContext.createBufferSource();musicSource.buffer=buffer;musicSource.loop=true;musicSource.connect(musicGain);musicSource.start();
       engineOsc=audioContext.createOscillator();engineOsc.type="triangle";engineOsc.frequency.value=55;
       engineGain=audioContext.createGain();engineGain.gain.value=0;engineOsc.connect(engineGain);engineGain.connect(effectsGain);engineOsc.start();
