@@ -390,17 +390,17 @@
   }
   function updateCarRace(dt){
     const steer=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
-    raceSteer+=(steer-raceSteer)*(1-Math.exp(-13*dt));
+    raceSteer+=(steer-raceSteer)*(1-Math.exp(-19*dt));
     raceSpeed=Math.min(40,raceSpeed+22*dt);
     if(keys.s||keys.arrowdown)raceSpeed=Math.max(0,raceSpeed-48*dt);else raceSpeed=Math.max(24,raceSpeed);
     const boosted=performance.now()<boostUntil;
     raceDistance+=raceSpeed*dt;
     const z=-raceDistance,x=raceCurveX(z);
-    const steeringPower=boosted?1.5:1;
-    raceLateral=clamp(raceLateral+raceSteer*dt*(9+raceSpeed*.22)*steeringPower,-34,34);
+    const steeringPower=boosted?1.65:1;
+    raceLateral=clamp(raceLateral+raceSteer*dt*(12+raceSpeed*.27)*steeringPower,-34,34);
     raceCar.position.x=raceLateral;
     raceCar.position.z=z;raceCar.position.y=.02;
-    raceCar.rotation.y=-raceSteer*.28;
+    raceCar.rotation.y=-raceSteer*.42;
     raceCar.rotation.z=-raceSteer*.075;raceCar.position.y=.02+Math.sin(performance.now()*.012)*.018*(raceSpeed/30);
     for(const pad of raceBoostPads){if(!pad.used&&Math.abs(z-pad.z)<2.1&&Math.abs(raceCar.position.x-pad.x)<5.1){pad.used=true;raceSpeed=Math.min(44,raceSpeed+10);say("BOOST! Turbo-Schub!");}}
     for(const obstacle of raceObstacles){
