@@ -44,7 +44,7 @@
   let THREE, scene, camera, renderer, player, rig, platforms=[], crystals=[];
   let arms=[], legs=[], playerMaterials={}, running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0, coyoteUntil=0, jumpBufferedUntil=0;
-  let previousTime=0, runStartTime=0, timerEndTime=null, boostUntil=0, speedUntil=0, shieldCharges=0, wallet=0, runnerPickups=[];
+  let previousTime=0, runStartTime=0, timerEndTime=null, countdownEndsAt=0, boostUntil=0, speedUntil=0, shieldCharges=0, wallet=0, runnerPickups=[];
   let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0, raceGroup=null, raceCar=null, raceDistance=0, raceSpeed=0, raceBoostPads=[], raceLateral=0, raceSteer=0;
   const keys=Object.create(null);
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -271,6 +271,30 @@
     runnerGroup=new THREE.Group();scene.add(runnerGroup);
     runnerGroup.add(new THREE.HemisphereLight(0xd9efff,0x172438,2.1));
     const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-8,18,12);runnerGroup.add(sun);
+    // Colorful skyline belongs exclusively to the Laser Run map.
+    const cityPalette=[0x287fa8,0x8a3f9e,0xe05b72,0x287e78,0x9a6b32,0x4657a8,0xb34f8d];
+    const neonPalette=[0x42eaff,0xff68c8,0xffd45e,0x78ff9b,0xa88aff];
+    for(let i=0;i<13;i++){
+      const z=3-i*14,center=runnerCurveX(z);
+      for(const side of [-1,1]){
+        const width=3.5+(i%3)*.55,depth=4.2+(i%2)*.7,height=8+(i*7%13);
+        const x=center+side*(8.7+width/2+(i%2)*.5);
+        const buildingMat=new THREE.MeshStandardMaterial({color:cityPalette[(i+(side===1?2:0))%cityPalette.length],roughness:.62,metalness:.18,emissive:cityPalette[(i+(side===1?2:0))%cityPalette.length],emissiveIntensity:.12});
+        const building=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),buildingMat);
+        building.position.set(x,height/2-.25,z);runnerGroup.add(building);
+        const neon=mat(neonPalette[(i+(side===1?1:0))%neonPalette.length],.35);
+        const roofLine=new THREE.Mesh(new THREE.BoxGeometry(width+.18,.16,depth+.18),neon);
+        roofLine.position.set(x,height-.25,z);runnerGroup.add(roofLine);
+        const faceX=x-side*(width/2+.045);
+        const windowMat=new THREE.MeshStandardMaterial({color:neonPalette[(i+2)%neonPalette.length],emissive:neonPalette[(i+2)%neonPalette.length],emissiveIntensity:1.35,roughness:.3});
+        for(let row=1;row<Math.floor(height/2.25);row++)for(let col=0;col<3;col++){
+          const windowPane=new THREE.Mesh(new THREE.BoxGeometry(.07,.62,.48),windowMat);
+          windowPane.position.set(faceX,row*2.05,z+(col-1)*1.18);runnerGroup.add(windowPane);
+        }
+        const sign=new THREE.Mesh(new THREE.BoxGeometry(.12,.55,1.65),neon);
+        sign.position.set(faceX-side*.035,height*.58,z);runnerGroup.add(sign);
+      }
+    }
     const floorMat=mat(0x202c3c,.92),edgeMat=mat(0x36d9e8,.35);
     const dashMat=mat(0x91a9bb,.45);
     // The track is built from short sections following a winding center line.
@@ -594,7 +618,7 @@
     levelValue.textContent=String(Math.min(24,current+1)).padStart(2,"0")+" / 24";
   }
   function resetGame(){
-    runStartTime=performance.now();timerEndTime=null;boostUntil=0;speedUntil=0;runnerJumping=false;runnerJumpCooldown=0;runnerJumpArmed=true;runnerStrafeVelocity=0;
+    countdownEndsAt=0;runStartTime=performance.now();timerEndTime=null;boostUntil=0;speedUntil=0;runnerJumping=false;runnerJumpCooldown=0;runnerJumpArmed=true;runnerStrafeVelocity=0;
     player.position.set(ROUTE[0][0],ROUTE[0][1]+.02,ROUTE[0][2]);
     if(gameMode==="runner")player.position.set(0,.02,0);
     if(gameMode==="car"){buildCarRace();raceDistance=0;raceSpeed=0;raceLateral=0;raceSteer=0;raceBoostPads.forEach(p=>p.used=false);raceCar.position.set(raceCurveX(0),.02,0);}
@@ -605,8 +629,8 @@
     climbPrompt.style.display="none";$("shop-prompt").style.display="none";updateHUD();
   }
   function startGame(){
-    resetGame();won=false;running=true;runStartTime=performance.now();overlay.hidden=true;
-    say("Viel Glück! Keine Checkpoints.");previousTime=performance.now();
+    resetGame();won=false;running=false;runStartTime=0;countdownEndsAt=performance.now()+3000;overlay.hidden=true;
+    say("START IN 3");previousTime=performance.now();
   }
   function isInsideTop(p,x,z){
     const r=Math.max(.15,p.radius-CONFIG.playerRadius*.55),dx=(x-p.x)/r,dz=(z-p.z)/r;
@@ -661,6 +685,11 @@
   function finishFall(){resetGame();runStartTime=performance.now();say("Du bist gefallen. Timer zurückgesetzt – sofort zurück zum Start!");}
   function gameLoop(time){
     requestAnimationFrame(gameLoop);const frameDt=Math.min((time-previousTime)/1000,.035);previousTime=time;
+    if(countdownEndsAt&&!running){
+      const left=Math.ceil((countdownEndsAt-time)/1000);
+      if(left>0)say("START IN "+left);
+      else{countdownEndsAt=0;running=true;runStartTime=time;say("LOS! Viel Glück!");}
+    }
     if(running&&$("shop-modal").hidden){
       if(gameMode==="car"){
         updateCarRace(frameDt);
