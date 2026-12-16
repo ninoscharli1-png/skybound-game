@@ -9,7 +9,7 @@
   };
   // [x, height, z, island radius]
   const ROUTE = [
-    [0,0,0,4.8],
+    [0,0,0,8.2],
     [2.8,1.45,-1.1,1.9],
     [5.1,2.9,-3.8,1.75],
     [3.2,4.35,-6.4,1.72],
@@ -44,7 +44,7 @@
   let THREE, scene, camera, renderer, player, rig, platforms=[], crystals=[];
   let arms=[], legs=[], running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0;
-  let previousTime=0, runStartTime=0, timerEndTime=null;
+  let previousTime=0, runStartTime=0, timerEndTime=null, boostUntil=0;
   const keys=Object.create(null);
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const smooth=t=>t*t*(3-2*t);
@@ -117,7 +117,7 @@
     for(let i=0;i<12;i++)for(let k=0;k<3;k++)clouds.push({x:Math.sin(i*2.31)*36+k*.7,y:(i*3.8)%57,z:Math.cos(i*2.31)*34,s:.9+(k%2)*.2});
     addInstances(cloudGeo,cloudMat,clouds);
 
-    buildPlayer();buildCrystals();
+    buildPlayer();buildCrystals();buildShop();
     if (window.ResizeObserver) new ResizeObserver(resizeRenderer).observe(stage);
     else window.addEventListener("resize", resize);
   }
@@ -143,6 +143,37 @@
     crystals=[];const crystalMat=new THREE.MeshStandardMaterial({color:0x55eaff,metalness:.45,roughness:.2,emissive:0x087b9c,emissiveIntensity:.65});
     ROUTE.forEach((p,i)=>{if(i>0&&i<ROUTE.length-1&&i%3===1){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.29),crystalMat);m.position.set(p[0],p[1]+1.05,p[2]);scene.add(m);crystals.push({mesh:m,collected:false});}});
   }
+  function buildShop(){
+    const shop=new THREE.Group();shop.position.set(-4.35,0,3.45);scene.add(shop);
+    const wood=mat(0x81502f),woodLight=mat(0xb87943),cloth=mat(0x287c91),trim=mat(0xf0c66c);
+    const counter=new THREE.Mesh(new THREE.BoxGeometry(2.5,.85,.85),wood);counter.position.set(0,.55,0);shop.add(counter);
+    const top=new THREE.Mesh(new THREE.BoxGeometry(2.8,.13,1.05),woodLight);top.position.set(0,1.05,0);shop.add(top);
+    [-1.05,1.05].forEach(x=>{const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,2.35,8),wood);post.position.set(x,1.25,-.35);shop.add(post);});
+    const canopy=new THREE.Mesh(new THREE.BoxGeometry(2.55,.16,1.35),cloth);canopy.position.set(0,2.35,-.35);shop.add(canopy);
+    const sign=new THREE.Mesh(new THREE.BoxGeometry(1.45,.48,.09),woodLight);sign.position.set(0,1.85,-.98);shop.add(sign);
+    const letters=new THREE.Mesh(new THREE.BoxGeometry(.95,.07,.025),trim);letters.position.set(0,1.88,-1.04);shop.add(letters);
+    const npc=new THREE.Group();npc.position.set(.15,0,1.15);shop.add(npc);
+    const shirt=mat(0x4a8f9a),pants=mat(0x39435b),skin=mat(0xdca77f),hair=mat(0x3b2922);
+    const body=new THREE.Mesh(new THREE.CapsuleGeometry(.27,.55,4,8),shirt);body.position.y=1.02;npc.add(body);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),skin);head.position.y=1.72;npc.add(head);
+    const cap=new THREE.Mesh(new THREE.SphereGeometry(.235,12,8),hair);cap.scale.y=.48;cap.position.y=1.88;npc.add(cap);
+    for(const side of [-1,1]){
+      const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.4,3,6),pants);leg.position.set(side*.13,.38,0);npc.add(leg);
+      const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.42,3,6),shirt);arm.position.set(side*.34,1.03,0);arm.rotation.z=side*-.16;npc.add(arm);
+    }
+    const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.18),new THREE.MeshStandardMaterial({color:0x55eaff,emissive:0x087b9c,emissiveIntensity:.8,metalness:.4,roughness:.2}));
+    gem.position.set(0,1.32,-.58);shop.add(gem);
+    shop.userData.gem=gem;
+  }
+  function nearShop(){
+    return Math.hypot(player.position.x+4.2,player.position.z-4.6)<2.8&&player.position.y<1.2;
+  }
+  function useShop(){
+    if(!running||!nearShop())return;
+    if(score<3){say("HÄNDLER: 3 Kristalle für einen Feder-Sprung. Sammle noch "+(3-score)+"!");return;}
+    score-=3;boostUntil=performance.now()+20000;say("Gekauft! Feder-Sprung aktiv – 20 Sekunden höher springen.");
+    updateHUD();
+  }
   function updateHUD(){
     const elapsed=Math.max(0,Math.floor((((timerEndTime===null)?performance.now():timerEndTime)-runStartTime)/1000));
     timerValue.textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");
@@ -151,12 +182,12 @@
     levelValue.textContent=String(Math.min(24,current+1)).padStart(2,"0")+" / 24";
   }
   function resetGame(){
-    runStartTime=performance.now();timerEndTime=null;
+    runStartTime=performance.now();timerEndTime=null;boostUntil=0;
     player.position.set(ROUTE[0][0],ROUTE[0][1]+.02,ROUTE[0][2]);player.rotation.set(0,0,0);
     rig.rotation.set(0,0,0);rig.position.set(0,0,0);rig.scale.set(1,1,1);
     yaw=0;pitch=.16;vy=0;grounded=true;climbAction=null;score=0;walkClock=0;landingClock=0;jumpVx=0;jumpVz=0;
     crystals.forEach(c=>{c.collected=false;c.mesh.visible=true;});
-    climbPrompt.style.display="none";updateHUD();
+    climbPrompt.style.display="none";$("shop-prompt").style.display="none";updateHUD();
   }
   function startGame(){
     resetGame();won=false;running=true;runStartTime=performance.now();overlay.hidden=true;
@@ -233,7 +264,7 @@
         if(player.position.y < -5){finishFall();}
         else{
           crystals.forEach(c=>{if(c.collected)return;c.mesh.rotation.y+=frameDt*1.4;if(player.position.distanceTo(c.mesh.position)<1.2){c.collected=true;c.mesh.visible=false;score++;}});
-          climbPrompt.style.display=findClimbTarget()?"block":"none";
+          climbPrompt.style.display=findClimbTarget()?"block":"none";\n          $("shop-prompt").style.display=nearShop()?"block":"none";\n          if(nearShop())$("shop-prompt").textContent="F · SHOP · 3 KRISTALLE = FEDER-SPRUNG";
           const summit=platforms[platforms.length-1];
           if(player.position.y>=summit.top-.02&&Math.hypot(player.position.x-summit.x,player.position.z-summit.z)<summit.radius*.7){
             running=false;won=true;timerEndTime=performance.now();climbPrompt.style.display="none";
@@ -278,10 +309,10 @@
     document.addEventListener("keydown",e=>{
       const k=e.key.toLowerCase();
       if(running&&["w","a","s","d"," ","shift","arrowup","arrowdown","arrowleft","arrowright","e"].includes(k))e.preventDefault();
-      if(k==="e"&&!e.repeat)beginClimb();
+      if(k==="e"&&!e.repeat)beginClimb();\n      if(k==="f"&&!e.repeat)useShop();
       keys[k]=true;
       if(k===" "&&!e.repeat&&running&&grounded&&!climbAction){
-        vy=CONFIG.jumpVelocity;
+        vy=CONFIG.jumpVelocity*(performance.now()<boostUntil?1.25:1);
         grounded=false;
         landingClock=0;
       }
