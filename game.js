@@ -87,6 +87,17 @@
   function playJumpSound(){tone(230,640,.22,"sine",.2);}
   function playLaserSound(){tone(920,105,.34,"sawtooth",.19);}
   function playBoostSound(){tone(150,980,.48,"sawtooth",.17);}
+  function playWinSound(){
+    if(!audioContext||!effectsGain||effectsVolume<=0)return;
+    const now=audioContext.currentTime;
+    const notes=[{t:0,f:523.25,d:.22},{t:.16,f:659.25,d:.22},{t:.32,f:783.99,d:.28},{t:.56,f:1046.5,d:.62},{t:.56,f:659.25,d:.62},{t:.56,f:783.99,d:.62}];
+    for(const note of notes){
+      const osc=audioContext.createOscillator(),gain=audioContext.createGain(),start=now+note.t;
+      osc.type="sine";osc.frequency.setValueAtTime(note.f,start);
+      gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.2,start+.025);gain.gain.setValueAtTime(.16,start+note.d*.55);gain.gain.exponentialRampToValueAtTime(.0001,start+note.d);
+      osc.connect(gain);gain.connect(effectsGain);osc.start(start);osc.stop(start+note.d+.03);
+    }
+  }
   function setEngineSound(active,speed=0){
     if(!audioContext||!engineOsc||!engineGain)return;
     const now=audioContext.currentTime;
@@ -94,7 +105,7 @@
     engineGain.gain.setTargetAtTime(active?.045:0,now,.12);
   }
   function openSettings(){
-    initAudio();if(document.pointerLockElement)document.exitPointerLock?.();
+    if(document.pointerLockElement)document.exitPointerLock?.();
     Object.keys(keys).forEach(k=>keys[k]=false);
     $("settings-modal").hidden=false;$("settings-modal").style.display="flex";$("settings-close").focus();
   }
@@ -471,7 +482,7 @@
     heightValue.textContent=Math.floor(raceDistance)+" m";levelValue.textContent=Math.min(100,Math.floor(raceDistance/8))+"%";
     timerValue.textContent=elapsed.toFixed(2)+" s";gemValue.textContent=raceBest?raceBest.toFixed(2)+" s":"—";
     if(raceDistance>=800){
-      setEngineSound(false);running=false;won=true;timerEndTime=performance.now();
+      setEngineSound(false);running=false;won=true;timerEndTime=performance.now();playWinSound();
       const result=(timerEndTime-runStartTime)/1000,record=!raceBest||result<raceBest;
       if(record){raceBest=result;try{localStorage.setItem("skybound-car-best",String(raceBest));}catch(_){}}
       $("overlay-title").textContent=record?"NEUER BESTZEIT-REKORD!":"RENNEN GESCHAFFT!";
@@ -557,7 +568,7 @@
     const elapsed=Math.max(0,Math.floor((performance.now()-runStartTime)/1000));
     timerValue.textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");
     if(player.position.z<-176){
-      running=false;won=true;timerEndTime=performance.now();
+      running=false;won=true;timerEndTime=performance.now();playWinSound();
       $("overlay-title").textContent="LASER RUN COMPLETE!";
       $("overlay-copy").textContent="Geschafft! Du hast alle 15 Kurven und Laser überwunden.";
       startButton.textContent="NOCHMAL SPIELEN ↗";overlay.hidden=false;say("Laser Run geschafft!");
@@ -801,7 +812,7 @@
           if(nearShop())$("shop-prompt").textContent="F · SHOP ÖFFNEN";
           const summit=platforms[platforms.length-1];
           if(player.position.y>=summit.top-.02&&Math.hypot(player.position.x-summit.x,player.position.z-summit.z)<summit.radius*.7){
-            running=false;won=true;timerEndTime=performance.now();climbPrompt.style.display="none";
+            running=false;won=true;timerEndTime=performance.now();playWinSound();climbPrompt.style.display="none";
             $("overlay-title").textContent="SUMMIT REACHED!";
             $("overlay-copy").textContent="Du hast den Gipfel erreicht und "+score+" Kristalle gesammelt.";
             startButton.textContent="NOCHMAL SPIELEN ↗";overlay.hidden=false;say("Geschafft!");
@@ -821,8 +832,8 @@
     $("settings-button").addEventListener("click",openSettings);
     $("settings-close").addEventListener("click",closeSettings);
     $("settings-modal").addEventListener("click",e=>{if(e.target===$("settings-modal"))closeSettings();});
-    $("music-volume").addEventListener("input",e=>{initAudio();setMusicVolume(e.target.value);});
-    $("effects-volume").addEventListener("input",e=>{initAudio();setEffectsVolume(e.target.value);});
+    $("music-volume").addEventListener("input",e=>setMusicVolume(e.target.value));
+    $("effects-volume").addEventListener("input",e=>setEffectsVolume(e.target.value));
     $("shop-close").addEventListener("click",closeShop);
     $("shop-modal").addEventListener("click",e=>{if(e.target===$("shop-modal"))closeShop();});
     $("shop-panel").addEventListener("click",e=>e.stopPropagation());
