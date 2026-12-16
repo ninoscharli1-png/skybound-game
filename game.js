@@ -224,7 +224,6 @@
           if(f||r){const n=Math.hypot(f,r),ff=f/n,rr=r/n,mx=-Math.sin(yaw)*ff+Math.cos(yaw)*rr,mz=-Math.cos(yaw)*ff-Math.sin(yaw)*rr,speed=keys.shift?CONFIG.sprintSpeed:CONFIG.walkSpeed;dx=mx*speed*dt;dz=mz*speed*dt;player.rotation.y=Math.atan2(-mx,-mz);walkClock+=dt*(keys.shift?14:10.5);}
           const ox=player.position.x,oy=player.position.y,oz=player.position.z;player.position.x+=dx;player.position.z+=dz;
           vy-=CONFIG.gravity*dt;
-          if(vy>0&&!keys[" "])vy-=CONFIG.gravity*1.8*dt;
           player.position.y+=vy*dt;
           const was=grounded;solveCollisions(ox,oy,oz);if(!was&&grounded)landingClock=.2;
         }
