@@ -157,3 +157,13 @@ kbd{font:800 9px 'DM Sans',sans-serif;color:#eaf5ee;background:#273b4d;border:1p
   .game-stage:fullscreen .hud,
   .game-stage:-webkit-full-screen .hud{top:12px;left:16px;right:16px}
 }
+
+
+/* Large, high-contrast Mario-Kart-style start countdown. */
+.race-countdown{position:absolute;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;pointer-events:none;background:radial-gradient(ellipse at center,#07152555 0%,#07152512 58%,transparent 78%);text-align:center}
+.race-countdown[hidden]{display:none!important}
+.race-countdown .countdown-label{font-family:'Barlow Condensed',Impact,sans-serif;font-size:clamp(20px,4vw,36px);font-weight:900;letter-spacing:5px;color:#fff;text-shadow:0 3px 8px #000,0 0 20px #20dfff}
+.race-countdown strong{display:block;font-family:'Barlow Condensed',Impact,sans-serif;font-size:clamp(130px,27vw,250px);line-height:.9;font-weight:900;font-style:italic;letter-spacing:-8px;color:#ffe34f;-webkit-text-stroke:5px #fff;text-shadow:7px 8px 0 #d73537,0 0 28px #ffb52e,0 0 65px #ff5c26;animation:countdown-pop .72s cubic-bezier(.15,.8,.25,1) both}
+.race-countdown.go .countdown-label{color:#8bffcf}
+.race-countdown.go strong{font-size:clamp(100px,20vw,190px);color:#6dffad;-webkit-text-stroke:4px #fff;text-shadow:6px 7px 0 #087b69,0 0 34px #30ffc2}
+@keyframes countdown-pop{0%{transform:scale(1.7) rotate(-8deg);opacity:0}35%{opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
