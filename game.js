@@ -43,7 +43,7 @@
   const gemValue = $("gem-value"), levelValue = $("level-value"), timerValue = $("timer-value");
   let THREE, scene, camera, renderer, player, rig, platforms=[], crystals=[];
   let arms=[], legs=[], running=false, won=false, score=0, vy=0, grounded=true;
-  let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0;
+  let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0, coyoteUntil=0, jumpBufferedUntil=0;
   let previousTime=0, runStartTime=0, timerEndTime=null, boostUntil=0;
   let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0;
   const keys=Object.create(null);
@@ -364,7 +364,7 @@
     if(gameMode==="runner")player.position.set(0,.02,0);
     player.rotation.set(0,0,0);
     rig.rotation.set(0,0,0);rig.position.set(0,0,0);rig.scale.set(1,1,1);
-    yaw=0;pitch=.16;vy=0;grounded=true;climbAction=null;score=0;walkClock=0;landingClock=0;jumpVx=0;jumpVz=0;
+    yaw=0;pitch=.16;vy=0;grounded=true;climbAction=null;score=0;walkClock=0;landingClock=0;jumpVx=0;jumpVz=0;coyoteUntil=0;jumpBufferedUntil=0;
     crystals.forEach(c=>{c.collected=false;c.mesh.visible=true;});
     climbPrompt.style.display="none";$("shop-prompt").style.display="none";updateHUD();
   }
@@ -440,7 +440,8 @@
           const ox=player.position.x,oy=player.position.y,oz=player.position.z;player.position.x+=dx;player.position.z+=dz;
           vy-=CONFIG.gravity*dt;
           player.position.y+=vy*dt;
-          const was=grounded;solveCollisions(ox,oy,oz);if(!was&&grounded)landingClock=.2;
+          const was=grounded;solveCollisions(ox,oy,oz);if(grounded)coyoteUntil=performance.now()+110;if(!was&&grounded)landingClock=.2;
+          if(jumpBufferedUntil>performance.now()&&grounded){vy=CONFIG.jumpVelocity*(performance.now()<boostUntil?1.4:1);grounded=false;jumpBufferedUntil=0;landingClock=0;}
         }
         if(player.position.y < -5){finishFall();}
         else{
@@ -496,10 +497,12 @@
       if(k==="e"&&!e.repeat)beginClimb();
       if(k==="f"&&!e.repeat)useShop();
       keys[k]=true;
-      if(k===" "&&!e.repeat&&running&&grounded&&!climbAction){
-        vy=CONFIG.jumpVelocity*(performance.now()<boostUntil?1.4:1);
-        grounded=false;
-        landingClock=0;
+      if(k===" "&&!e.repeat&&running&&gameMode!=="runner"&&!climbAction){
+        jumpBufferedUntil=performance.now()+140;
+        if(grounded||performance.now()<coyoteUntil){
+          vy=CONFIG.jumpVelocity*(performance.now()<boostUntil?1.4:1);
+          grounded=false;jumpBufferedUntil=0;landingClock=0;
+        }
       }
     });
     document.addEventListener("keyup",e=>{const k=e.key.toLowerCase();keys[k]=false;if(k===" ")runnerJumpArmed=true;});
