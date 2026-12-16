@@ -45,7 +45,6 @@
     for(let i=0;i<count;i++){x.globalAlpha=.05+rand()*.2;x.fillStyle=rand()>.5?"#f5efdc":"#29392e";x.beginPath();x.arc(rand()*128,rand()*128,.5+rand()*2,0,Math.PI*2);x.fill();}
     x.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=2;return t;
   }
-  function mat(color,roughness=.86){return new THREE.MeshStandardMaterial({color,roughness});}
   function addInstances(geometry,material,items){
     if(!items.length)return;
     const mesh=new THREE.InstancedMesh(geometry,material,items.length),o=new THREE.Object3D();
@@ -104,7 +103,7 @@
     addInstances(cloudGeo,cloudMat,clouds);
 
     buildPlayer();buildCrystals();
-    if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+    if (window.ResizeObserver) new ResizeObserver(resizeRenderer).observe(stage);
     else window.addEventListener("resize", resize);
   }
   function buildPlayer(){
