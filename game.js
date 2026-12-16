@@ -42,14 +42,53 @@
   const message = $("game-message"), heightValue = $("height-value");
   const gemValue = $("gem-value"), levelValue = $("level-value"), timerValue = $("timer-value");
   let THREE, scene, camera, renderer, player, rig, platforms=[], crystals=[];
-  let arms=[], legs=[], running=false, won=false, score=0, vy=0, grounded=true;
+  let arms=[], legs=[], playerMaterials={}, running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0, coyoteUntil=0, jumpBufferedUntil=0;
-  let previousTime=0, runStartTime=0, timerEndTime=null, boostUntil=0;
+  let previousTime=0, runStartTime=0, timerEndTime=null, boostUntil=0, speedUntil=0, shieldCharges=0, wallet=0, runnerPickups=[];
   let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0;
   const keys=Object.create(null);
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const smooth=t=>t*t*(3-2*t);
   const say=t=>{message.textContent=t;};
+  const loadStored=(key,fallback)=>{try{const value=localStorage.getItem(key);return value===null?fallback:JSON.parse(value);}catch(_){return fallback;}};
+  wallet=Math.max(0,Number(loadStored("skybound-wallet",0))||0);
+  let ownedSkins=loadStored("skybound-owned-skins",["default"]);
+  if(!Array.isArray(ownedSkins))ownedSkins=["default"];
+  let selectedSkin=loadStored("skybound-selected-skin","default");
+  const saveWallet=()=>{try{localStorage.setItem("skybound-wallet",String(wallet));}catch(_){}};
+  const saveSkins=()=>{try{localStorage.setItem("skybound-owned-skins",JSON.stringify(ownedSkins));localStorage.setItem("skybound-selected-skin",JSON.stringify(selectedSkin));}catch(_){}};
+  function updateShopUI(){
+    $("shop-currency").textContent=String(wallet);
+    $("gem-value").textContent=String(wallet);
+    document.querySelectorAll(".shop-buy").forEach(button=>{
+      const item=button.dataset.shopItem,skin=item.startsWith("skin-"),owned=skin&&ownedSkins.includes(item);
+      const cost=({jump:5,speed:7,shield:8,"skin-cyan":6,"skin-ember":6})[item];
+      button.disabled=!owned&&wallet<cost;
+      button.textContent=owned?(selectedSkin===item?"Ausgewählt":"Anziehen"):cost+" ✧ Kaufen";
+    });
+  }
+  function openShop(){updateShopUI();$("shop-modal").hidden=false;}
+  function closeShop(){$("shop-modal").hidden=true;}
+  function applySkin(skin){
+    selectedSkin=skin;
+    const palettes={default:[0x286f91,0x29364c,0xe37b42],"skin-cyan":[0x13b9d0,0x173d58,0x48f0ff],"skin-ember":[0xd94b32,0x482b39,0xffa044]};
+    const colors=palettes[skin]||palettes.default;
+    if(playerMaterials.hoodie){playerMaterials.hoodie.color.setHex(colors[0]);playerMaterials.pants.color.setHex(colors[1]);playerMaterials.pack.color.setHex(colors[2]);}
+    saveSkins();updateShopUI();
+  }
+  function buyShopItem(item){
+    const costs={jump:5,speed:7,shield:8,"skin-cyan":6,"skin-ember":6};
+    const skin=item.startsWith("skin-");
+    if(skin&&ownedSkins.includes(item)){applySkin(item);$("shop-feedback").textContent="Skin angezogen!";return;}
+    const cost=costs[item];if(!cost)return;
+    if(wallet<cost){$("shop-feedback").textContent="Dafür brauchst du noch "+(cost-wallet)+" Kristalle.";return;}
+    wallet-=cost;saveWallet();
+    if(item==="jump"){boostUntil=performance.now()+20000;$("shop-feedback").textContent="Feder-Sprung aktiv: 20 Sekunden stärkere Sprünge!";}
+    if(item==="speed"){speedUntil=performance.now()+20000;$("shop-feedback").textContent="Speed-Schuhe aktiv: 20 Sekunden schneller!";}
+    if(item==="shield"){shieldCharges++;$("shop-feedback").textContent="Schutzschild bereit: Der nächste Laser-Treffer wird abgefangen.";}
+    if(skin){ownedSkins.push(item);applySkin(item);$("shop-feedback").textContent="Neuer Skin freigeschaltet und angezogen!";}
+    updateShopUI();
+  }
   function error(text){
     loading.hidden=true;overlay.hidden=true;
     $("game-error").hidden=false;$("game-error-copy").textContent=text;
@@ -230,7 +269,7 @@
       const win=new THREE.Mesh(new THREE.BoxGeometry(.75,1.05,.08),windowMat);win.position.set(side*(12+(i%2)*2),h*.58,z-1.64);runnerGroup.add(win);
     }
     const postMat=mat(0x60778a,.55),laserMat=new THREE.MeshStandardMaterial({color:0xff315d,emissive:0xff174b,emissiveIntensity:2.4});
-    runnerGates=[];
+    runnerGates=[];runnerPickups=[];
     for(let i=0;i<15;i++){
       const z=-12-i*10.5,center=runnerCurveX(z),gap=center+(i%2===0?-2.35:2.35),beamY=i%3===1?1.45:.78;
       for(const side of [-1,1]){
@@ -243,6 +282,10 @@
       }
       const glow=new THREE.Mesh(new THREE.BoxGeometry(1.75,.035,.22),edgeMat);glow.position.set(gap,.08,z);runnerGroup.add(glow);
       runnerGates.push({z,gap,beamY});
+      if(i%2===0){
+        const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.32),new THREE.MeshStandardMaterial({color:0x55eaff,emissive:0x087b9c,emissiveIntensity:1,metalness:.4,roughness:.2}));
+        crystal.position.set(gap,.95,z-3.4);runnerGroup.add(crystal);runnerPickups.push({mesh:crystal,collected:false});
+      }
     }
     const finishMat=mat(0xffd36b,.35);
     const finish=new THREE.Mesh(new THREE.TorusGeometry(2.1,.16,8,32),finishMat);finish.position.set(runnerCurveX(-176),1.6,-176);runnerGroup.add(finish);
@@ -274,7 +317,7 @@
     const strafe=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
     const targetStrafe=strafe*CONFIG.walkSpeed*1.12;
     runnerStrafeVelocity+=(targetStrafe-runnerStrafeVelocity)*Math.min(1,dt*10);
-    player.position.z-=11.5*dt;
+    player.position.z-=11.5*(performance.now()<speedUntil?1.28:1)*dt;
     walkClock+=dt*15;
     const newCenter=runnerCurveX(player.position.z);
     player.position.x+=newCenter-oldCenter+runnerStrafeVelocity*dt;
@@ -290,16 +333,22 @@
     if(runnerJumping){
       const t=(performance.now()-runnerJumpStart)/820;
       if(t>=1)runnerJumping=false;
-      else player.position.y=Math.sin(Math.PI*t)*1.75;
+      else player.position.y=Math.sin(Math.PI*t)*(performance.now()<boostUntil?2.25:1.75);
+    }
+    for(const pickup of runnerPickups){
+      if(!pickup.collected&&Math.hypot(player.position.x-pickup.mesh.position.x,player.position.z-pickup.mesh.position.z)<1.05&&player.position.y<1.8){
+        pickup.collected=true;pickup.mesh.visible=false;wallet++;score++;saveWallet();updateShopUI();say("Kristall eingesammelt! +1");
+      }
     }
     for(const gate of runnerGates){
       const inBeamLane=Math.abs(player.position.x-gate.gap)>.98;
       const overlapsBeam=player.position.y<gate.beamY+.16&&player.position.y+CONFIG.playerHeight>gate.beamY-.16;
       if(inBeamLane&&overlapsBeam&&Math.abs(player.position.z-gate.z)<.48){
+        if(shieldCharges>0){shieldCharges--;say("Schutzschild hat den Laser abgefangen!");continue;}
         finishFall();say(gate.beamY>1?"Hoher Laser! Weiche rechtzeitig mit A/D aus.":"Laser getroffen! Springe im richtigen Moment.");return;
       }
     }
-    heightValue.textContent=Math.max(0,Math.floor(-player.position.z))+" m";
+    heightValue.textContent=Math.max(0,Math.floor(-player.position.z))+" m";gemValue.textContent=String(wallet);
     levelValue.textContent=Math.min(15,Math.max(1,Math.floor((-player.position.z-2)/10.5)+1)).toString().padStart(2,"0")+" / 15";
     const elapsed=Math.max(0,Math.floor((performance.now()-runStartTime)/1000));
     timerValue.textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");
@@ -312,7 +361,7 @@
   }
   function buildPlayer(){
     player=new THREE.Group();rig=new THREE.Group();player.add(rig);scene.add(player);
-    const hoodie=mat(0x286f91),hoodDark=mat(0x17465d),skin=mat(0xe5b58f),hair=mat(0x30251f),pants=mat(0x29364c),shoes=mat(0xf0eee7),orange=mat(0xe37b42);
+    const hoodie=mat(0x286f91),hoodDark=mat(0x17465d),skin=mat(0xe5b58f),hair=mat(0x30251f),pants=mat(0x29364c),shoes=mat(0xf0eee7),orange=mat(0xe37b42);playerMaterials={hoodie,pants,pack:orange};
     const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.7,4,8),hoodie);torso.position.y=1.05;rig.add(torso);rig.userData.torso=torso;
     const hood=new THREE.Mesh(new THREE.SphereGeometry(.37,12,10),hoodDark);hood.position.set(0,1.65,.12);hood.scale.set(1,.8,.85);rig.add(hood);
     const head=new THREE.Mesh(new THREE.SphereGeometry(.28,14,10),skin);head.position.y=1.79;rig.add(head);
@@ -358,7 +407,7 @@
     return Math.hypot(player.position.x+4.2,player.position.z-4.6)<5.2&&player.position.y<1.8;
   }
   function useShop(){
-    if(!running||!nearShop())return;
+    openShop();return;
     if(score<3){say("HÄNDLER: 3 Kristalle für einen Feder-Sprung. Sammle noch "+(3-score)+"!");return;}
     score-=3;
     boostUntil=performance.now()+20000;
@@ -373,18 +422,18 @@
   function updateHUD(){
     const elapsed=Math.max(0,Math.floor((((timerEndTime===null)?performance.now():timerEndTime)-runStartTime)/1000));
     timerValue.textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");
-    heightValue.textContent=Math.max(0,Math.floor(player.position.y))+" m";gemValue.textContent=String(score);
+    heightValue.textContent=Math.max(0,Math.floor(player.position.y))+" m";gemValue.textContent=String(wallet);
     let current=0;for(let i=0;i<platforms.length;i++)if(player.position.y>=platforms[i].top-.02)current=i;
     levelValue.textContent=String(Math.min(24,current+1)).padStart(2,"0")+" / 24";
   }
   function resetGame(){
-    runStartTime=performance.now();timerEndTime=null;boostUntil=0;runnerJumping=false;runnerJumpCooldown=0;runnerJumpArmed=true;runnerStrafeVelocity=0;
+    runStartTime=performance.now();timerEndTime=null;boostUntil=0;speedUntil=0;runnerJumping=false;runnerJumpCooldown=0;runnerJumpArmed=true;runnerStrafeVelocity=0;
     player.position.set(ROUTE[0][0],ROUTE[0][1]+.02,ROUTE[0][2]);
     if(gameMode==="runner")player.position.set(0,.02,0);
     player.rotation.set(0,0,0);
     rig.rotation.set(0,0,0);rig.position.set(0,0,0);rig.scale.set(1,1,1);
     yaw=0;pitch=.16;vy=0;grounded=true;climbAction=null;score=0;walkClock=0;landingClock=0;jumpVx=0;jumpVz=0;coyoteUntil=0;jumpBufferedUntil=0;
-    crystals.forEach(c=>{c.collected=false;c.mesh.visible=true;});
+    crystals.forEach(c=>{c.collected=false;c.mesh.visible=true;});runnerPickups.forEach(c=>{c.collected=false;c.mesh.visible=true;});
     climbPrompt.style.display="none";$("shop-prompt").style.display="none";updateHUD();
   }
   function startGame(){
@@ -455,7 +504,7 @@
         for(let step=0;step<steps;step++){
           const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),r=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
           let dx=0,dz=0;
-          if(f||r){const n=Math.hypot(f,r),ff=f/n,rr=r/n,mx=-Math.sin(yaw)*ff+Math.cos(yaw)*rr,mz=-Math.cos(yaw)*ff-Math.sin(yaw)*rr,speed=keys.shift?CONFIG.sprintSpeed:CONFIG.walkSpeed;dx=mx*speed*dt;dz=mz*speed*dt;player.rotation.y=Math.atan2(-mx,-mz);walkClock+=dt*(keys.shift?14:10.5);}
+          if(f||r){const n=Math.hypot(f,r),ff=f/n,rr=r/n,mx=-Math.sin(yaw)*ff+Math.cos(yaw)*rr,mz=-Math.cos(yaw)*ff-Math.sin(yaw)*rr,speed=(keys.shift?CONFIG.sprintSpeed:CONFIG.walkSpeed)*(performance.now()<speedUntil?1.28:1);dx=mx*speed*dt;dz=mz*speed*dt;player.rotation.y=Math.atan2(-mx,-mz);walkClock+=dt*(keys.shift?14:10.5);}
           const ox=player.position.x,oy=player.position.y,oz=player.position.z;player.position.x+=dx;player.position.z+=dz;
           vy-=CONFIG.gravity*dt;
           player.position.y+=vy*dt;
@@ -464,7 +513,7 @@
         }
         if(player.position.y < -5){finishFall();}
         else{
-          crystals.forEach(c=>{if(c.collected)return;c.mesh.rotation.y+=frameDt*1.4;if(player.position.distanceTo(c.mesh.position)<1.2){c.collected=true;c.mesh.visible=false;score++;}});
+          crystals.forEach(c=>{if(c.collected)return;c.mesh.rotation.y+=frameDt*1.4;if(player.position.distanceTo(c.mesh.position)<1.2){c.collected=true;c.mesh.visible=false;score++;wallet++;saveWallet();updateShopUI();}});
           climbPrompt.style.display=findClimbTarget()?"block":"none";
           $("shop-prompt").style.display=nearShop()?"block":"none";
           if(nearShop())$("shop-prompt").textContent="F · SHOP · 3 KRISTALLE = FEDER-SPRUNG";
@@ -485,6 +534,11 @@
   }
   function bindControls(){
     $("map-switch-button").addEventListener("click",()=>setGameMode(gameMode==="parkour"?"runner":"parkour"));
+    $("shop-button").addEventListener("click",openShop);
+    $("shop-close").addEventListener("click",closeShop);
+    $("shop-modal").addEventListener("click",e=>{if(e.target===$("shop-modal"))closeShop();});
+    document.querySelectorAll(".shop-buy").forEach(button=>button.addEventListener("click",()=>buyShopItem(button.dataset.shopItem)));
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("shop-modal").hidden)closeShop();});
     startButton.addEventListener("click",()=>{if(won){$("overlay-title").textContent="READY TO CLIMB?";$("overlay-copy").textContent="24 Plattformen. Keine Checkpoints. Ein Weg zum Gipfel.";startButton.textContent="SPIEL STARTEN ↗";}startGame();});
     restartButton.addEventListener("click",()=>{if(running){resetGame();say("Neustart – zurück zum Start!");}else startGame();});
     const fullscreenButton=$("fullscreen-button");
@@ -514,7 +568,7 @@
       const k=e.key.toLowerCase();
       if(running&&["w","a","s","d"," ","shift","arrowup","arrowdown","arrowleft","arrowright","e"].includes(k))e.preventDefault();
       if(k==="e"&&!e.repeat)beginClimb();
-      if(k==="f"&&!e.repeat)useShop();
+      if(k==="f"&&!e.repeat)openShop();
       keys[k]=true;
       if(k===" "&&!e.repeat&&running&&gameMode!=="runner"&&!climbAction){
         jumpBufferedUntil=performance.now()+140;
@@ -532,7 +586,7 @@
   function init(){
     if(!window.THREE){error("Three.js konnte nicht geladen werden. Prüfe deine Internetverbindung.");return;}
     THREE=window.THREE;
-    try{buildWorld();resizeRenderer();resetGame();camera.position.set(0,4,9);camera.lookAt(0,1,0);bindControls();loading.hidden=true;overlay.hidden=false;say("Welt bereit. Drücke E an einer erreichbaren Felskante.");previousTime=performance.now();requestAnimationFrame(gameLoop);}
+    try{buildWorld();resizeRenderer();resetGame();camera.position.set(0,4,9);camera.lookAt(0,1,0);bindControls();applySkin(selectedSkin);updateShopUI();loading.hidden=true;overlay.hidden=false;say("Welt bereit. Drücke E an einer erreichbaren Felskante.");previousTime=performance.now();requestAnimationFrame(gameLoop);}
     catch(e){error(e&&e.message?e.message:"Unbekannter Fehler beim Aufbau der Spielwelt.");}
   }
   function boot(){
