@@ -287,12 +287,6 @@
         dash.position.set(center,.015,z-1);runnerGroup.add(dash);
       }
     }
-    const towerMat=mat(0x344b62,.8),windowMat=new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0x9c6426,emissiveIntensity:.55});
-    for(let side of [-1,1])for(let i=0;i<13;i++){
-      const z=8-i*14,h=8+(i%4)*4,w=2.5+(i%3)*.7;
-      const tower=new THREE.Mesh(new THREE.BoxGeometry(w,h,3.2),towerMat);tower.position.set(side*(12+(i%2)*2),h/2-0.25,z);runnerGroup.add(tower);
-      const win=new THREE.Mesh(new THREE.BoxGeometry(.75,1.05,.08),windowMat);win.position.set(side*(12+(i%2)*2),h*.58,z-1.64);runnerGroup.add(win);
-    }
     const postMat=mat(0x60778a,.55),laserMat=new THREE.MeshStandardMaterial({color:0xff315d,emissive:0xff174b,emissiveIntensity:2.4});
     runnerGates=[];runnerPickups=[];
     for(let i=0;i<15;i++){
