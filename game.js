@@ -240,7 +240,7 @@
     shop.userData.gem=gem;
   }
   function nearShop(){
-    return Math.hypot(player.position.x+4.2,player.position.z-4.6)<2.8&&player.position.y<1.2;
+    return Math.hypot(player.position.x+4.2,player.position.z-4.6)<5.2&&player.position.y<1.8;
   }
   function useShop(){
     if(!running||!nearShop())return;
@@ -248,11 +248,11 @@
     score-=3;
     boostUntil=performance.now()+20000;
     // Launch immediately when the spring is purchased, then keep boosted jumps for 20 seconds.
-    vy=CONFIG.jumpVelocity*1.65;
+    vy=CONFIG.jumpVelocity*2.0;
     grounded=false;
     climbAction=null;
     landingClock=0;
-    say("FEDER AKTIV! Du wirst sofort hochgeschleudert – 20 Sekunden stärkere Sprünge!");
+    say("FEDER AKTIV! RIESENSPRUNG! 20 Sekunden stärkere Sprünge – drücke LEERTASTE zum Springen.");
     updateHUD();
   }
   function updateHUD(){
