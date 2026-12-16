@@ -45,7 +45,7 @@
   let arms=[], legs=[], playerMaterials={}, running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0, coyoteUntil=0, jumpBufferedUntil=0;
   let previousTime=0, runStartTime=0, timerEndTime=null, boostUntil=0, speedUntil=0, shieldCharges=0, wallet=0, runnerPickups=[];
-  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0, raceGroup=null, raceCar=null, raceDistance=0, raceSpeed=0, raceBoostPads=[];
+  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0, raceGroup=null, raceCar=null, raceDistance=0, raceSpeed=0, raceBoostPads=[], raceLateral=0, raceSteer=0;
   const keys=Object.create(null);
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const smooth=t=>t*t*(3-2*t);
@@ -316,20 +316,27 @@
     const finish=new THREE.Mesh(new THREE.TorusGeometry(2.1,.16,8,32),finishMat);finish.position.set(runnerCurveX(-176),1.6,-176);runnerGroup.add(finish);
   }
 
-  function raceCurveX(z){const p=-z/520;return Math.sin(p*Math.PI*4.6)*9.2+Math.sin(p*Math.PI*9.2)*2.8+Math.sin(p*Math.PI*2.1)*3.2;}
+  function raceCurveX(z){const p=-z/520;return Math.sin(p*Math.PI*4.6)*10.5+Math.sin(p*Math.PI*9.2)*2.4+Math.sin(p*Math.PI*2.1)*4.2+Math.sin(p*Math.PI*7.1)*1.15;}
   function buildCarRace(){
     if(raceGroup)return;
     raceGroup=new THREE.Group();scene.add(raceGroup);
-    const asphalt=mat(0x252e3b,.95),edge=mat(0x31d9e8,.35),white=mat(0xeaf2f5,.5),gold=mat(0xffcf68,.35),roadColors=[0x252e3b,0x303447,0x29394a,0x383044].map(c=>mat(c,.85));
+    const asphalt=mat(0x252e3b,.95),edge=mat(0x31d9e8,.35),white=mat(0xeaf2f5,.5),gold=mat(0xffcf68,.35),roadColors=[0x202b3b,0x29364a,0x252d42,0x30364c].map(c=>mat(c,.85)),laneGlow=new THREE.MeshStandardMaterial({color:0x8cf7ff,emissive:0x19a9c5,emissiveIntensity:.85}),groundRace=mat(0x172b32,1);
+    const raceGround=new THREE.Mesh(new THREE.PlaneGeometry(240,620),groundRace);raceGround.rotation.x=-Math.PI/2;raceGround.position.set(0,-.57,-258);raceGroup.add(raceGround);
     for(let z=10;z>-535;z-=2){
       const x=raceCurveX(z),road=new THREE.Mesh(new THREE.BoxGeometry(17,.45,2.2),roadColors[Math.floor(Math.abs(z/2))%roadColors.length]);road.position.set(x,-.3,z-1);raceGroup.add(road);
       for(const side of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.3,.2,2.2),edge);rail.position.set(x+side*8.45,.02,z-1);raceGroup.add(rail);const neon=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,2.2),side===-1?mat(0xff3caa,.3):mat(0xffd52a,.3));neon.position.set(x+side*8.12,.045,z-1);raceGroup.add(neon);}
-      if(Math.round(z/2)%5===0){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.22,.025,1.1),white);stripe.position.set(x,0,z-1);raceGroup.add(stripe);}
+      if(Math.round(z/2)%3===0){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.13,.028,1.05),white);stripe.position.set(x,0,z-1);raceGroup.add(stripe);}
+      for(const lane of [-1,1]){const mark=new THREE.Mesh(new THREE.BoxGeometry(.1,.025,2.15),laneGlow);mark.position.set(x+lane*4.25,.008,z-1);raceGroup.add(mark);}
     }
     raceBoostPads=[];
     const padMats=[0x35f5ff,0xff3ca6,0xffdf38].map(c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.8,metalness:.35,roughness:.22}));
     for(let i=0;i<12;i++){const z=-28-i*41,x=raceCurveX(z);const group=new THREE.Group();group.position.set(x,.02,z);for(let lane=-1;lane<=1;lane++){const pad=new THREE.Mesh(new THREE.BoxGeometry(2.15,.09,3.1),padMats[(i+lane+1)%padMats.length]);pad.position.x=lane*2.35;group.add(pad);const arrow=new THREE.Mesh(new THREE.ConeGeometry(.32,.65,3),padMats[(i+lane+1)%padMats.length]);arrow.rotation.x=-Math.PI/2;arrow.position.set(lane*2.35,.14,0);group.add(arrow);}raceGroup.add(group);raceBoostPads.push({x,z,used:false});}
-    for(let i=0;i<18;i++){const z=4-i*14,x=raceCurveX(z),height=9+(i%4)*4;for(const side of [-1,1]){const tower=new THREE.Mesh(new THREE.BoxGeometry(3,height,3),mat(i%2?0x344b62:0x526779,.85));tower.position.set(x+side*(13+i%2*2),height/2-.2,z);raceGroup.add(tower);}}
+    const sceneryMats=[0x385f70,0x456f73,0x5a647f,0x394e68].map(c=>mat(c,.9));
+    const treeTrunk=mat(0x60452f,1),treeLeaf=[0x247d68,0x36a17d,0x438b72].map(c=>mat(c,1));
+    for(let i=0;i<34;i++){const z=5-i*16,x=raceCurveX(z),height=10+(i%5)*4;for(const side of [-1,1]){const sx=x+side*(16+(i%3)*3);const tower=new THREE.Mesh(new THREE.BoxGeometry(3+(i%2),height,3.2),sceneryMats[i%sceneryMats.length]);tower.position.set(sx,height/2-.3,z);raceGroup.add(tower);const windows=new THREE.Mesh(new THREE.BoxGeometry(1.8,Math.max(2,height*.48),.08),new THREE.MeshStandardMaterial({color:0xffd77a,emissive:0xb66a28,emissiveIntensity:.55}));windows.position.set(sx,height*.58,z-1.65);raceGroup.add(windows);
+      const treeX=x+side*(11.5+(i%2)*1.4),trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.23,2.1,6),treeTrunk);trunk.position.set(treeX,1,z-4);raceGroup.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15,3.1,7),treeLeaf[i%3]);crown.position.set(treeX,2.9,z-4);raceGroup.add(crown);
+      const lampPole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.08,3.2,6),mat(0x263e50,.7));lampPole.position.set(x+side*9.3,1.6,z-7);raceGroup.add(lampPole);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),new THREE.MeshStandardMaterial({color:0x9af8ff,emissive:0x27cfff,emissiveIntensity:2.1}));bulb.position.set(x+side*9.3,3.25,z-7);raceGroup.add(bulb);}}
+    for(let i=0;i<10;i++){const z=-18-i*50,x=raceCurveX(z),arch=new THREE.Group();arch.position.set(x,0,z);for(const side of [-1,1]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.3,5,.3),gold);pillar.position.set(side*8,2.5,0);arch.add(pillar);}const top=new THREE.Mesh(new THREE.BoxGeometry(16.3,.28,.35),edge);top.position.y=5;arch.add(top);raceGroup.add(arch);}
     const start=new THREE.Mesh(new THREE.BoxGeometry(17,.18,.7),gold);start.position.set(0,.12,5);raceGroup.add(start);
     const finish=new THREE.Group();finish.position.set(raceCurveX(-520),0,-520);raceGroup.add(finish);
     for(const side of [-1,1]){const post=new THREE.Mesh(new THREE.BoxGeometry(.35,5,.35),gold);post.position.set(side*7,2.5,0);finish.add(post);}
@@ -349,13 +356,16 @@
   }
   function updateCarRace(dt){
     const steer=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
-    if(keys.w||keys.arrowup)raceSpeed=Math.min(48,raceSpeed+30*dt);else raceSpeed=Math.max(23,raceSpeed-5*dt);
-    if(keys.s||keys.arrowdown)raceSpeed=Math.max(8,raceSpeed-42*dt);
+    raceSteer+=(steer-raceSteer)*(1-Math.exp(-8*dt));
+    if(keys.w||keys.arrowup)raceSpeed=Math.min(52,raceSpeed+34*dt);else raceSpeed=Math.max(20,raceSpeed-4*dt);
+    if(keys.s||keys.arrowdown)raceSpeed=Math.max(7,raceSpeed-48*dt);
     raceDistance+=raceSpeed*dt;
     const z=-raceDistance,x=raceCurveX(z);
-    raceCar.position.x=clamp(raceCar.position.x+steer*dt*(5+raceSpeed*.12),x-7.2,x+7.2);
+    raceLateral=clamp(raceLateral+raceSteer*dt*(7+raceSpeed*.19),-6.8,6.8);
+    raceCar.position.x=x+raceLateral;
     raceCar.position.z=z;raceCar.position.y=.02;
-    raceCar.rotation.y=-Math.atan2(raceCurveX(z-.8)-x,.8)-steer*.12;
+    raceCar.rotation.y=-Math.atan2(raceCurveX(z-.8)-x,.8)-raceSteer*.2;
+    raceCar.rotation.z=-raceSteer*.075;raceCar.position.y=.02+Math.sin(performance.now()*.012)*.018*(raceSpeed/30);
     for(const pad of raceBoostPads){if(!pad.used&&Math.abs(z-pad.z)<2.1&&Math.abs(raceCar.position.x-pad.x)<5.1){pad.used=true;raceSpeed=Math.min(58,raceSpeed+19);say("BOOST! Turbo-Schub!");}}
     const elapsed=(performance.now()-runStartTime)/1000;
     heightValue.textContent=Math.floor(raceDistance)+" m";levelValue.textContent=Math.min(100,Math.floor(raceDistance/5.2))+"%";
@@ -571,7 +581,7 @@
     runStartTime=performance.now();timerEndTime=null;boostUntil=0;speedUntil=0;runnerJumping=false;runnerJumpCooldown=0;runnerJumpArmed=true;runnerStrafeVelocity=0;
     player.position.set(ROUTE[0][0],ROUTE[0][1]+.02,ROUTE[0][2]);
     if(gameMode==="runner")player.position.set(0,.02,0);
-    if(gameMode==="car"){buildCarRace();raceDistance=0;raceSpeed=0;raceBoostPads.forEach(p=>p.used=false);raceCar.position.set(raceCurveX(0),.02,0);}
+    if(gameMode==="car"){buildCarRace();raceDistance=0;raceSpeed=0;raceLateral=0;raceSteer=0;raceBoostPads.forEach(p=>p.used=false);raceCar.position.set(raceCurveX(0),.02,0);}
     player.rotation.set(0,0,0);
     rig.rotation.set(0,0,0);rig.position.set(0,0,0);rig.scale.set(1,1,1);
     yaw=0;pitch=.16;vy=0;grounded=true;climbAction=null;score=0;walkClock=0;landingClock=0;jumpVx=0;jumpVz=0;coyoteUntil=0;jumpBufferedUntil=0;
