@@ -582,9 +582,15 @@
           const result=enterFullscreen();
           if(!result){say("Vollbild wird von diesem Browser nicht unterstützt. Bitte nutze F11.");return;}
           await result;
+          // Mobile browsers that support the Screen Orientation API can lock
+          // the game to landscape after the user explicitly enters fullscreen.
+          if(screen.orientation?.lock){
+            try{await screen.orientation.lock("landscape");}catch(_){/* iOS Safari may require manual rotation. */}
+          }
         }else{
           const result=leaveFullscreen();
           if(result)await result;
+          screen.orientation?.unlock?.();
         }
       }catch(_){say("Vollbild konnte nicht gestartet werden. Bitte nutze F11 oder erlaube Vollbild im Browser.");}
     });
