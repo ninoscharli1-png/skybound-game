@@ -102,3 +102,33 @@ kbd{font:800 9px 'DM Sans',sans-serif;color:#eaf5ee;background:#273b4d;border:1p
 .shop-buy:not(:disabled):hover{filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 0 16px #b6edce66}
 .shop-item-icon.skin-cyan{background:#063e50;color:#63f3ff;text-shadow:0 0 7px #42eaff,0 0 18px #12c8ed;box-shadow:inset 0 0 13px #18c9ee55,0 0 13px #18c9ee55}
 .shop-item-icon.skin-ember{background:#4a211b;color:#ffb06d;text-shadow:0 0 7px #ff6a36,0 0 18px #ff3b20;box-shadow:inset 0 0 13px #ff572f55,0 0 13px #ff572f55}
+
+/* Mobile-first touch controls */
+.touch-controls{display:none}
+@media (pointer:coarse), (max-width:800px){
+  .game-stage{aspect-ratio:4/3;min-height:300px;max-height:76svh;touch-action:none}
+  .game-stage:fullscreen{height:100svh;max-height:none}
+  .game-stage canvas{touch-action:none}
+  .touch-controls{display:block;position:absolute;inset:0;z-index:7;pointer-events:none;user-select:none;-webkit-user-select:none}
+  .touch-joystick{position:absolute;left:clamp(12px,4vw,28px);bottom:clamp(14px,4vh,30px);width:132px;height:132px;pointer-events:none}
+  .touch-base{position:absolute;left:8px;bottom:8px;width:112px;height:112px;border:2px solid #d9f7ff88;border-radius:50%;background:#07182788;box-shadow:inset 0 0 24px #55d9ff22;pointer-events:auto;touch-action:none}
+  .touch-stick{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:linear-gradient(145deg,#d7fff0,#78d9c0);border:2px solid #fff;box-shadow:0 0 18px #65f2d688;pointer-events:none}
+  .touch-hint{position:absolute;left:0;right:0;bottom:-8px;text-align:center;font-size:8px;font-weight:900;letter-spacing:1.5px;color:#e7f7ff;text-shadow:0 1px 5px #000}
+  .touch-actions{position:absolute;right:clamp(10px,3vw,24px);bottom:clamp(14px,4vh,30px);display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+  .touch-action{min-width:82px;min-height:42px;padding:8px 12px;border:1px solid #b6edceaa;border-radius:12px;background:#102638dd;color:#f4fff9;font-size:10px;font-weight:900;letter-spacing:.6px;box-shadow:0 3px 14px #0006;pointer-events:auto;touch-action:none}
+  .touch-action:active{background:#b6edce;color:#10231e;transform:scale(.96)}
+  .touch-jump{min-width:104px;min-height:58px;border:2px solid #d7fff0;background:#b6edce;color:#10231e;font-size:13px;box-shadow:0 0 18px #7bd5b366}
+  .touch-shop{border-color:#7bd5b3}
+  .hud{gap:4px}.hud-chip{padding:5px 6px}.hud-chip small{font-size:6px;letter-spacing:.7px}.hud-chip strong{font-size:10px}
+  .game-toolbar{gap:8px}.control-summary{display:none}.toolbar-actions{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.toolbar-actions .text-button{padding:10px 5px;font-size:10px}
+  .map-switch-button{margin-top:10px;padding:16px 9px;font-size:14px}
+}
+@media(max-width:420px){
+  .touch-joystick{width:112px;height:112px;left:8px;bottom:10px}
+  .touch-base{width:96px;height:96px}
+  .touch-stick{width:42px;height:42px;margin:-21px}
+  .touch-actions{right:8px;bottom:10px;gap:6px}
+  .touch-action{min-width:70px;min-height:38px;padding:6px 8px;font-size:9px}
+  .touch-jump{min-width:90px;min-height:52px;font-size:11px}
+  .hud-chip:nth-child(3){display:none}
+}
