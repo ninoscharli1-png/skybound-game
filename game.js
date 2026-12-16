@@ -264,10 +264,14 @@
     if(keys[" "]&&!runnerJumping&&runnerJumpCooldown<=0){runnerJumping=true;runnerJumpUntil=performance.now()+620;runnerJumpCooldown=.85;}
     if(runnerJumping&&performance.now()>runnerJumpUntil)runnerJumping=false;
     if(runnerJumpCooldown>0)runnerJumpCooldown=Math.max(0,runnerJumpCooldown-dt);
-    if(runnerJumping)player.position.y=.75;
+    // A jump lifts the player's feet high enough to clear low lasers,
+    // while the higher laser beams still block the route.
+    if(runnerJumping)player.position.y=1.05;
     for(const gate of runnerGates){
-      if(!runnerJumping&&Math.abs(player.position.z-gate.z)<.48&&Math.abs(player.position.x-gate.gap)>1.35){
-        finishFall();say("Vom Laser getroffen! Versuch es nochmal.");return;
+      const inBeamLane=Math.abs(player.position.x-gate.gap)>1.35;
+      const overlapsBeam=player.position.y<gate.beamY+.16&&player.position.y+CONFIG.playerHeight>gate.beamY-.16;
+      if(inBeamLane&&overlapsBeam&&Math.abs(player.position.z-gate.z)<.48){
+        finishFall();say(gate.beamY>1?"Zu hoher Laser! Weiche mit A/D aus.":"Vom Laser getroffen! Springe über niedrige Laser.");return;
       }
     }
     heightValue.textContent=Math.max(0,Math.floor(-player.position.z))+" m";
