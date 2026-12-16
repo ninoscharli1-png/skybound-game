@@ -208,7 +208,7 @@
           let dx=0,dz=0;
           if(f||r){const n=Math.hypot(f,r),ff=f/n,rr=r/n,mx=-Math.sin(yaw)*ff+Math.cos(yaw)*rr,mz=-Math.cos(yaw)*ff-Math.sin(yaw)*rr,speed=keys.shift?CONFIG.sprintSpeed:CONFIG.walkSpeed;dx=mx*speed*dt;dz=mz*speed*dt;player.rotation.y=Math.atan2(-mx,-mz);walkClock+=dt*(keys.shift?14:10.5);}
           const ox=player.position.x,oy=player.position.y,oz=player.position.z;player.position.x+=dx;player.position.z+=dz;
-          vy-=CONFIG.gravity*dt;player.position.y+=vy*dt;
+          vy-=CONFIG.gravity*dt;\n          if(vy>0&&!keys[" "])vy-=CONFIG.gravity*1.8*dt;\n          player.position.y+=vy*dt;
           const was=grounded;solveCollisions(ox,oy,oz);if(!was&&grounded)landingClock=.2;
         }
         if(player.position.y < -5){finishFall();}
@@ -256,7 +256,17 @@
     renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
     document.addEventListener("pointerlockchange",()=>{say(document.pointerLockElement===renderer.domElement?"Maussteuerung aktiv · ESC zum Freigeben.":"Klicke ins Spiel, um die Maussteuerung zu aktivieren.");});
     document.addEventListener("mousemove",e=>{if(document.pointerLockElement!==renderer.domElement||!running)return;yaw-=e.movementX*CONFIG.cameraSensitivity;pitch=clamp(pitch+e.movementY*.003,-.12,.72);});
-    document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(running&&["w","a","s","d"," ","shift","arrowup","arrowdown","arrowleft","arrowright","e"].includes(k))e.preventDefault();if(k==="e"&&!e.repeat)beginClimb();keys[k]=true;if(k===" "&&!e.repeat&&running&&grounded&&!climbAction){\n      const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),r=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);\n      if(f||r){const n=Math.hypot(f,r),ff=f/n,rr=r/n;jumpVx=(-Math.sin(yaw)*ff+Math.cos(yaw)*rr)*4.4;jumpVz=(-Math.cos(yaw)*ff-Math.sin(yaw)*rr)*4.4;}\n      else{jumpVx=-Math.sin(yaw)*3.2;jumpVz=-Math.cos(yaw)*3.2;}\n      vy=CONFIG.jumpVelocity;grounded=false;landingClock=0;\n    }});
+    document.addEventListener("keydown",e=>{
+      const k=e.key.toLowerCase();
+      if(running&&["w","a","s","d"," ","shift","arrowup","arrowdown","arrowleft","arrowright","e"].includes(k))e.preventDefault();
+      if(k==="e"&&!e.repeat)beginClimb();
+      keys[k]=true;
+      if(k===" "&&!e.repeat&&running&&grounded&&!climbAction){
+        vy=CONFIG.jumpVelocity;
+        grounded=false;
+        landingClock=0;
+      }
+    });
     document.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
     window.addEventListener("blur",()=>{Object.keys(keys).forEach(k=>keys[k]=false);});
     window.addEventListener("resize",resizeRenderer);
