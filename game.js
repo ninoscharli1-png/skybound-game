@@ -46,6 +46,63 @@
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0, coyoteUntil=0, jumpBufferedUntil=0;
   let previousTime=0, runStartTime=0, timerEndTime=null, countdownEndsAt=0, boostUntil=0, speedUntil=0, shieldCharges=0, wallet=0, runnerPickups=[];
   let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0, raceGroup=null, raceCar=null, raceDistance=0, raceSpeed=0, raceBoostPads=[], raceLateral=0, raceSteer=0, raceObstacles=[];
+
+  // Procedural, copyright-free ambient soundtrack and synthesized game effects.
+  let audioContext=null,musicGain=null,effectsGain=null,engineOsc=null,engineGain=null,musicSource=null;
+  let musicVolume=.35,effectsVolume=.65;
+  function initAudio(){
+    if(audioContext){if(audioContext.state==="suspended")audioContext.resume();return;}
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+    try{
+      audioContext=new AudioCtx();
+      musicGain=audioContext.createGain();musicGain.gain.value=musicVolume;musicGain.connect(audioContext.destination);
+      effectsGain=audioContext.createGain();effectsGain.gain.value=effectsVolume;effectsGain.connect(audioContext.destination);
+      const rate=audioContext.sampleRate,duration=24,length=Math.floor(rate*duration),buffer=audioContext.createBuffer(1,length,rate),data=buffer.getChannelData(0);
+      const chords=[[130.81,164.81,196,246.94],[110,130.81,164.81,196],[87.31,110,130.81,174.61],[98,123.47,146.83,196]];
+      for(let i=0;i<length;i++){
+        const t=i/rate,section=Math.floor(t/6)%4,local=t%6,fade=Math.min(1,t/1.5,(duration-t)/1.5);
+        const chord=chords[section];let sample=0;
+        for(let n=0;n<chord.length;n++){
+          const f=chord[n],phase=2*Math.PI*f*t;
+          sample+=Math.sin(phase+n*.23)*(.105/(1+n*.22))+Math.sin(phase*2)*.018;
+        }
+        const beat=local%1.5,pluck=Math.exp(-beat*4.8)*Math.sin(2*Math.PI*([523.25,392,440,587.33][Math.min(3,Math.floor(local/1.5))])*t)*.075;
+        const pulse=.88+.12*Math.sin(2*Math.PI*.11*t);
+        data[i]=(sample*.24+pluck)*pulse*fade;
+      }
+      musicSource=audioContext.createBufferSource();musicSource.buffer=buffer;musicSource.loop=true;musicSource.connect(musicGain);musicSource.start();
+      engineOsc=audioContext.createOscillator();engineOsc.type="triangle";engineOsc.frequency.value=55;
+      engineGain=audioContext.createGain();engineGain.gain.value=0;engineOsc.connect(engineGain);engineGain.connect(effectsGain);engineOsc.start();
+    }catch(_){audioContext=null;}
+  }
+  function setMusicVolume(value){musicVolume=clamp(Number(value)/100,0,1);if(musicGain)musicGain.gain.setTargetAtTime(musicVolume,audioContext.currentTime,.06);$("music-volume-value").textContent=Math.round(musicVolume*100)+"%";}
+  function setEffectsVolume(value){effectsVolume=clamp(Number(value)/100,0,1);if(effectsGain)effectsGain.gain.setTargetAtTime(effectsVolume,audioContext.currentTime,.06);$("effects-volume-value").textContent=Math.round(effectsVolume*100)+"%";}
+  function tone(startFreq,endFreq,duration,type="sine",volume=.22){
+    if(!audioContext||!effectsGain||effectsVolume<=0)return;
+    const now=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();
+    osc.type=type;osc.frequency.setValueAtTime(startFreq,now);osc.frequency.exponentialRampToValueAtTime(Math.max(1,endFreq),now+duration);
+    gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+    osc.connect(gain);gain.connect(effectsGain);osc.start(now);osc.stop(now+duration+.03);
+  }
+  function playJumpSound(){tone(230,640,.22,"sine",.2);}
+  function playLaserSound(){tone(920,105,.34,"sawtooth",.19);}
+  function playBoostSound(){tone(150,980,.48,"sawtooth",.17);}
+  function setEngineSound(active,speed=0){
+    if(!audioContext||!engineOsc||!engineGain)return;
+    const now=audioContext.currentTime;
+    engineOsc.frequency.setTargetAtTime(48+Math.min(48,speed)*2.15,now,.08);
+    engineGain.gain.setTargetAtTime(active?.045:0,now,.12);
+  }
+  function openSettings(){
+    initAudio();if(document.pointerLockElement)document.exitPointerLock?.();
+    Object.keys(keys).forEach(k=>keys[k]=false);
+    $("settings-modal").hidden=false;$("settings-modal").style.display="flex";$("settings-close").focus();
+  }
+  function closeSettings(){
+    $("settings-modal").hidden=true;$("settings-modal").style.display="none";
+    if(running)say("Einstellungen geschlossen.");
+  }
+
   const keys=Object.create(null);
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const smooth=t=>t*t*(3-2*t);
@@ -395,6 +452,7 @@
     if(keys.s||keys.arrowdown)raceSpeed=Math.max(0,raceSpeed-48*dt);else raceSpeed=Math.max(28,raceSpeed);
     const boosted=performance.now()<boostUntil;
     raceDistance+=raceSpeed*dt;
+    setEngineSound(true,raceSpeed);
     const z=-raceDistance,x=raceCurveX(z);
     const steeringPower=boosted?1.65:1;
     raceLateral=clamp(raceLateral+raceSteer*dt*(12+raceSpeed*.27)*steeringPower,-34,34);
@@ -402,7 +460,7 @@
     raceCar.position.z=z;raceCar.position.y=.02;
     raceCar.rotation.y=-raceSteer*.42;
     raceCar.rotation.z=-raceSteer*.075;raceCar.position.y=.02+Math.sin(performance.now()*.012)*.018*(raceSpeed/30);
-    for(const pad of raceBoostPads){if(!pad.used&&Math.abs(z-pad.z)<2.1&&Math.abs(raceCar.position.x-pad.x)<5.1){pad.used=true;raceSpeed=Math.min(52,raceSpeed+14);say("BOOST! Turbo-Schub!");}}
+    for(const pad of raceBoostPads){if(!pad.used&&Math.abs(z-pad.z)<2.1&&Math.abs(raceCar.position.x-pad.x)<5.1){pad.used=true;raceSpeed=Math.min(52,raceSpeed+14);playBoostSound();say("BOOST! Turbo-Schub!");}}
     for(const obstacle of raceObstacles){
       if(Math.abs(z-obstacle.z)<1.45&&Math.abs(raceCar.position.x-obstacle.x)<obstacle.radius+1.05){
         say("CRASH! Du bist gegen einen Baum gefahren!");
@@ -422,6 +480,7 @@
     }
   }
   function setGameMode(mode){
+    setEngineSound(false);
     // Switching maps cancels any active start countdown immediately.
     countdownEndsAt=0;
     const countdownOverlay=$("race-countdown");
@@ -471,7 +530,7 @@
     player.position.y=0;player.rotation.y=0;
     // One jump per key press, with a slightly tighter timing window.
     if(keys[" "]&&runnerJumpArmed&&!runnerJumping&&runnerJumpCooldown<=0){
-      runnerJumping=true;runnerJumpStart=performance.now();runnerJumpCooldown=.72;runnerJumpArmed=false;
+      runnerJumping=true;runnerJumpStart=performance.now();runnerJumpCooldown=.72;runnerJumpArmed=false;playJumpSound();
     }
     if(runnerJumpCooldown>0)runnerJumpCooldown=Math.max(0,runnerJumpCooldown-dt);
     if(runnerJumping){
@@ -488,6 +547,7 @@
       const inBeamLane=Math.abs(player.position.x-gate.gap)>.98;
       const overlapsBeam=player.position.y<gate.beamY+.16&&player.position.y+CONFIG.playerHeight>gate.beamY-.16;
       if(!gate.passed&&inBeamLane&&overlapsBeam&&Math.abs(player.position.z-gate.z)<.48){
+        playLaserSound();
         if(shieldCharges>0){shieldCharges--;gate.passed=true;say("Schutzschild hat den Laser abgefangen!");continue;}
         finishFall();say(gate.beamY>1?"Hoher Laser! Weiche rechtzeitig mit A/D aus.":"Laser getroffen! Springe im richtigen Moment.");return;
       }
@@ -688,7 +748,7 @@
     else rig.scale.y+=(1-rig.scale.y)*ease;
   }
   function beginRestartCountdown(label){
-    running=false;won=false;runStartTime=0;countdownEndsAt=performance.now()+3000;overlay.hidden=true;
+    setEngineSound(false);running=false;won=false;runStartTime=0;countdownEndsAt=performance.now()+3000;overlay.hidden=true;
     const countdown=$("race-countdown");countdown.hidden=false;countdown.classList.remove("go");
     $("race-countdown-number").textContent="3";countdown.querySelector(".countdown-label").textContent="BEREIT?";
     say(label||"NEUSTART IN 3");previousTime=performance.now();
@@ -712,7 +772,7 @@
         running=true;runStartTime=time;say("LOS! Viel Glück!");
       }
     }
-    if(running&&$("shop-modal").hidden){
+    if(running&&$("shop-modal").hidden&&$("settings-modal").hidden){
       if(gameMode==="car"){
         updateCarRace(frameDt);
       }else if(gameMode==="runner"){
@@ -731,7 +791,7 @@
           vy-=CONFIG.gravity*dt;
           player.position.y+=vy*dt;
           const was=grounded;solveCollisions(ox,oy,oz);if(grounded)coyoteUntil=performance.now()+110;if(!was&&grounded)landingClock=.2;
-          if(jumpBufferedUntil>performance.now()&&grounded){vy=CONFIG.jumpVelocity*(performance.now()<boostUntil?1.4:1);grounded=false;jumpBufferedUntil=0;landingClock=0;}
+          if(jumpBufferedUntil>performance.now()&&grounded){vy=CONFIG.jumpVelocity*(performance.now()<boostUntil?1.4:1);grounded=false;jumpBufferedUntil=0;landingClock=0;playJumpSound();}
         }
         if(player.position.y < -5){finishFall();}
         else{
@@ -758,6 +818,11 @@
     $("map-switch-button").addEventListener("click",()=>setGameMode(gameMode==="runner"?"parkour":"runner"));
     $("car-race-button").addEventListener("click",()=>setGameMode(gameMode==="car"?"parkour":"car"));
     $("shop-button").addEventListener("click",openShop);
+    $("settings-button").addEventListener("click",openSettings);
+    $("settings-close").addEventListener("click",closeSettings);
+    $("settings-modal").addEventListener("click",e=>{if(e.target===$("settings-modal"))closeSettings();});
+    $("music-volume").addEventListener("input",e=>{initAudio();setMusicVolume(e.target.value);});
+    $("effects-volume").addEventListener("input",e=>{initAudio();setEffectsVolume(e.target.value);});
     $("shop-close").addEventListener("click",closeShop);
     $("shop-modal").addEventListener("click",e=>{if(e.target===$("shop-modal"))closeShop();});
     $("shop-panel").addEventListener("click",e=>e.stopPropagation());
@@ -769,8 +834,8 @@
         return;
       }
     });
-    startButton.addEventListener("click",()=>{if(won){$("overlay-title").textContent="READY TO CLIMB?";$("overlay-copy").textContent="24 Plattformen. Keine Checkpoints. Ein Weg zum Gipfel.";startButton.textContent="SPIEL STARTEN ↗";}startGame();});
-    restartButton.addEventListener("click",()=>{if(running){resetGame();say("Neustart – zurück zum Start!");}else startGame();});
+    startButton.addEventListener("click",()=>{initAudio();if(won){$("overlay-title").textContent="READY TO CLIMB?";$("overlay-copy").textContent="24 Plattformen. Keine Checkpoints. Ein Weg zum Gipfel.";startButton.textContent="SPIEL STARTEN ↗";}startGame();});
+    restartButton.addEventListener("click",()=>{initAudio();if(running){resetGame();say("Neustart – zurück zum Start!");}else startGame();});
     const fullscreenButton=$("fullscreen-button");
     const isFullscreen=()=>Boolean(document.fullscreenElement||document.webkitFullscreenElement);
     const enterFullscreen=()=>stage.requestFullscreen?stage.requestFullscreen():stage.webkitRequestFullscreen?stage.webkitRequestFullscreen():null;
@@ -818,6 +883,8 @@
     document.addEventListener("mousemove",e=>{if(document.pointerLockElement!==renderer.domElement||!running||!$("shop-modal").hidden)return;yaw-=e.movementX*CONFIG.cameraSensitivity;pitch=clamp(pitch+e.movementY*.003,-.12,.72);});
     document.addEventListener("keydown",e=>{
       const k=e.key.toLowerCase();
+      if(k==="h"&&!e.repeat){e.preventDefault();if($("settings-modal").hidden)openSettings();else closeSettings();return;}
+      if(!$("settings-modal").hidden){if(k==="escape"){e.preventDefault();closeSettings();}return;}
       if(k==="f"&&!e.repeat){
         e.preventDefault();
         if($("shop-modal").hidden)openShop();else closeShop();
@@ -849,7 +916,7 @@
     base.addEventListener("pointermove",e=>{if(e.pointerId===stickPointer){e.preventDefault();updateStick(e);}});
     const releaseStick=e=>{if(!e||e.pointerId===stickPointer){stickPointer=null;stick.style.transform="translate(0,0)";keys.w=keys.a=keys.s=keys.d=false;}};
     base.addEventListener("pointerup",releaseStick);base.addEventListener("pointercancel",releaseStick);
-    const holdButton=(id,key)=>{const el=$(id);el.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);keys[key]=true;if(key===" "&&running&&gameMode!=="runner"&&!climbAction){jumpBufferedUntil=performance.now()+160;if(grounded||performance.now()<coyoteUntil){vy=CONFIG.jumpVelocity*(performance.now()<boostUntil?1.4:1);grounded=false;jumpBufferedUntil=0;}}if(key===" "&&gameMode==="runner"&&runnerJumpArmed&&!runnerJumping&&runnerJumpCooldown<=0){runnerJumping=true;runnerJumpStart=performance.now();runnerJumpCooldown=.72;runnerJumpArmed=false;}});const release=()=>{keys[key]=false;if(key===" ")runnerJumpArmed=true;};el.addEventListener("pointerup",release);el.addEventListener("pointercancel",release);el.addEventListener("lostpointercapture",release);};
+    const holdButton=(id,key)=>{const el=$(id);el.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);keys[key]=true;if(key===" "&&running&&gameMode!=="runner"&&!climbAction){jumpBufferedUntil=performance.now()+160;if(grounded||performance.now()<coyoteUntil){vy=CONFIG.jumpVelocity*(performance.now()<boostUntil?1.4:1);grounded=false;jumpBufferedUntil=0;playJumpSound();}}if(key===" "&&gameMode==="runner"&&runnerJumpArmed&&!runnerJumping&&runnerJumpCooldown<=0){runnerJumping=true;runnerJumpStart=performance.now();runnerJumpCooldown=.72;runnerJumpArmed=false;playJumpSound();}});const release=()=>{keys[key]=false;if(key===" ")runnerJumpArmed=true;};el.addEventListener("pointerup",release);el.addEventListener("pointercancel",release);el.addEventListener("lostpointercapture",release);};
     holdButton("touch-jump"," ");holdButton("touch-sprint","shift");
     $("touch-climb").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();beginClimb();});
     $("touch-shop").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();openShop();});
