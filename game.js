@@ -29,7 +29,7 @@
   let THREE, scene, camera, renderer, player, rig, platforms=[], crystals=[];
   let arms=[], legs=[], running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0;
-  let previousTime=0, dragging=false, dragId=null, lastX=0, lastY=0;
+  let previousTime=0;
   const keys=Object.create(null);
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const smooth=t=>t*t*(3-2*t);
@@ -233,13 +233,14 @@
   function bindControls(){
     startButton.addEventListener("click",()=>{if(won){$("overlay-title").textContent="READY TO CLIMB?";$("overlay-copy").textContent="24 Plattformen. Keine Checkpoints. Ein Weg zum Gipfel.";startButton.textContent="SPIEL STARTEN ↗";}startGame();});
     restartButton.addEventListener("click",()=>{if(running){resetGame();say("Neustart – zurück zum Start!");}else startGame();});
-    renderer.domElement.addEventListener("pointerdown",e=>{if(!running)return;dragging=true;dragId=e.pointerId;lastX=e.clientX;lastY=e.clientY;try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}});
-    renderer.domElement.addEventListener("pointermove",e=>{if(!dragging||e.pointerId!==dragId)return;yaw-=(e.clientX-lastX)*CONFIG.cameraSensitivity;pitch=clamp(pitch+(e.clientY-lastY)*.003,-.12,.72);lastX=e.clientX;lastY=e.clientY;});
-    function stopDrag(e){if(dragId===null||(e&&e.pointerId!==dragId))return;try{if(renderer.domElement.hasPointerCapture(dragId))renderer.domElement.releasePointerCapture(dragId);}catch(_){}dragging=false;dragId=null;}
-    renderer.domElement.addEventListener("pointerup",stopDrag);renderer.domElement.addEventListener("pointercancel",stopDrag);renderer.domElement.addEventListener("lostpointercapture",()=>{dragging=false;dragId=null;});
+    $("fullscreen-button").addEventListener("click",async()=>{try{if(!document.fullscreenElement)await stage.requestFullscreen();else await document.exitFullscreen();}catch(_){say("Vollbild wird von diesem Browser nicht unterstützt.");}});
+    renderer.domElement.addEventListener("pointerdown",()=>{if(running&&document.pointerLockElement!==renderer.domElement){renderer.domElement.requestPointerLock?.();}});
+    renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
+    document.addEventListener("pointerlockchange",()=>{say(document.pointerLockElement===renderer.domElement?"Maussteuerung aktiv · ESC zum Freigeben.":"Klicke ins Spiel, um die Maussteuerung zu aktivieren.");});
+    document.addEventListener("mousemove",e=>{if(document.pointerLockElement!==renderer.domElement||!running)return;yaw-=e.movementX*CONFIG.cameraSensitivity;pitch=clamp(pitch+e.movementY*.003,-.12,.72);});
     document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(running&&["w","a","s","d"," ","shift","arrowup","arrowdown","arrowleft","arrowright","e"].includes(k))e.preventDefault();if(k==="e"&&!e.repeat)beginClimb();keys[k]=true;if(k===" "&&!e.repeat&&running&&grounded&&!climbAction){vy=CONFIG.jumpVelocity;grounded=false;landingClock=0;}});
     document.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
-    window.addEventListener("blur",()=>{Object.keys(keys).forEach(k=>keys[k]=false);dragging=false;dragId=null;});
+    window.addEventListener("blur",()=>{Object.keys(keys).forEach(k=>keys[k]=false);});
     window.addEventListener("resize",resizeRenderer);
   }
   function resizeRenderer(){if(!renderer||!camera)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
