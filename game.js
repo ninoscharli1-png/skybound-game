@@ -660,7 +660,8 @@
   function buildCarRace(){
     if(raceGroup){scene.remove(raceGroup);raceGroup=null;}
     raceGroup=new THREE.Group();scene.add(raceGroup);raceObstacles=[];raceCoins=[];raceGhost=null;
-    const asphalt=mat(0x252e3b,.95),edge=mat(0x31d9e8,.35),white=mat(0xeaf2f5,.5),gold=mat(0xffcf68,.35),roadColors=[0x202b3b,0x29364a,0x252d42,0x30364c].map(c=>mat(c,.85)),laneGlow=new THREE.MeshStandardMaterial({color:0x8cf7ff,emissive:0x19a9c5,emissiveIntensity:.85}),groundRace=mat(0x172b32,1);
+    const desert=raceTrackIndex===1,coastal=raceTrackIndex===2;
+    const asphalt=mat(desert?0x55483c:coastal?0x344b55:0x252e3b,.95),edge=mat(desert?0xf4b45d:coastal?0x48d5df:0x31d9e8,.35),white=mat(0xeaf2f5,.5),gold=mat(desert?0xffd17a:coastal?0xffe2a0:0xffcf68,.35),roadColors=(desert?[0x51473e,0x625448,0x574b40,0x6a5a49]:coastal?[0x354c58,0x405d68,0x304651,0x49636c]:[0x202b3b,0x29364a,0x252d42,0x30364c]).map(c=>mat(c,.85)),laneGlow=new THREE.MeshStandardMaterial({color:desert?0xffe0a0:coastal?0x9afaff:0x8cf7ff,emissive:desert?0xc87822:coastal?0x1a9eb5:0x19a9c5,emissiveIntensity:.85}),groundRace=mat(desert?0xc69a5a:coastal?0x247d91:0x172b32,1);
     const raceGround=new THREE.Mesh(new THREE.PlaneGeometry(260,920),groundRace);raceGround.rotation.x=-Math.PI/2;raceGround.position.set(0,-.57,-398);raceGroup.add(raceGround);
     for(let z=10;z>-815;z-=4){
       const x=raceCurveX(z),road=new THREE.Mesh(new THREE.BoxGeometry(21,.45,4.2),roadColors[Math.floor(Math.abs(z/2))%roadColors.length]);road.position.set(x,-.3,z-1);raceGroup.add(road);
@@ -671,10 +672,26 @@
     raceBoostPads=[];
     const padMats=[0x35f5ff,0xff3ca6,0xffdf38].map(c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.8,metalness:.35,roughness:.22}));
     for(let i=0;i<18;i++){const z=-28-i*43,x=raceCurveX(z);const group=new THREE.Group();group.position.set(x,.02,z);for(let lane=-1;lane<=1;lane++){const pad=new THREE.Mesh(new THREE.BoxGeometry(2.15,.09,3.1),padMats[(i+lane+1)%padMats.length]);pad.position.x=lane*2.35;group.add(pad);const arrow=new THREE.Mesh(new THREE.ConeGeometry(.32,.65,3),padMats[(i+lane+1)%padMats.length]);arrow.rotation.x=-Math.PI/2;arrow.position.set(lane*2.35,.14,0);group.add(arrow);}raceGroup.add(group);raceBoostPads.push({x,z,used:false});}
-    const treeTrunk=mat(0x60452f,1),treeLeaf=[0x247d68,0x36a17d,0x438b72].map(c=>mat(c,1));
+    const treeTrunk=mat(desert?0x8d6138:coastal?0x815334:0x60452f,1),treeLeaf=(desert?[0x397d49,0x55944d,0x6a9d4e]:coastal?[0x168b69,0x20a77a,0x2a956e]:[0x247d68,0x36a17d,0x438b72]).map(c=>mat(c,1));
     for(let i=0;i<50;i++){const z=5-i*16,x=raceCurveX(z-4);for(const side of [-1,1]){
-      const treeX=x+side*(13+(i%2)*.25),trunk=new THREE.Mesh(new THREE.CylinderGeometry(.24,.3,2.1,6),treeTrunk);trunk.position.set(treeX,1,z-4);raceGroup.add(trunk);raceObstacles.push({x:treeX,z:z-4,radius:1.0});const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15,3.1,7),treeLeaf[i%3]);crown.position.set(treeX,2.9,z-4);raceGroup.add(crown);
-      const lampX=raceCurveX(z-7)+side*11.2,lampPole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.08,3.2,6),mat(0x263e50,.7));lampPole.position.set(lampX,1.6,z-7);raceGroup.add(lampPole);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),new THREE.MeshStandardMaterial({color:0x9af8ff,emissive:0x27cfff,emissiveIntensity:2.1}));bulb.position.set(lampX,3.25,z-7);raceGroup.add(bulb);}}
+      const treeX=x+side*(13+(i%2)*.25);
+      if(desert){
+        const cactus=new THREE.Mesh(new THREE.CylinderGeometry(.28,.36,2.5,8),mat(0x43834b,1));cactus.position.set(treeX,1.25,z-4);raceGroup.add(cactus);
+        for(const armSide of [-1,1]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.9,7),mat(0x43834b,1));arm.position.set(treeX+armSide*.34,1.65,z-4);arm.rotation.z=armSide*.48;raceGroup.add(arm);}
+        const boulder=new THREE.Mesh(new THREE.DodecahedronGeometry(.85,0),mat(0x98724d,1));boulder.position.set(treeX+side*.9,.35,z-6);boulder.scale.set(1.4,.65,1);raceGroup.add(boulder);
+      }else if(coastal){
+        const palm=new THREE.Mesh(new THREE.CylinderGeometry(.16,.28,4.1,8),treeTrunk);palm.position.set(treeX,2,z-4);palm.rotation.z=side*.12;raceGroup.add(palm);
+        for(let leaf=0;leaf<6;leaf++){const frond=new THREE.Mesh(new THREE.ConeGeometry(.32,2.5,6),treeLeaf[(leaf+i)%3]);frond.position.set(treeX+Math.cos(leaf*Math.PI/3)*.9,4.05,z-4+Math.sin(leaf*Math.PI/3)*.9);frond.rotation.z=Math.PI/2-Math.cos(leaf*Math.PI/3)*.8;frond.rotation.x=Math.sin(leaf*Math.PI/3)*.8;raceGroup.add(frond);}
+      }else{
+        const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.24,.3,2.1,6),treeTrunk);trunk.position.set(treeX,1,z-4);raceGroup.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15,3.1,7),treeLeaf[i%3]);crown.position.set(treeX,2.9,z-4);raceGroup.add(crown);
+      }
+      if(!desert){const lampX=raceCurveX(z-7)+side*11.2,lampPole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.08,3.2,6),mat(coastal?0x526c76:0x263e50,.7));lampPole.position.set(lampX,1.6,z-7);raceGroup.add(lampPole);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),new THREE.MeshStandardMaterial({color:coastal?0xffedbd:0x9af8ff,emissive:coastal?0xffa94d:0x27cfff,emissiveIntensity:2.1}));bulb.position.set(lampX,3.25,z-7);raceGroup.add(bulb);}
+    }}
+    if(desert||coastal){
+      const sideMat=mat(desert?0xb9854c:0x16839a,1);
+      for(const side of [-1,1]){const backdrop=new THREE.Mesh(new THREE.PlaneGeometry(100,900),sideMat);backdrop.rotation.x=-Math.PI/2;backdrop.position.set(side*67,-.52,-398);raceGroup.add(backdrop);}
+      if(desert){for(let i=0;i<22;i++){const z=-12-i*38;for(const side of [-1,1]){const mesa=new THREE.Mesh(new THREE.ConeGeometry(8+(i%3)*3,13+(i%4)*4,5),mat(i%2?0xa96f43:0xc28b57,1));mesa.position.set(side*(32+(i%4)*5),5,z);raceGroup.add(mesa);}}}
+    }
     for(let i=0;i<16;i++){const z=-18-i*50,x=raceCurveX(z),arch=new THREE.Group();arch.position.set(x,0,z);for(const side of [-1,1]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.3,5,.3),gold);pillar.position.set(side*8,2.5,0);arch.add(pillar);}const top=new THREE.Mesh(new THREE.BoxGeometry(16.3,.28,.35),edge);top.position.y=5;arch.add(top);raceGroup.add(arch);}
     const start=new THREE.Mesh(new THREE.BoxGeometry(17,.18,.7),gold);start.position.set(0,.12,5);raceGroup.add(start);
     const finish=new THREE.Group();finish.position.set(raceCurveX(-800),0,-800);raceGroup.add(finish);
@@ -779,7 +796,10 @@
     if(countdownOverlay){countdownOverlay.hidden=true;countdownOverlay.classList.remove("go");}
     gameMode=mode;const raceStatus=$("race-status");if(raceStatus)raceStatus.hidden=mode!=="car";platforms.forEach(p=>{p.group.visible=mode!=="car"&&mode!=="runner"&&mode!=="snow";});updateRaceControls();player.visible=mode!=="car";if(snowRushGroup)snowRushGroup.visible=mode==="snow";const touchJump=$("touch-jump"),touchSprint=$("touch-sprint"),touchClimb=$("touch-climb");if(touchJump)touchJump.textContent=mode==="car"?"NITRO": "SPRINGEN";if(touchSprint){touchSprint.hidden=false;touchSprint.textContent=mode==="car"?"AUTO":"SPRINT";}if(touchClimb)touchClimb.hidden=mode==="car"||mode==="parkour";
     // Snow Rush should have a clear alpine view; other maps keep their soft distance fog.
-    scene.fog=mode==="snow"?null:new THREE.Fog(0x8bbbd5,55,145);
+    if(mode==="car"){
+      const sky=raceTrackIndex===1?0xe9ad70:raceTrackIndex===2?0x74c9df:0x18294a;
+      scene.background=new THREE.Color(sky);scene.fog=new THREE.Fog(sky,raceTrackIndex===1?75:raceTrackIndex===2?90:65,raceTrackIndex===1?230:raceTrackIndex===2?270:205);
+    }else{scene.background=new THREE.Color(0x8bbbd5);scene.fog=mode==="snow"?null:new THREE.Fog(0x8bbbd5,55,145);}
     if(mode!=="car"){$("height-value").parentElement.querySelector("small").textContent="HÖHE";$("gem-value").parentElement.querySelector("small").textContent="KRISTALLE";$("level-value").parentElement.querySelector("small").textContent="STRECKE";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";}
     const mapSwitchButton=$("map-switch-button"),carButton=$("car-race-button"),snowButton=$("snow-rush-button");
     if(mapSwitchButton)mapSwitchButton.textContent="LASER RUN SPIELEN ↗";
