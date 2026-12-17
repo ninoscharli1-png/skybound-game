@@ -428,17 +428,28 @@
     snowRushGroup.add(new THREE.HemisphereLight(0xeaf8ff,0x456078,2.35));
     const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-18,28,14);snowRushGroup.add(sun);
     const snow=mat(0xeaf5fb,.96),ice=mat(0x9dd8ec,.42),edge=mat(0x6bdcf4,.3),deep=mat(0x7899b0,1);
-    const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,760),deep);ground.rotation.x=-Math.PI/2;ground.position.set(0,-1.1,-300);snowRushGroup.add(ground);
+    const ground=new THREE.Mesh(new THREE.PlaneGeometry(520,820),deep);ground.rotation.x=-Math.PI/2;ground.position.set(0,-1.1,-300);snowRushGroup.add(ground);
+    // Alpine sky gradient, distant glaciers and a luminous aurora.
+    const skyGeo=new THREE.SphereGeometry(430,32,20),skyPos=skyGeo.attributes.position,skyColors=[];
+    const skyTop=new THREE.Color(0x15385c),skyMid=new THREE.Color(0x75b9d0),skyLow=new THREE.Color(0xe5f5f7);
+    for(let i=0;i<skyPos.count;i++){const t=Math.max(0,Math.min(1,(skyPos.getY(i)/430+0.12)/1.12));const col=t>.45?skyMid.clone().lerp(skyTop,(t-.45)/.55):skyLow.clone().lerp(skyMid,t/.45);skyColors.push(col.r,col.g,col.b);}
+    skyGeo.setAttribute("color",new THREE.Float32BufferAttribute(skyColors,3));
+    const sky=new THREE.Mesh(skyGeo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false}));sky.position.y=30;snowRushGroup.add(sky);
+    const glacierMats=[0x8bb6c9,0xb7d6df,0x7399b1].map(color=>new THREE.MeshStandardMaterial({color,roughness:1}));
+    for(let i=0;i<15;i++){const side=i%2?1:-1,z=15-i*43,x=snowRushCurveX(z)+side*(62+(i%3)*10);const peak=new THREE.Mesh(new THREE.ConeGeometry(17+(i%4)*4,30+(i%3)*9,6),glacierMats[i%3]);peak.position.set(x,13,z);peak.rotation.z=side*.08;snowRushGroup.add(peak);}
+    const auroraMat=new THREE.MeshBasicMaterial({color:0x58f2d0,transparent:true,opacity:.32});
+    for(let band=0;band<3;band++){const pts=[];for(let j=0;j<=36;j++){const t=j/36;pts.push(new THREE.Vector3(-155+t*310,48+Math.sin(t*Math.PI*3+band)*5+band*5,-100-t*390));}const ribbon=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),100,.55+band*.12,6,false),auroraMat);snowRushGroup.add(ribbon);}
+    const frozenLake=new THREE.Mesh(new THREE.CircleGeometry(58,48),new THREE.MeshStandardMaterial({color:0x9bd5e2,metalness:.28,roughness:.18,transparent:true,opacity:.62}));frozenLake.rotation.x=-Math.PI/2;frozenLake.position.set(68,-.98,-270);snowRushGroup.add(frozenLake);
     const peakMats=[0x9ab8cc,0x7699b2,0xc2d9e8].map(color=>mat(color,1));
     for(let i=0;i<24;i++){
       const side=i%2?1:-1,z=8-i*26,x=snowRushCurveX(z)+side*(34+(i%4)*7);
       const peak=new THREE.Mesh(new THREE.ConeGeometry(10+(i%3)*2,20+(i%4)*4,5),peakMats[i%3]);
       peak.position.set(x,8,z);peak.rotation.z=(i%3-1)*.08;snowRushGroup.add(peak);
     }
-    const snowPine=[0x15584f,0x287c70,0x3b8c80].map(color=>mat(color,1));
-    for(let i=0;i<38;i++){
-      const z=2-i*16,side=i%2?1:-1,x=snowRushCurveX(z)+side*(22+(i%3)*2);
-      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,1.8,6),mat(0x62452f,1));trunk.position.set(x,.1,z);snowRushGroup.add(trunk);
+    const snowPine=[0x15584f,0x287c70,0x3b8c80].map(color=>mat(color,1)),farTrunk=mat(0x62452f,1);
+    for(let i=0;i<18;i++){
+      const z=2-i*34,side=i%2?1:-1,x=snowRushCurveX(z)+side*(28+(i%3)*3);
+      const trunkMesh=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,1.8,6),farTrunk);trunkMesh.position.set(x,.1,z);snowRushGroup.add(trunkMesh);
       const crown=new THREE.Mesh(new THREE.ConeGeometry(1.25,3.6,7),snowPine[i%3]);crown.position.set(x,2.1,z);snowRushGroup.add(crown);
     }
     const roadGeo=new THREE.BoxGeometry(19,.75,4.3),bankGeo=new THREE.BoxGeometry(.45,.55,4.3),glowGeo=new THREE.BoxGeometry(.09,.08,4.3);
@@ -453,23 +464,29 @@
     const trunk=mat(0x62452f,1),pine=[0x1c655b,0x287c70,0x3b8c80].map(c=>mat(c,1)),rock=mat(0x73899a,.95),coinMat=new THREE.MeshStandardMaterial({color:0xffd45c,metalness:.7,roughness:.22,emissive:0x8b5700,emissiveIntensity:.6});
     for(let i=0;i<70;i++){
       const z=7-i*8.8,center=snowRushCurveX(z);
-      for(const side of [-1,1]){
-        const x=center+side*(12.5+(i%4)*1.25);
-        if(i%3!==0){
-          const t=new THREE.Mesh(new THREE.CylinderGeometry(.16,.25,2.2,6),trunk);t.position.set(x,.15,z);snowRushGroup.add(t);
-          const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15,3.8,7),pine[i%3]);crown.position.set(x,2.45,z);snowRushGroup.add(crown);
-        }else{
-          const b=new THREE.Mesh(new THREE.DodecahedronGeometry(.85+(i%2)*.3),rock);b.position.set(x,.25,z);snowRushGroup.add(b);
+      // Occasional roadside trees and rocks leave the racing line open.
+      if(i%3===0){
+        for(const side of [-1,1]){
+          const x=center+side*(14.5+(i%4)*1.8);
+          if(i%6===0){
+            const t=new THREE.Mesh(new THREE.CylinderGeometry(.16,.25,2.2,6),trunk);t.position.set(x,.15,z);snowRushGroup.add(t);
+            const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15,3.8,7),pine[i%3]);crown.position.set(x,2.45,z);snowRushGroup.add(crown);
+          }else{
+            const b=new THREE.Mesh(new THREE.DodecahedronGeometry(.85,0),rock);b.position.set(x,.25,z);snowRushGroup.add(b);
+          }
         }
       }
-      const lane=[-5.8,-2.9,0,2.9,5.8][(i*3)%5],obstacleX=center+lane;
-      if(i%2===0){
-        const rockMesh=new THREE.Mesh(new THREE.DodecahedronGeometry(.78,0),rock);rockMesh.position.set(obstacleX,.18,z-3.8);rockMesh.scale.set(1.25,.85,1);snowRushGroup.add(rockMesh);
-        snowRushObstacles.push({z:z-3.8,lane,radius:1.35});
-      }else{
-        const tree=new THREE.Group();const stem=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,1.2,6),trunk);stem.position.y=.6;tree.add(stem);
-        const crown=new THREE.Mesh(new THREE.ConeGeometry(.72,2.1,7),pine[i%3]);crown.position.y=1.9;tree.add(crown);tree.position.set(obstacleX,0,z-3.8);snowRushGroup.add(tree);
-        snowRushObstacles.push({z:z-3.8,lane,radius:1.1});
+      // Fewer, well-spaced obstacles on the actual slope.
+      if(i%4===0){
+        const lane=[-5.8,-2.9,0,2.9,5.8][(i*3)%5],obstacleX=center+lane,obstacleZ=z-3.8;
+        if(i%8===0){
+          const rockMesh=new THREE.Mesh(new THREE.DodecahedronGeometry(.72,0),rock);rockMesh.position.set(obstacleX,.16,obstacleZ);rockMesh.scale.set(1.15,.8,1);snowRushGroup.add(rockMesh);
+          snowRushObstacles.push({z:obstacleZ,lane,radius:1.2});
+        }else{
+          const tree=new THREE.Group();const stem=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,1.2,6),trunk);stem.position.y=.6;tree.add(stem);
+          const crown=new THREE.Mesh(new THREE.ConeGeometry(.68,1.95,7),pine[i%3]);crown.position.y=1.85;tree.add(crown);tree.position.set(obstacleX,0,obstacleZ);snowRushGroup.add(tree);
+          snowRushObstacles.push({z:obstacleZ,lane,radius:1.0});
+        }
       }
       if(i%2===1){
         const coin=new THREE.Mesh(new THREE.TorusGeometry(.42,.13,8,18),coinMat);coin.position.set(center+[-4.8,0,4.8][i%3],1.15,z-6.2);snowRushGroup.add(coin);
