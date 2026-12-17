@@ -211,7 +211,7 @@
       </section>
 
       <section id="pixel-quest-section" class="pixel-game-section" hidden aria-label="Pixel Quest Spiel">
-        <div class="pixel-game-heading"><div><div class="section-kicker">CABINET 05 · RETRO PLATFORMER</div><h2>★ PIXEL QUEST ★</h2><p>Zehn Welten. Eine Flagge am Ende jedes Levels. Schaffst du alle?</p></div><div class="pixel-game-nav"><button id="pixel-only-up" class="text-button" type="button">ZUM 3D-SPIEL: ONLY UP ↗</button><button id="pixel-quest-back" class="text-button" type="button">ZURÜCK ZUR ARCADE ↑</button></div></div>
+        <div class="pixel-game-heading"><div><div class="section-kicker">CABINET 05 · RETRO PLATFORMER</div><h2>★ PIXEL QUEST ★</h2><p>Zehn Welten. Eine Flagge am Ende jedes Levels. Schaffst du alle?</p></div></div>
         <div class="pixel-game-stats"><span>MÜNZEN: <b id="pq-coins">0</b></span><span>LEVEL: <b id="pq-level">1 / 10</b></span><span id="pq-status">BEREIT!</span></div>
         <div class="pixel-game-frame"><canvas id="pq-canvas" width="480" height="270" aria-label="Pixel Quest Jump and Run"></canvas></div>
         <div class="pixel-game-controls"><button id="pq-left" type="button">◀</button><button id="pq-jump" type="button">SPRINGEN ▲</button><button id="pq-right" type="button">▶</button></div>
@@ -320,9 +320,6 @@
         const onlyUpSection=document.querySelector('.game-section');
         onlyUpSection.parentNode.insertBefore(pixelSection,onlyUpSection);
         document.getElementById('pixel-quest-button').addEventListener('click',()=>{cancelAnimationFrame(raf);onlyUpSection.hidden=true;pixelSection.hidden=false;pixelSection.scrollIntoView({behavior:'smooth',block:'start'});start()});
-        document.getElementById('pixel-quest-back').addEventListener('click',()=>{pixelSection.hidden=true;onlyUpSection.hidden=false;cancelAnimationFrame(raf);document.getElementById('game-hub').scrollIntoView({behavior:'smooth',block:'start'});});
-        function switchToOnlyUp(){cancelAnimationFrame(raf);pixelSection.hidden=true;onlyUpSection.hidden=false;document.getElementById('only-up-button').click();document.getElementById('game-stage').scrollIntoView({behavior:'smooth',block:'start'});}
-        document.getElementById('pixel-only-up').addEventListener('click',switchToOnlyUp);
         // Jeder Arcade-Automat beendet Pixel Quest zuerst, danach übernimmt sein normaler Spiel-Handler.
         ['only-up-button','map-switch-button','car-race-button','snow-rush-button'].forEach(id=>{
           document.getElementById(id).addEventListener('click',()=>{
