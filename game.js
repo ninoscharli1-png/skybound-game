@@ -662,6 +662,15 @@
     for(let i=0;i<50;i++){const z=5-i*16,x=raceCurveX(z-4);for(const side of [-1,1]){
       const treeX=x+side*(13+(i%2)*.25),trunk=new THREE.Mesh(new THREE.CylinderGeometry(.24,.3,2.1,6),treeTrunk);trunk.position.set(treeX,1,z-4);raceGroup.add(trunk);raceObstacles.push({x:treeX,z:z-4,radius:1.0});const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15,3.1,7),treeLeaf[i%3]);crown.position.set(treeX,2.9,z-4);raceGroup.add(crown);
       const lampX=raceCurveX(z-7)+side*11.2,lampPole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.08,3.2,6),mat(0x263e50,.7));lampPole.position.set(lampX,1.6,z-7);raceGroup.add(lampPole);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),new THREE.MeshStandardMaterial({color:0x9af8ff,emissive:0x27cfff,emissiveIntensity:2.1}));bulb.position.set(lampX,3.25,z-7);raceGroup.add(bulb);}}
+    // Track hazards: the center lane is deliberately blocked, so steering is required.
+    const hazardTrunk=mat(0x65432e,1),hazardLeaves=mat(0x267b58,1);
+    for(let i=0;i<9;i++){
+      const z=-58-i*82,x=raceCurveX(z)+(i%3===0?0:i%3===1?-.7:.7),tree=new THREE.Group();
+      tree.position.set(x,0,z);
+      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.32,.42,2.2,7),hazardTrunk);trunk.position.y=1.1;tree.add(trunk);
+      const crown=new THREE.Mesh(new THREE.ConeGeometry(1.45,3.6,7),hazardLeaves);crown.position.y=3.25;tree.add(crown);
+      raceGroup.add(tree);raceObstacles.push({x,z,radius:1.35});
+    }
     for(let i=0;i<16;i++){const z=-18-i*50,x=raceCurveX(z),arch=new THREE.Group();arch.position.set(x,0,z);for(const side of [-1,1]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.3,5,.3),gold);pillar.position.set(side*8,2.5,0);arch.add(pillar);}const top=new THREE.Mesh(new THREE.BoxGeometry(16.3,.28,.35),edge);top.position.y=5;arch.add(top);raceGroup.add(arch);}
     const start=new THREE.Mesh(new THREE.BoxGeometry(17,.18,.7),gold);start.position.set(0,.12,5);raceGroup.add(start);
     const finish=new THREE.Group();finish.position.set(raceCurveX(-800),0,-800);raceGroup.add(finish);
@@ -764,7 +773,7 @@
     if(mode!=="car"){$("height-value").parentElement.querySelector("small").textContent="HÖHE";$("gem-value").parentElement.querySelector("small").textContent="KRISTALLE";$("level-value").parentElement.querySelector("small").textContent="STRECKE";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";}
     const mapSwitchButton=$("map-switch-button"),carButton=$("car-race-button"),snowButton=$("snow-rush-button");
     if(mapSwitchButton)mapSwitchButton.textContent=mode==="runner"?"↔ ZUR PARKOUR-MAP WECHSELN":"↔ ZUR LASER-RUN-MAP WECHSELN";
-    if(carButton)carButton.textContent=mode==="car"?"↔ ZUR PARKOUR-MAP WECHSELN":"🏁 AUTORENNEN · BESTZEIT SCHLAGEN";
+    if(carButton)carButton.textContent="SPIELEN ↗";
     if(snowButton)snowButton.textContent=mode==="snow"?"↔ ZUR PARKOUR-MAP WECHSELN":"❄ SNOW RUSH · BESTZEIT SCHLAGEN";
     if(mode==="snow"){
       buildSnowRush();player.visible=false;parkourObjects.forEach(object=>object.visible=false);if(runnerGroup)runnerGroup.visible=false;if(raceGroup)raceGroup.visible=false;snowRushGroup.visible=true;
@@ -791,8 +800,8 @@
       $("overlay-title").textContent="READY TO CLIMB?";
       $("overlay-copy").textContent="24 Plattformen. Keine Checkpoints. Ein Weg zum Gipfel.";
       startButton.textContent="SPIEL STARTEN ↗";
-      document.querySelector(".game-heading h2 span")?.replaceChildren(document.createTextNode("— Summit Run"));
-      say("Summit Run ausgewählt.");
+      document.querySelector(".game-heading h2 span")?.replaceChildren(document.createTextNode("— Only Up"));
+      say("Only Up ausgewählt.");
     }
     running=false;won=false;resetGame();overlay.hidden=false;
   }
@@ -1125,7 +1134,7 @@
   }
   function bindControls(){
     $("map-switch-button").addEventListener("click",()=>setGameMode(gameMode==="runner"?"parkour":"runner"));
-    $("car-race-button").addEventListener("click",()=>setGameMode(gameMode==="car"?"parkour":"car"));
+    $("car-race-button").addEventListener("click",()=>setGameMode("car"));
     $("race-return-button").addEventListener("click",()=>setGameMode("parkour"));
     $("race-track-button").addEventListener("click",changeRaceTrack);
     $("race-buy-car-button").addEventListener("click",buyRaceCar);
