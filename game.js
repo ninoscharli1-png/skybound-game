@@ -644,11 +644,11 @@
     raceGroup=new THREE.Group();scene.add(raceGroup);raceObstacles=[];raceCoins=[];raceGhost=null;
     const asphalt=mat(0x252e3b,.95),edge=mat(0x31d9e8,.35),white=mat(0xeaf2f5,.5),gold=mat(0xffcf68,.35),roadColors=[0x202b3b,0x29364a,0x252d42,0x30364c].map(c=>mat(c,.85)),laneGlow=new THREE.MeshStandardMaterial({color:0x8cf7ff,emissive:0x19a9c5,emissiveIntensity:.85}),groundRace=mat(0x172b32,1);
     const raceGround=new THREE.Mesh(new THREE.PlaneGeometry(260,920),groundRace);raceGround.rotation.x=-Math.PI/2;raceGround.position.set(0,-.57,-398);raceGroup.add(raceGround);
-    for(let z=10;z>-815;z-=2){
-      const x=raceCurveX(z),road=new THREE.Mesh(new THREE.BoxGeometry(21,.45,2.2),roadColors[Math.floor(Math.abs(z/2))%roadColors.length]);road.position.set(x,-.3,z-1);raceGroup.add(road);
-      for(const side of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.3,.2,2.2),edge);rail.position.set(x+side*10.45,.02,z-1);raceGroup.add(rail);const neon=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,2.2),side===-1?mat(0xff3caa,.3):mat(0xffd52a,.3));neon.position.set(x+side*10.12,.045,z-1);raceGroup.add(neon);}
+    for(let z=10;z>-815;z-=4){
+      const x=raceCurveX(z),road=new THREE.Mesh(new THREE.BoxGeometry(21,.45,4.2),roadColors[Math.floor(Math.abs(z/2))%roadColors.length]);road.position.set(x,-.3,z-1);raceGroup.add(road);
+      for(const side of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.3,.2,4.2),edge);rail.position.set(x+side*10.45,.02,z-1);raceGroup.add(rail);const neon=new THREE.Mesh(new THREE.BoxGeometry(.12,.035,4.2),side===-1?mat(0xff3caa,.3):mat(0xffd52a,.3));neon.position.set(x+side*10.12,.045,z-1);raceGroup.add(neon);}
       if(Math.round(z/2)%3===0){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.13,.028,1.05),white);stripe.position.set(x,0,z-1);raceGroup.add(stripe);}
-      for(const lane of [-1,1]){const mark=new THREE.Mesh(new THREE.BoxGeometry(.1,.025,2.15),laneGlow);mark.position.set(x+lane*4.25,.008,z-1);raceGroup.add(mark);}
+      for(const lane of [-1,1]){const mark=new THREE.Mesh(new THREE.BoxGeometry(.1,.025,4.15),laneGlow);mark.position.set(x+lane*4.25,.008,z-1);raceGroup.add(mark);}
     }
     raceBoostPads=[];
     const padMats=[0x35f5ff,0xff3ca6,0xffdf38].map(c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.8,metalness:.35,roughness:.22}));
@@ -701,6 +701,9 @@
     for(let i=0;i<30;i++){const z=-22-i*25,x=raceCurveX(z)+(i%2?4.2:-4.2),coin=new THREE.Mesh(new THREE.TorusGeometry(.42,.13,7,16),new THREE.MeshStandardMaterial({color:0xffd64a,metalness:.7,roughness:.18,emissive:0x996000,emissiveIntensity:.8}));coin.position.set(x,1.15,z);coin.rotation.x=Math.PI/2;raceGroup.add(coin);raceCoins.push({mesh:coin,collected:false});}
     if(Array.isArray(raceGhostData)&&raceGhostData.length>1){raceGhost=raceCar.clone(true);raceGhost.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.28;o.material.depthWrite=false;}});raceGroup.add(raceGhost);}
   }
+  function changeRaceTrack(){raceTrackIndex=(raceTrackIndex+1)%3;buildCarRace();say("Strecke: "+["Neon City","Desert Canyon","Coastal GP"][raceTrackIndex]);}
+  function buyRaceCar(){if(raceCarIndex>=5){say("Du hast bereits alle 6 Autos freigeschaltet!");return;}if(wallet<8){say("Du brauchst 8 Kristalle für das nächste Auto.");return;}wallet-=8;saveWallet();updateShopUI();raceCarIndex++;try{localStorage.setItem("skybound-car-index",String(raceCarIndex));}catch(_){}buildCarRace();say("Auto "+(raceCarIndex+1)+" von 6 freigeschaltet!");updateRaceControls();}
+  function updateRaceControls(){const visible=gameMode==="car";$("race-actions").hidden=!visible;$("race-track-button").textContent="STRECKE WECHSELN · "+["NEON CITY","DESERT CANYON","COASTAL GP"][raceTrackIndex];$("race-buy-car-button").textContent=raceCarIndex>=5?"ALLE AUTOS FREIGESCHALTET":"AUTO FREISCHALTEN · 8 KRISTALLE";$("race-buy-car-button").disabled=raceCarIndex>=5||wallet<8;}
   function updateCarRace(dt){
     const steer=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
     raceSteer+=(steer-raceSteer)*(1-Math.exp(-19*dt));
@@ -715,8 +718,8 @@
     setEngineSound(true,raceSpeed);
     const z=-raceDistance,x=raceCurveX(z);
     const steeringPower=boosted?1.65:1;
-    raceLateral=clamp(raceLateral+raceSteer*dt*(12+raceSpeed*.27)*steeringPower,-34,34);
-    raceCar.position.x=raceLateral;
+    raceLateral=clamp(raceLateral+raceSteer*dt*(8+raceSpeed*.16)*steeringPower,-8.4,8.4);
+    raceCar.position.x=x+raceLateral;
     raceCar.position.z=z;raceCar.position.y=.02;
     raceCar.rotation.y=-raceSteer*.42;
     raceCar.rotation.z=-raceSteer*.075;raceCar.position.y=.02+Math.sin(performance.now()*.012)*.018*(raceSpeed/30);
@@ -748,7 +751,7 @@
     countdownEndsAt=0;
     const countdownOverlay=$("race-countdown");
     if(countdownOverlay){countdownOverlay.hidden=true;countdownOverlay.classList.remove("go");}
-    gameMode=mode;player.visible=mode!=="car";if(snowRushGroup)snowRushGroup.visible=mode==="snow";
+    gameMode=mode;updateRaceControls();player.visible=mode!=="car";if(snowRushGroup)snowRushGroup.visible=mode==="snow";
     // Snow Rush should have a clear alpine view; other maps keep their soft distance fog.
     scene.fog=mode==="snow"?null:new THREE.Fog(0x8bbbd5,55,145);
     if(mode!=="car"){$("height-value").parentElement.querySelector("small").textContent="HÖHE";$("gem-value").parentElement.querySelector("small").textContent="KRISTALLE";$("level-value").parentElement.querySelector("small").textContent="STRECKE";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";}
@@ -1116,6 +1119,8 @@
   function bindControls(){
     $("map-switch-button").addEventListener("click",()=>setGameMode(gameMode==="runner"?"parkour":"runner"));
     $("car-race-button").addEventListener("click",()=>setGameMode(gameMode==="car"?"parkour":"car"));
+    $("race-track-button").addEventListener("click",changeRaceTrack);
+    $("race-buy-car-button").addEventListener("click",buyRaceCar);
     $("snow-rush-button").addEventListener("click",()=>setGameMode(gameMode==="snow"?"parkour":"snow"));
     $("shop-button").addEventListener("click",openShop);
     $("settings-button").addEventListener("click",openSettings);
@@ -1185,7 +1190,7 @@
       const k=e.key.toLowerCase();
       if(k==="h"&&!e.repeat){e.preventDefault();if($("settings-modal").hidden)openSettings();else closeSettings();return;}
       if(!$("settings-modal").hidden){if(k==="escape"){e.preventDefault();closeSettings();}return;}
-      if(gameMode==="car"&&!running&&!e.repeat&&(k==="t"||k==="c")){e.preventDefault();if(k==="t"){raceTrackIndex=(raceTrackIndex+1)%3;buildCarRace();say("Strecke: "+["Neon City","Desert Canyon","Coastal GP"][raceTrackIndex]);}else if(wallet>=8){wallet-=8;saveWallet();updateShopUI();raceCarIndex=(raceCarIndex+1)%6;try{localStorage.setItem("skybound-car-index",String(raceCarIndex));}catch(_){}buildCarRace();say("Neues Auto freigeschaltet!");}else say("Du brauchst 8 Kristalle für ein neues Auto.");return;}
+      if(gameMode==="car"&&!running&&!e.repeat&&(k==="t"||k==="c")){e.preventDefault();if(k==="t")changeRaceTrack();else buyRaceCar();return;}
       if(k==="f"&&!e.repeat){
         e.preventDefault();
         if($("shop-modal").hidden)openShop();else closeShop();
