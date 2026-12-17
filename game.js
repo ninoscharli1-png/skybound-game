@@ -46,7 +46,7 @@
   let arms=[], legs=[], playerMaterials={}, running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0, coyoteUntil=0, jumpBufferedUntil=0;
   let previousTime=0, runStartTime=0, timerEndTime=null, countdownEndsAt=0, countdownSoundNumber=0, boostUntil=0, speedUntil=0, shieldCharges=0, wallet=0, runnerPickups=[];
-  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0, raceGroup=null, raceCar=null, raceDistance=0, raceSpeed=0, raceBoostPads=[], raceLateral=0, raceSteer=0, raceObstacles=[], snowRushGroup=null, snowRushSled=null, snowRushObstacles=[], snowRushCoins=[], snowRushBoostPads=[], snowRushRamps=[], snowRushDistance=0, snowRushLateral=0, snowRushSpeed=0, snowRushJumpStart=0, snowRushJumping=false, snowRushJumpArmed=true, snowRushBoostUntil=0, snowRushBest=Number(loadStored("skybound-snow-best",0))||0;
+  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0, raceGroup=null, raceCar=null, raceDistance=0, raceSpeed=0, raceBoostPads=[], raceLateral=0, raceSteer=0, raceObstacles=[], snowRushGroup=null, snowRushSled=null, snowRushObstacles=[], snowRushCoins=[], snowRushBoostPads=[], snowRushRamps=[], snowRushDistance=0, snowRushLateral=0, snowRushSteerVelocity=0, snowRushSpeed=0, snowRushJumpStart=0, snowRushJumping=false, snowRushJumpArmed=true, snowRushBoostUntil=0, snowRushBest=Number(loadStored("skybound-snow-best",0))||0;
 
   // Procedural, copyright-free ambient soundtrack and synthesized game effects.
   let audioContext=null,musicGain=null,effectsGain=null,engineOsc=null,engineGain=null,musicSource=null;
@@ -493,62 +493,62 @@
       for(const side of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,.8,7),railMat);rail.position.set(center+side*5.35,.48,rampZ);rail.rotation.x=.28;snowRushGroup.add(rail);}
       snowRushRamps.push({z:rampZ,used:false});
     }
-    // A visible red sled with metal runners and a seated helmeted rider.
+    // Detailed sporty sled with curved twin skis and a clearly seated rider.
     snowRushSled=new THREE.Group();snowRushGroup.add(snowRushSled);
-    const sledRed=new THREE.MeshStandardMaterial({color:0xff3d5d,metalness:.42,roughness:.25}),sledDark=mat(0x202d40,.55),sledMetal=new THREE.MeshStandardMaterial({color:0xd9f6ff,metalness:.8,roughness:.2}),jacket=mat(0x236bba,.7),skin=mat(0xe6b48e,.75),helmet=new THREE.MeshStandardMaterial({color:0xffd43b,metalness:.35,roughness:.22});
-    const deck=new THREE.Mesh(new THREE.BoxGeometry(1.35,.22,2.55),sledRed);deck.position.y=.48;snowRushSled.add(deck);
-    const seat=new THREE.Mesh(new THREE.BoxGeometry(.92,.22,.9),sledDark);seat.position.set(0,.72,.28);snowRushSled.add(seat);
+    const sledRed=new THREE.MeshStandardMaterial({color:0xd9274d,metalness:.48,roughness:.24}),sledDark=new THREE.MeshStandardMaterial({color:0x18283b,metalness:.32,roughness:.4}),sledMetal=new THREE.MeshStandardMaterial({color:0xe5f8ff,metalness:.88,roughness:.16}),trim=new THREE.MeshStandardMaterial({color:0x43eaff,metalness:.55,roughness:.22,emissive:0x087d9b,emissiveIntensity:.65}),jacket=new THREE.MeshStandardMaterial({color:0x176bd0,roughness:.68}),pants=new THREE.MeshStandardMaterial({color:0x202c43,roughness:.8}),skin=new THREE.MeshStandardMaterial({color:0xe6b48e,roughness:.8}),helmet=new THREE.MeshStandardMaterial({color:0xffd12f,metalness:.4,roughness:.2}),boot=new THREE.MeshStandardMaterial({color:0x111c2c,roughness:.7});
+    const deck=new THREE.Mesh(new THREE.BoxGeometry(1.42,.2,2.5),sledRed);deck.position.set(0,.48,.05);snowRushSled.add(deck);
+    const nose=new THREE.Mesh(new THREE.ConeGeometry(.72,.95,4),sledRed);nose.rotation.x=-Math.PI/2;nose.position.set(0,.5,-1.48);snowRushSled.add(nose);
+    const tail=new THREE.Mesh(new THREE.BoxGeometry(1.28,.22,.38),sledDark);tail.position.set(0,.46,1.28);snowRushSled.add(tail);
+    const seat=new THREE.Mesh(new THREE.BoxGeometry(.92,.2,.92),sledDark);seat.position.set(0,.72,.43);snowRushSled.add(seat);
+    const backrest=new THREE.Mesh(new THREE.BoxGeometry(.86,.72,.16),sledRed);backrest.position.set(0,1.02,.91);backrest.rotation.x=-.12;snowRushSled.add(backrest);
     for(const side of [-1,1]){
-      const runner=new THREE.Mesh(new THREE.BoxGeometry(.13,.13,3.05),sledMetal);runner.position.set(side*.53,.22,0);snowRushSled.add(runner);
-      const handle=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.95,8),sledDark);handle.rotation.z=Math.PI/2;handle.position.set(0,.98,-.85);snowRushSled.add(handle);
+      const pts=[new THREE.Vector3(side*.54,.24,1.5),new THREE.Vector3(side*.54,.2,1.05),new THREE.Vector3(side*.54,.18,-.75),new THREE.Vector3(side*.54,.25,-1.45),new THREE.Vector3(side*.54,.48,-1.7)];
+      const ski=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.075,8,false),sledMetal);snowRushSled.add(ski);
+      const runnerLine=new THREE.Mesh(new THREE.BoxGeometry(.045,.035,2.25),trim);runnerLine.position.set(side*.54,.31,-.05);snowRushSled.add(runnerLine);
+      const footrest=new THREE.Mesh(new THREE.BoxGeometry(.28,.1,.55),sledDark);footrest.position.set(side*.38,.42,-.15);snowRushSled.add(footrest);
     }
-    const riderBody=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.62,4,8),jacket);riderBody.position.set(0,1.12,.25);riderBody.rotation.x=-.38;snowRushSled.add(riderBody);
-    const riderHead=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),skin);riderHead.position.set(0,1.65,-.18);snowRushSled.add(riderHead);
-    const helmetMesh=new THREE.Mesh(new THREE.SphereGeometry(.29,12,9),helmet);helmetMesh.scale.set(1,.72,1);helmetMesh.position.set(0,1.78,-.2);snowRushSled.add(helmetMesh);
+    const frontBar=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,1.08,10),sledDark);frontBar.rotation.z=Math.PI/2;frontBar.position.set(0,1.03,-.82);snowRushSled.add(frontBar);
+    for(const side of [-1,1]){const grip=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.22,10),trim);grip.rotation.z=Math.PI/2;grip.position.set(side*.56,1.03,-.82);snowRushSled.add(grip);}
+    // Seated posture: hips low, thighs forward, knees bent, boots on rests.
+    const hips=new THREE.Mesh(new THREE.SphereGeometry(.31,12,10),pants);hips.scale.set(1,.72,1.05);hips.position.set(0,.91,.43);snowRushSled.add(hips);
+    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.29,.48,5,10),jacket);torso.position.set(0,1.32,.05);torso.rotation.x=-.48;snowRushSled.add(torso);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.235,14,12),skin);head.position.set(0,1.79,-.27);snowRushSled.add(head);
+    const helmetShell=new THREE.Mesh(new THREE.SphereGeometry(.29,14,10),helmet);helmetShell.scale.set(1,.76,1.08);helmetShell.position.set(0,1.91,-.28);snowRushSled.add(helmetShell);
+    const visor=new THREE.Mesh(new THREE.BoxGeometry(.39,.105,.12),sledDark);visor.position.set(0,1.88,-.52);snowRushSled.add(visor);
+    const visorGlow=new THREE.Mesh(new THREE.BoxGeometry(.32,.025,.035),trim);visorGlow.position.set(0,1.91,-.59);snowRushSled.add(visorGlow);
+    for(const side of [-1,1]){
+      const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.38,4,8),pants);thigh.position.set(side*.2,.78,-.03);thigh.rotation.x=-1.08;thigh.rotation.z=side*.12;snowRushSled.add(thigh);
+      const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.3,4,8),pants);shin.position.set(side*.22,.54,-.49);shin.rotation.x=-.28;snowRushSled.add(shin);
+      const shoe=new THREE.Mesh(new THREE.BoxGeometry(.24,.16,.38),boot);shoe.position.set(side*.23,.43,-.72);snowRushSled.add(shoe);
+      const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.42,4,8),jacket);arm.position.set(side*.32,1.12,-.47);arm.rotation.x=-.78;arm.rotation.z=side*.38;snowRushSled.add(arm);
+      const glove=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),sledDark);glove.position.set(side*.52,1.02,-.78);snowRushSled.add(glove);
+    }
     const archMat=mat(0x5ce4f4,.25),finish=new THREE.Group();finish.position.set(snowRushCurveX(-610),0,-610);snowRushGroup.add(finish);
     for(const side of [-1,1]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,5,8),archMat);post.position.set(side*7.5,2.5,0);finish.add(post);}
     const beam=new THREE.Mesh(new THREE.BoxGeometry(15.2,.3,.35),archMat);beam.position.y=5;finish.add(beam);
   }
   function updateSnowRush(dt){
-    const boosted=performance.now()<snowRushBoostUntil;
-    snowRushSpeed=Math.min(boosted?46:36,snowRushSpeed+(boosted?20:13)*dt);
+    const now=performance.now(),boosted=now<snowRushBoostUntil;
+    const targetSpeed=boosted?47:39;
+    snowRushSpeed+=(targetSpeed-snowRushSpeed)*(1-Math.exp(-(boosted?5.5:2.8)*dt));
     const steer=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
-    snowRushLateral=clamp(snowRushLateral+steer*dt*(8.5+snowRushSpeed*.2),-7.1,7.1);
+    snowRushSteerVelocity+=(steer*25-snowRushSteerVelocity*5.2)*dt;
+    snowRushSteerVelocity=clamp(snowRushSteerVelocity,-12,12);
+    snowRushLateral=clamp(snowRushLateral+snowRushSteerVelocity*dt,-7.35,7.35);
     snowRushDistance+=snowRushSpeed*dt;
     const z=12-snowRushDistance,center=snowRushCurveX(z);
-    const jumpHeight=snowRushJumping?Math.max(0,Math.sin(Math.PI*Math.min(1,(performance.now()-snowRushJumpStart)/1050))*4.4):0;
+    const jumpHeight=snowRushJumping?Math.max(0,Math.sin(Math.PI*Math.min(1,(now-snowRushJumpStart)/980))*4.8):0;
     snowRushSled.position.set(center+snowRushLateral,.12+jumpHeight,z);
-    snowRushSled.rotation.y=-steer*.14;snowRushSled.rotation.z=-steer*.055;
-    if(keys[" "]&&snowRushJumpArmed&&!snowRushJumping){snowRushJumping=true;snowRushJumpArmed=false;snowRushJumpStart=performance.now();playJumpSound();}
+    snowRushSled.rotation.y=-snowRushSteerVelocity*.018;snowRushSled.rotation.z=clamp(-snowRushSteerVelocity*.018,-.22,.22);
+    if(keys[" "]&&snowRushJumpArmed&&!snowRushJumping){snowRushJumping=true;snowRushJumpArmed=false;snowRushJumpStart=now;playJumpSound();}
     if(!keys[" "])snowRushJumpArmed=true;
-    if(snowRushJumping&&performance.now()-snowRushJumpStart>=1050)snowRushJumping=false;
-    for(const pad of snowRushBoostPads){
-      if(!pad.used&&Math.abs(z-pad.z)<2.1&&Math.abs(snowRushLateral)<6.4){
-        pad.used=true;snowRushBoostUntil=performance.now()+2300;snowRushSpeed=Math.min(46,snowRushSpeed+13);playBoostSound();say("TURBO! Sprungschanze voraus!");
-      }
-    }
-    for(const ramp of snowRushRamps){
-      if(!ramp.used&&Math.abs(z-ramp.z)<2.4){
-        ramp.used=true;snowRushJumping=true;snowRushJumpStart=performance.now();playJumpSound();say("SCHANZENSPRUNG!");
-      }
-    }
+    if(snowRushJumping&&now-snowRushJumpStart>=980)snowRushJumping=false;
+    for(const pad of snowRushBoostPads){if(!pad.used&&Math.abs(z-pad.z)<2.1&&Math.abs(snowRushLateral)<6.4){pad.used=true;snowRushBoostUntil=now+2600;snowRushSpeed=Math.min(47,snowRushSpeed+11);playBoostSound();say("TURBO! Vollgas!");}}
+    for(const ramp of snowRushRamps){if(!ramp.used&&Math.abs(z-ramp.z)<2.4){ramp.used=true;snowRushJumping=true;snowRushJumpStart=now;playJumpSound();say("SCHANZENSPRUNG!");}}
     for(const coin of snowRushCoins){if(coin.collected)continue;coin.mesh.rotation.y+=dt*3;if(Math.abs(z-coin.mesh.position.z)<1.25&&Math.abs(snowRushSled.position.x-coin.mesh.position.x)<1.15){coin.collected=true;coin.mesh.visible=false;wallet++;score++;saveWallet();updateShopUI();tone(720,1120,.16,"sine",.13);}}
-    for(const obstacle of snowRushObstacles){
-      if(Math.abs(z-obstacle.z)<1.25&&Math.abs(snowRushLateral-obstacle.lane)<obstacle.radius+.55&&snowRushSled.position.y<1.05){
-        say("GESTÜRZT! Weiche Bäumen und Felsen aus.");finishFall();return;
-      }
-    }
-    heightValue.textContent=Math.floor(snowRushDistance)+" m";gemValue.textContent=String(score);
-    levelValue.textContent=Math.min(100,Math.floor(snowRushDistance/6.1))+"%";
-    timerValue.textContent=((performance.now()-runStartTime)/1000).toFixed(2)+" s";
-    if(snowRushDistance>=620){
-      running=false;won=true;timerEndTime=performance.now();playWinSound();
-      const result=(timerEndTime-runStartTime)/1000,record=!snowRushBest||result<snowRushBest;
-      if(record){snowRushBest=result;try{localStorage.setItem("skybound-snow-best",String(snowRushBest));}catch(_){}}
-      $("overlay-title").textContent=record?"NEUER SNOW-RUSH-REKORD!":"SNOW RUSH GESCHAFFT!";
-      $("overlay-copy").textContent="Deine Zeit: "+result.toFixed(2)+" Sekunden. Bestzeit: "+snowRushBest.toFixed(2)+" Sekunden. Münzen: "+score+".";
-      startButton.textContent="NOCHMAL FAHREN ↗";overlay.hidden=false;say(record?"Neue Snow-Rush-Bestzeit!":"Bergab geschafft!");
-    }
+    for(const obstacle of snowRushObstacles){if(Math.abs(z-obstacle.z)<1.25&&Math.abs(snowRushLateral-obstacle.lane)<obstacle.radius+.55&&snowRushSled.position.y<1.05){say("GESTÜRZT! Weiche Bäumen und Felsen aus.");finishFall();return;}}
+    heightValue.textContent=Math.floor(snowRushDistance)+" m";gemValue.textContent=String(score);levelValue.textContent=Math.min(100,Math.floor(snowRushDistance/6.1))+"%";timerValue.textContent=((now-runStartTime)/1000).toFixed(2)+" s";
+    if(snowRushDistance>=620){running=false;won=true;timerEndTime=now;playWinSound();const result=(timerEndTime-runStartTime)/1000,record=!snowRushBest||result<snowRushBest;if(record){snowRushBest=result;try{localStorage.setItem("skybound-snow-best",String(snowRushBest));}catch(_){}}$("overlay-title").textContent=record?"NEUER SNOW-RUSH-REKORD!":"SNOW RUSH GESCHAFFT!";$("overlay-copy").textContent="Deine Zeit: "+result.toFixed(2)+" Sekunden. Bestzeit: "+snowRushBest.toFixed(2)+" Sekunden. Münzen: "+score+".";startButton.textContent="NOCHMAL FAHREN ↗";overlay.hidden=false;say(record?"Neue Snow-Rush-Bestzeit!":"Bergab geschafft!");}
   }
   function raceCurveX(z){const p=Math.max(0,(-z-24)/800);return Math.sin(p*Math.PI*5.2)*8.5+Math.sin(p*Math.PI*10.4)*2.2+Math.sin(p*Math.PI*2.7)*3.2+Math.sin(p*Math.PI*7.8)*1.2;}
   function buildCarRace(){
@@ -857,7 +857,7 @@
     countdownEndsAt=0;runStartTime=performance.now();timerEndTime=null;boostUntil=0;speedUntil=0;runnerJumping=false;runnerJumpCooldown=0;runnerJumpArmed=true;runnerStrafeVelocity=0;
     player.position.set(ROUTE[0][0],ROUTE[0][1]+.02,ROUTE[0][2]);
     if(gameMode==="runner")player.position.set(0,.02,0);
-    if(gameMode==="snow"){buildSnowRush();snowRushDistance=0;snowRushLateral=0;snowRushSpeed=0;snowRushJumping=false;snowRushJumpArmed=true;snowRushBoostUntil=0;snowRushBoostPads.forEach(p=>p.used=false);snowRushRamps.forEach(p=>p.used=false);snowRushSled.position.set(snowRushCurveX(12),.12,12);snowRushCoins.forEach(c=>{c.collected=false;c.mesh.visible=true;});}
+    if(gameMode==="snow"){buildSnowRush();snowRushDistance=0;snowRushLateral=0;snowRushSteerVelocity=0;snowRushSpeed=0;snowRushJumping=false;snowRushJumpArmed=true;snowRushBoostUntil=0;snowRushBoostPads.forEach(p=>p.used=false);snowRushRamps.forEach(p=>p.used=false);snowRushSled.position.set(snowRushCurveX(12),.12,12);snowRushCoins.forEach(c=>{c.collected=false;c.mesh.visible=true;});}
     if(gameMode==="car"){buildCarRace();raceDistance=0;raceSpeed=0;raceLateral=0;raceSteer=0;raceBoostPads.forEach(p=>p.used=false);raceCar.position.set(raceCurveX(0),.02,0);}
     player.rotation.set(0,0,0);
     rig.rotation.set(0,0,0);rig.position.set(0,0,0);rig.scale.set(1,1,1);
@@ -984,7 +984,7 @@
       }
       if(gameMode!=="runner"&&gameMode!=="snow")updateHUD();animateCharacter(frameDt);
     }
-    const follow=gameMode==="car"?raceCar:gameMode==="snow"?snowRushSled:player;const target=new THREE.Vector3(follow.position.x,follow.position.y+1.25,follow.position.z),d=gameMode==="runner"?9:gameMode==="car"?11:gameMode==="snow"?12:CONFIG.cameraDistance,h=Math.cos(pitch)*d;
+    const follow=gameMode==="car"?raceCar:gameMode==="snow"?snowRushSled:player;const target=new THREE.Vector3(follow.position.x,follow.position.y+1.25,follow.position.z),d=gameMode==="runner"?9:gameMode==="car"?11:gameMode==="snow"?10.5:CONFIG.cameraDistance,h=Math.cos(pitch)*d;
     const desired=gameMode==="car"?new THREE.Vector3(target.x+Math.sin(raceCar.rotation.y)*12,target.y+5.2,target.z+Math.cos(raceCar.rotation.y)*12):new THREE.Vector3(target.x+Math.sin(yaw)*h,target.y+Math.sin(pitch)*d+1,target.z+Math.cos(yaw)*h);
     camera.position.lerp(desired,1-Math.exp(-(gameMode==="car"?12:8)*frameDt));camera.lookAt(target);renderer.render(scene,camera);
   }
