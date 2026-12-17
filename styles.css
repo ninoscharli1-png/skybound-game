@@ -253,3 +253,36 @@ h1 span{color:#8df7dc}
 @media(max-width:900px){.mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mode-art{height:145px}}
 @media(max-width:600px){.site-shell{width:calc(100% - 24px)}.intro{padding:54px 0 35px}.intro:after{right:-380px;opacity:.5}.hub-heading h2{font-size:30px}.hub-live{font-size:7px;padding:7px}.profile-strip{gap:9px;padding:11px}.profile-avatar{width:34px;height:34px}.profile-name strong{font-size:9px}.profile-stat{min-width:63px;padding-left:9px}.profile-stat small{font-size:7px}.profile-stat strong{font-size:12px}.mode-grid{gap:9px}.mode-art{height:105px}.mode-copy{padding:11px}.mode-copy h3{font-size:20px}.mode-copy p{font-size:9px;min-height:62px}.mode-cta{padding:9px 8px;font-size:8px}}
 @media(max-width:370px){.mode-grid{grid-template-columns:1fr}.mode-art{height:130px}.profile-stat:last-child{display:none}}
+
+
+/* SKYBOUND ARCADE CABINETS */
+.hub-section{padding-top:34px}
+.hub-heading h2{font-size:clamp(34px,5vw,48px);letter-spacing:1.5px;text-shadow:0 3px 22px #75ffe533}
+.mode-grid{gap:20px;perspective:1100px}
+.mode-card{position:relative;padding:0 0 13px;border:2px solid #53657b;border-radius:17px 17px 12px 12px;background:linear-gradient(155deg,#263b53 0%,#111d30 45%,#080f1b 100%);box-shadow:0 16px 25px #0008, inset 0 1px #ffffff30, 0 0 0 4px #080e18, 0 0 24px #3ae7d322;transition:transform .22s,border-color .22s,box-shadow .22s}
+.mode-card:hover{transform:translateY(-8px) rotateX(1deg);border-color:#9dfce8;box-shadow:0 25px 38px #000a,0 0 30px #65f8df44}
+.mode-art{height:174px;margin:13px 12px 0;border:9px solid #090f19;border-bottom:27px solid #0a111d;border-radius:12px 12px 5px 5px;box-shadow:inset 0 0 0 2px #ffffff26,0 0 0 2px #8295a766,0 0 18px #000a; background-clip:padding-box}
+.mode-art::after{content:"";position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);width:68px;height:12px;border-radius:8px;background:radial-gradient(circle at 12% 50%,#ff526d 0 4px,transparent 5px),radial-gradient(circle at 50% 50%,#ffe078 0 4px,transparent 5px),radial-gradient(circle at 88% 50%,#57e9ff 0 4px,transparent 5px);filter:drop-shadow(0 0 5px #fff8)}
+.mode-art-icon{left:12px;top:8px;font-size:32px;text-shadow:0 0 8px currentColor,0 0 24px currentColor}
+.mode-tag{right:9px;top:12px;padding:5px 7px;border:1px solid #ffffff35;border-radius:4px;background:#07111dcc;font-size:7px;letter-spacing:1px}
+.mode-copy{padding:14px 15px 4px}
+.mode-copy h3{font-size:27px;letter-spacing:1.2px;text-shadow:0 0 15px #8df7dc22}
+.mode-copy p{min-height:48px;font-size:10px}
+.mode-cta{border-radius:5px;padding:11px 12px;box-shadow:inset 0 0 14px #8df7dc0d,0 3px 0 #050b12;letter-spacing:1.4px}
+.mode-parkour{--cabinet:#78f2d0}
+.mode-laser{--cabinet:#f47bdf}
+.mode-race{--cabinet:#ffd36b}
+.mode-snow{--cabinet:#7bdcff}
+.mode-parkour .mode-art{box-shadow:inset 0 0 0 2px #78f2d066,0 0 0 2px #78f2d077,0 0 20px #78f2d633}
+.mode-laser .mode-art{box-shadow:inset 0 0 0 2px #f47bdf66,0 0 0 2px #f47bdf77,0 0 20px #f47bdf33}
+.mode-race .mode-art{box-shadow:inset 0 0 0 2px #ffd36b66,0 0 0 2px #ffd36b77,0 0 20px #ffd36b33}
+.mode-snow .mode-art{box-shadow:inset 0 0 0 2px #7bdcff66,0 0 0 2px #7bdcff77,0 0 20px #7bdcff33}
+.mode-index{color:var(--cabinet);letter-spacing:1.8px}
+.mode-cta{border-color:color-mix(in srgb,var(--cabinet),transparent 45%);color:var(--cabinet);background:color-mix(in srgb,var(--cabinet),transparent 91%)}
+.mode-cta:hover{background:var(--cabinet);color:#07121d;box-shadow:0 0 18px color-mix(in srgb,var(--cabinet),transparent 55%)}
+.profile-strip{border-radius:8px;border-color:#81e8dd55;background:linear-gradient(90deg,#102331,#17233b 55%,#241d39);box-shadow:0 8px 24px #0006,inset 0 1px #ffffff18}
+.intro{padding-top:68px}
+.hero-cta{display:inline-flex;align-items:center;gap:18px;margin-top:22px;padding:13px 17px;border:1px solid #8df7dc88;border-radius:5px;background:#8df7dc12;color:#caffef;text-decoration:none;font-size:10px;font-weight:900;letter-spacing:1.5px;box-shadow:0 0 22px #8df7dc18}
+.hero-cta:hover{background:#8df7dc;color:#071b20}
+@media(max-width:900px){.mode-grid{gap:16px}.mode-art{height:165px}}
+@media(max-width:600px){.hub-section{padding-top:22px}.mode-grid{gap:13px}.mode-art{height:135px;margin:9px 9px 0;border-width:7px;border-bottom-width:23px}.mode-card{border-radius:12px;padding-bottom:10px}.mode-copy{padding:11px 11px 3px}.mode-copy h3{font-size:23px}.mode-copy p{font-size:9px;min-height:55px}.mode-tag{font-size:6px;padding:4px 5px}.mode-art-icon{font-size:27px;left:8px}.intro{padding-top:43px}}
