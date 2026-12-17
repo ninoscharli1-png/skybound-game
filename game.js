@@ -727,15 +727,21 @@
     raceSteer+=(steer-raceSteer)*(1-Math.exp(-19*dt));
     if(steer!==0&&raceSpeed>30)raceDrift=Math.min(100,raceDrift+dt*25);else raceDrift=Math.max(0,raceDrift-dt*38);if(raceDrift>=100){raceDrift=0;wallet++;saveWallet();updateShopUI();updateRaceControls();say("DRIFT-BONUS! +1 Kristall");}
     raceSampleClock+=dt;
-    raceSpeed=Math.min(48,raceSpeed+24*dt);
-    if(keys[" "]&&raceNitro>0){raceNitro=Math.max(0,raceNitro-dt*34);raceSpeed=Math.min(62,raceSpeed+dt*22);}else raceNitro=Math.min(100,raceNitro+dt*11);
+    const nitroActive=keys[" "]&&raceNitro>0;
+    if(nitroActive){
+      raceNitro=Math.max(0,raceNitro-dt*38);
+      raceSpeed=Math.min(78,raceSpeed+dt*58);
+    }else{
+      raceNitro=Math.min(100,raceNitro+dt*17);
+      raceSpeed=Math.min(46,raceSpeed+dt*24);
+    }
     const boosted=performance.now()<boostUntil;
     const previousZ=-raceDistance,previousCenter=raceCurveX(previousZ);
     raceDistance+=raceSpeed*dt;
     if(raceSampleClock>.14){raceRunSamples.push([Math.round(raceDistance*10)/10,Math.round(raceLateral*100)/100]);raceSampleClock=0;}
     setEngineSound(true,raceSpeed);
     const z=-raceDistance,x=raceCurveX(z);
-    const steeringPower=boosted?1.65:1;
+    const steeringPower=(boosted?1.65:1)*(nitroActive?1.18:1);
     // Keep the car's world position independent from the road curve: it must steer through bends.
     raceLateral=clamp(raceLateral+(previousCenter-x)+raceSteer*dt*(7+raceSpeed*.12)*steeringPower,-24,24);
     raceCar.position.x=x+raceLateral;
@@ -777,7 +783,7 @@
     if(mode!=="car"){$("height-value").parentElement.querySelector("small").textContent="HÖHE";$("gem-value").parentElement.querySelector("small").textContent="KRISTALLE";$("level-value").parentElement.querySelector("small").textContent="STRECKE";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";}
     const mapSwitchButton=$("map-switch-button"),carButton=$("car-race-button"),snowButton=$("snow-rush-button");
     if(mapSwitchButton)mapSwitchButton.textContent=mode==="runner"?"↔ ZUR PARKOUR-MAP WECHSELN":"↔ ZUR LASER-RUN-MAP WECHSELN";
-    if(carButton)carButton.textContent="SPIELEN ↗";
+    if(carButton)carButton.textContent=mode==="car"?"↩ ZUR ONLY-UP-MAP":"SPIELEN ↗";
     if(snowButton)snowButton.textContent=mode==="snow"?"↔ ZUR PARKOUR-MAP WECHSELN":"❄ SNOW RUSH · BESTZEIT SCHLAGEN";
     if(mode==="snow"){
       buildSnowRush();player.visible=false;parkourObjects.forEach(object=>object.visible=false);if(runnerGroup)runnerGroup.visible=false;if(raceGroup)raceGroup.visible=false;snowRushGroup.visible=true;
@@ -1138,8 +1144,8 @@
   }
   function bindControls(){
     $("map-switch-button").addEventListener("click",()=>setGameMode(gameMode==="runner"?"parkour":"runner"));
-    $("car-race-button").addEventListener("click",()=>setGameMode("car"));
-    $("race-return-button").addEventListener("click",()=>setGameMode("parkour"));
+    $("car-race-button").addEventListener("click",()=>setGameMode(gameMode==="car"?"parkour":"car"));
+    $("race-return-button").addEventListener("click",()=>setGameMode("parkour"));$("race-return-button").textContent="↩ ZUR ONLY-UP-MAP";
     $("race-track-button").addEventListener("click",changeRaceTrack);
     $("race-buy-car-button").addEventListener("click",buyRaceCar);
     $("snow-rush-button").addEventListener("click",()=>setGameMode(gameMode==="snow"?"parkour":"snow"));
@@ -1244,7 +1250,7 @@
     base.addEventListener("pointermove",e=>{if(e.pointerId===stickPointer){e.preventDefault();updateStick(e);}});
     const releaseStick=e=>{if(!e||e.pointerId===stickPointer){stickPointer=null;stick.style.transform="translate(0,0)";keys.w=keys.a=keys.s=keys.d=false;}};
     base.addEventListener("pointerup",releaseStick);base.addEventListener("pointercancel",releaseStick);
-    const holdButton=(id,key)=>{const el=$(id);el.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);keys[key]=true;if(key==="shift"&&gameMode==="car")keys.w=true;if(key===" "&&running&&gameMode==="snow"&&snowRushJumpArmed&&!snowRushJumping){snowRushJumping=true;snowRushJumpArmed=false;snowRushJumpStart=performance.now();playJumpSound();}if(key===" "&&running&&gameMode!=="runner"&&gameMode!=="snow"&&!climbAction){jumpBufferedUntil=performance.now()+160;if(grounded||performance.now()<coyoteUntil){vy=CONFIG.jumpVelocity*(performance.now()<boostUntil?1.4:1);grounded=false;jumpBufferedUntil=0;playJumpSound();}}if(key===" "&&gameMode==="runner"&&runnerJumpArmed&&!runnerJumping&&runnerJumpCooldown<=0){runnerJumping=true;runnerJumpStart=performance.now();runnerJumpCooldown=.72;runnerJumpArmed=false;playJumpSound();}});const release=()=>{keys[key]=false;if(key==="shift"&&gameMode==="car")keys.w=false;if(key===" "){runnerJumpArmed=true;snowRushJumpArmed=true;}};el.addEventListener("pointerup",release);el.addEventListener("pointercancel",release);el.addEventListener("lostpointercapture",release);};
+    const holdButton=(id,key)=>{const el=$(id);el.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);keys[key]=true;if(key==="shift"&&gameMode==="car")keys.w=true;if(key===" "&&running&&gameMode==="snow"&&snowRushJumpArmed&&!snowRushJumping){snowRushJumping=true;snowRushJumpArmed=false;snowRushJumpStart=performance.now();playJumpSound();}if(key===" "&&running&&gameMode!=="runner"&&gameMode!=="snow"&&gameMode!=="car"&&!climbAction){jumpBufferedUntil=performance.now()+160;if(grounded||performance.now()<coyoteUntil){vy=CONFIG.jumpVelocity*(performance.now()<boostUntil?1.4:1);grounded=false;jumpBufferedUntil=0;playJumpSound();}}if(key===" "&&gameMode==="runner"&&runnerJumpArmed&&!runnerJumping&&runnerJumpCooldown<=0){runnerJumping=true;runnerJumpStart=performance.now();runnerJumpCooldown=.72;runnerJumpArmed=false;playJumpSound();}});const release=()=>{keys[key]=false;if(key==="shift"&&gameMode==="car")keys.w=false;if(key===" "){runnerJumpArmed=true;snowRushJumpArmed=true;}};el.addEventListener("pointerup",release);el.addEventListener("pointercancel",release);el.addEventListener("lostpointercapture",release);};
     holdButton("touch-jump"," ");holdButton("touch-sprint","shift");
     $("touch-climb").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();beginClimb();});
     $("touch-shop").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();openShop();});
