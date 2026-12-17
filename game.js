@@ -474,7 +474,7 @@
     const windowMat=new THREE.MeshStandardMaterial({color:0xffd88a,emissive:0xffa83b,emissiveIntensity:.7,roughness:.35});
     const snowRoofMat=new THREE.MeshStandardMaterial({color:0xf1f8fb,roughness:1});
     const chaletGeo=new THREE.BoxGeometry(1,1,1),roofGeo=new THREE.ConeGeometry(1,1,4),windowGeo=new THREE.BoxGeometry(.42,.55,.055),beamGeo=new THREE.BoxGeometry(.12,1.1,.12);
-    for(let i=0;i<14;i++){
+    for(let i=0;i<15;i++){
       const z=4-i*43,curve=snowRushCurveX(z);
       for(const side of [-1,1]){
         const x=curve+side*(36+(i%3)*5),scale=1+(i%3)*.16;
