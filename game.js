@@ -446,22 +446,40 @@
       const peak=new THREE.Mesh(new THREE.ConeGeometry(10+(i%3)*2,20+(i%4)*4,5),peakMats[i%3]);
       peak.position.set(x,8,z);peak.rotation.z=(i%3-1)*.08;snowRushGroup.add(peak);
     }
+    // Layered snow-covered ridges and sparse alpine firs create depth around the course.
+    const ridgeMats=[0x6f91a8,0x91b0c2,0xc2d7df].map(color=>new THREE.MeshStandardMaterial({color,roughness:1}));
+    for(let i=0;i<20;i++){
+      const side=i%2?1:-1,z=4-i*32,x=snowRushCurveX(z)+side*(23+(i%4)*3);
+      const ridge=new THREE.Mesh(new THREE.DodecahedronGeometry(5+(i%3)*1.8,1),ridgeMats[i%3]);
+      ridge.position.set(x,1.2,z);ridge.scale.set(1.5,.72,2.4);snowRushGroup.add(ridge);
+      const cap=new THREE.Mesh(new THREE.ConeGeometry(3.1+(i%2),3.8,5),ridgeMats[2]);cap.position.set(x,4.3,z-.25);cap.scale.set(1.2,.7,1.4);snowRushGroup.add(cap);
+    }
     const snowPine=[0x15584f,0x287c70,0x3b8c80].map(color=>mat(color,1)),farTrunk=mat(0x62452f,1);
     for(let i=0;i<18;i++){
       const z=2-i*34,side=i%2?1:-1,x=snowRushCurveX(z)+side*(28+(i%3)*3);
       const trunkMesh=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,1.8,6),farTrunk);trunkMesh.position.set(x,.1,z);snowRushGroup.add(trunkMesh);
       const crown=new THREE.Mesh(new THREE.ConeGeometry(1.25,3.6,7),snowPine[i%3]);crown.position.set(x,2.1,z);snowRushGroup.add(crown);
     }
+    // Packed snow road with subtle icy wheel grooves and natural snow shoulders.
     const roadGeo=new THREE.BoxGeometry(19,.75,4.3),bankGeo=new THREE.BoxGeometry(.45,.55,4.3),glowGeo=new THREE.BoxGeometry(.09,.08,4.3);
+    const grooveMat=new THREE.MeshStandardMaterial({color:0xb6d3df,roughness:.34,metalness:.08});
+    const shoulderMat=new THREE.MeshStandardMaterial({color:0xd8e8ed,roughness:1});
+    const grooveGeo=new THREE.BoxGeometry(.11,.018,4.3),shoulderGeo=new THREE.BoxGeometry(2.4,.22,4.3);
     for(let z=14;z>-632;z-=4){
       const x=snowRushCurveX(z),section=new THREE.Mesh(roadGeo,snow);
       section.position.set(x,-.42,z-2.1);snowRushGroup.add(section);
       for(const side of [-1,1]){
         const bank=new THREE.Mesh(bankGeo,ice);bank.position.set(x+side*9.25,-.12,z-2.1);snowRushGroup.add(bank);
         const glow=new THREE.Mesh(glowGeo,edge);glow.position.set(x+side*9.02,.12,z-2.1);snowRushGroup.add(glow);
+        const shoulder=new THREE.Mesh(shoulderGeo,shoulderMat);shoulder.position.set(x+side*10.45,-.66,z-2.1);snowRushGroup.add(shoulder);
+      }
+      for(const offset of [-2.2,2.2]){
+        const groove=new THREE.Mesh(grooveGeo,grooveMat);groove.position.set(x+offset,-.035,z-2.1);snowRushGroup.add(groove);
       }
     }
-    const trunk=mat(0x62452f,1),pine=[0x1c655b,0x287c70,0x3b8c80].map(c=>mat(c,1)),rock=mat(0x73899a,.95),coinMat=new THREE.MeshStandardMaterial({color:0xffd45c,metalness:.7,roughness:.22,emissive:0x8b5700,emissiveIntensity:.6});
+    const trunk=mat(0x62452f,1),pine=[0x1c655b,0x287c70,0x3b8c80].map(c=>mat(c,1)),rock=mat(0x73899a,.95);
+    const crystalMat=new THREE.MeshPhysicalMaterial({color:0x8af5ff,metalness:.28,roughness:.12,transmission:.18,thickness:.7,emissive:0x087fba,emissiveIntensity:.75,clearcoat:1});
+    const crystalCoreMat=new THREE.MeshStandardMaterial({color:0xf0ffff,metalness:.35,roughness:.16,emissive:0x52dfff,emissiveIntensity:.9});
     for(let i=0;i<70;i++){
       const z=7-i*8.8,center=snowRushCurveX(z);
       // Occasional roadside trees and rocks leave the racing line open.
@@ -489,8 +507,12 @@
         }
       }
       if(i%2===1){
-        const coin=new THREE.Mesh(new THREE.TorusGeometry(.42,.13,8,18),coinMat);coin.position.set(center+[-4.8,0,4.8][i%3],1.15,z-6.2);snowRushGroup.add(coin);
-        snowRushCoins.push({mesh:coin,collected:false});
+        const crystal=new THREE.Group();crystal.position.set(center+[-4.8,0,4.8][i%3],1.05,z-6.2);
+        const main=new THREE.Mesh(new THREE.OctahedronGeometry(.48,0),crystalMat);main.scale.set(.78,1.65,.78);crystal.add(main);
+        const shardA=new THREE.Mesh(new THREE.OctahedronGeometry(.28,0),crystalCoreMat);shardA.position.set(-.31,-.08,.12);shardA.scale.set(.72,1.7,.72);shardA.rotation.z=-.22;crystal.add(shardA);
+        const shardB=new THREE.Mesh(new THREE.OctahedronGeometry(.24,0),crystalMat);shardB.position.set(.3,-.12,-.1);shardB.scale.set(.72,1.85,.72);shardB.rotation.z=.2;crystal.add(shardB);
+        const sparkle=new THREE.PointLight(0x65eaff,.7,3);sparkle.position.y=.25;crystal.add(sparkle);
+        snowRushGroup.add(crystal);snowRushCoins.push({mesh:crystal,collected:false});
       }
     }
     // Turbo strips and jump ramps on the downhill course.
