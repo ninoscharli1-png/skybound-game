@@ -266,7 +266,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   new THREE.Vector3(7,1.4,-216),new THREE.Vector3(0,1.2,-228)
 ],false,'catmullrom',.18);
  function tangentAt(t){return curve.getTangentAt(THREE.MathUtils.clamp(t,0,1)).normalize()}
- function frameAt(t){const point=curve.getPointAt(THREE.MathUtils.clamp(t,0,1)),tangent=tangentAt(t),side=new THREE.Vector3().crossVectors(tangent,new THREE.Vector3(0,1,0)).normalize();if(side.length()<.1)side.set(1,0,0);const up=new THREE.Vector3().crossVectors(side,tangent).normalize();return {point,tangent,side,up}}
+ function frameAt(t){const point=curve.getPointAt(THREE.MathUtils.clamp(t,0,1)),tangent=tangentAt(t),worldUp=new THREE.Vector3(0,1,0),side=new THREE.Vector3().crossVectors(worldUp,tangent).normalize();if(side.length()<.1)side.set(1,0,0);const up=new THREE.Vector3().crossVectors(tangent,side).normalize();return {point,tangent,side,up}}
  function makeStrip(points,material){const verts=[],indices=[];for(let i=0;i<=480;i++){const f=frameAt(i/480);for(const p of points){const v=f.point.clone().addScaledVector(f.side,p[0]).addScaledVector(f.up,p[1]);verts.push(v.x,v.y,v.z)}if(i<480){const n=points.length,base=i*n;for(let j=0;j<n-1;j++)indices.push(base+j,base+j+1,base+n+j,base+j+1,base+n+j+1,base+n+j)}}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,material);mesh.receiveShadow=true;scene.add(mesh);return mesh}
  const floorMat=new THREE.MeshStandardMaterial({color:0x087fb9,metalness:.1,roughness:.25,side:THREE.DoubleSide});
  const wallMat=new THREE.MeshStandardMaterial({color:0x35c8f1,metalness:.08,roughness:.22,side:THREE.DoubleSide});
