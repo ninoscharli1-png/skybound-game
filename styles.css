@@ -603,3 +603,14 @@ body{background:#080d1b}
 .pixel-game-help{margin-bottom:0}
 .mode-pixel .mode-cta{width:100%;cursor:pointer}
 @media(max-width:600px){.pixel-game-section{padding:12px}.pixel-game-heading{align-items:flex-start}.pixel-game-heading h2{font-size:25px}.pixel-game-controls{gap:7px}.pixel-game-controls button{flex:1;padding:7px 5px;font-size:11px}}
+
+/* Pixel Quest cabinet joins the arcade row */
+.mode-pixel{--cabinet:#e7b832}
+.mode-pixel::before{content:"PIXEL QUEST";background:#e7b832}
+.mode-pixel .mode-art{background:linear-gradient(#73d5f2 0 65%,#4b9e58 65% 100%)}
+.mode-pixel .mode-cta{background:#8a6414}
+.pixel-game-section{scroll-margin-top:18px}
+.pixel-game-frame{max-width:960px;margin:0 auto}
+.pixel-game-frame canvas{aspect-ratio:16/9;object-fit:contain}
+.pixel-game-stats{justify-content:space-between;padding:10px 12px;border:1px solid #ffffff20;border-radius:7px;background:#091321}
+@media(max-width:600px){.pixel-game-stats{gap:8px;font-size:10px}.pixel-game-frame{padding:3px}}
