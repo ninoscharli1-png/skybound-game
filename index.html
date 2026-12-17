@@ -112,7 +112,7 @@
           <article class="mode-card mode-laser"><div class="mode-art"><span class="mode-art-icon">ϟ</span><span class="mode-tag">CABINET 02</span><div class="laser-beam beam-one"></div><div class="laser-beam beam-two"></div><div class="laser-orb"></div></div><div class="mode-copy"><div class="mode-index">02 / SPEED</div><h3>LASER RUN</h3><p>Weiche den Lasern aus und halte so lange wie möglich durch.</p><button id="map-switch-button" class="mode-cta" type="button">SPIELEN <span>↗</span></button></div></article>
           <article class="mode-card mode-race"><div class="mode-art"><span class="mode-art-icon">⌁</span><span class="mode-tag">CABINET 03</span><div class="race-road"></div><div class="race-car-art"></div></div><div class="mode-copy"><div class="mode-index">03 / RACING</div><h3>AUTO RENNEN</h3><p>Fahre um Kurven, sammle Münzen und schlage deinen Rekord.</p><button id="car-race-button" class="mode-cta" type="button">RENNEN <span>↗</span></button></div></article>
           <article class="mode-card mode-snow"><div class="mode-art"><span class="mode-art-icon">❄</span><span class="mode-tag">CABINET 04</span><div class="snow-peak peak-one"></div><div class="snow-peak peak-two"></div></div><div class="mode-copy"><div class="mode-index">04 / SNOW</div><h3>SNOW RUSH</h3><p>Rase auf dem Schlitten durch verschneite Kurven ins Tal.</p><button id="snow-rush-button" class="mode-cta" type="button">LOSFAHREN <span>↗</span></button></div></article>
-          <article class="mode-card mode-pixel"><div class="mode-art"><span class="mode-art-icon">★</span><span class="mode-tag">CABINET 05</span><div class="pixel-hill"></div><div class="pixel-hero"></div><div class="pixel-block"></div></div><div class="mode-copy"><div class="mode-index">05 / RETRO</div><h3>PIXEL QUEST</h3><p>Springe durch eine bunte Pixelwelt, sammle Münzen und erreiche das Ziel.</p><a class="mode-cta" href="pixel-quest.html">JETZT SPIELEN ↗</a></div></article>
+          <article class="mode-card mode-pixel"><div class="mode-art"><span class="mode-art-icon">★</span><span class="mode-tag">CABINET 05</span><div class="pixel-hill"></div><div class="pixel-hero"></div><div class="pixel-block"></div></div><div class="mode-copy"><div class="mode-index">05 / RETRO</div><h3>PIXEL QUEST</h3><p>Springe durch eine bunte Pixelwelt, sammle Münzen und erreiche das Ziel.</p><button id="pixel-quest-button" class="mode-cta" type="button">JETZT SPIELEN ↗</button></div></article>
         </div>
       </section>
       <section class="game-section" aria-label="Spiel">
@@ -209,6 +209,47 @@
 
 
       </section>
+
+      <section id="pixel-quest-section" class="pixel-game-section" hidden aria-label="Pixel Quest Spiel">
+        <div class="pixel-game-heading"><div><div class="section-kicker">CABINET 05 · RETRO PLATFORMER</div><h2>★ PIXEL QUEST ★</h2><p>Springe durch die Pixelwelt, sammle Münzen und erreiche die Flagge!</p></div><button id="pixel-quest-back" class="text-button" type="button">ZURÜCK ZUR ARCADE ↑</button></div>
+        <div class="pixel-game-stats"><span>MÜNZEN: <b id="pq-coins">0</b></span><span>LEVEL: 1-1</span><span id="pq-status">LET'S GO!</span></div>
+        <div class="pixel-game-frame"><canvas id="pq-canvas" width="480" height="270" aria-label="Pixel Quest Jump and Run"></canvas></div>
+        <div class="pixel-game-controls"><button id="pq-left" type="button">◀</button><button id="pq-jump" type="button">SPRINGEN ▲</button><button id="pq-right" type="button">▶</button></div>
+        <p class="pixel-game-help">TASTATUR: A/D oder ←/→ = LAUFEN · LEERTASTE / W / ↑ = SPRINGEN · ENTER = NEUSTART</p>
+      </section>
+      <script>
+      (() => {
+        const canvas=document.getElementById('pq-canvas');
+        if(!canvas)return;
+        const ctx=canvas.getContext('2d'),coinsEl=document.getElementById('pq-coins'),statusEl=document.getElementById('pq-status');
+        ctx.imageSmoothingEnabled=false;
+        const W=480,H=270,world=1800,keys={},platforms=[[0,232,420,38],[470,232,280,38],[790,232,300,38],[1130,232,280,38],[1460,232,340,38],[180,190,65,10],[300,158,70,10],[540,190,75,10],[670,155,70,10],[880,190,70,10],[1000,155,70,10],[1220,190,75,10],[1360,155,70,10],[1570,190,70,10]];
+        let p,coins,enemies,camera,score,won,dead,frame=0,raf=0;
+        function reset(){p={x:34,y:180,w:13,h:20,vy:0,on:false};coins=[[205,170],[325,138],[565,170],[695,135],[905,170],[1025,135],[1245,170],[1385,135],[1595,170],[1660,200]].map(([x,y])=>({x,y,got:false}));enemies=[{x:360,y:216,v:.65,home:330,end:385,alive:true},{x:610,y:174,v:.7,home:570,end:625,alive:true},{x:950,y:216,v:.8,home:910,end:965,alive:true},{x:1300,y:216,v:.9,home:1260,end:1315,alive:true}];camera=0;score=0;won=dead=false;frame=0;coinsEl.textContent='0';statusEl.textContent="LET'S GO!";}
+        function rect(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+        function draw(){
+          rect(0,0,W,H,'#70c9ed');
+          for(let i=0;i<10;i++){let x=(i*83-camera*.18)%560;if(x< -60)x+=560;rect(x,35+(i%3)*20,26,8,'#b9edfa');rect(x+7,27+(i%3)*20,22,8,'#b9edfa')}
+          for(let i=0;i<9;i++){let x=(i*95-camera*.35)%600;if(x< -80)x+=600;rect(x,190,42,42,'#67b879');rect(x+8,178,28,12,'#67b879')}
+          ctx.save();ctx.translate(-camera,0);
+          platforms.forEach(([x,y,w,h])=>{rect(x,y,w,h,'#9b5835');rect(x,y,w,7,'#55bd57');for(let tx=x;tx<x+w;tx+=18){rect(tx,y+13,9,7,'#b97545');rect(tx+9,y+24,8,7,'#75402f')}});
+          rect(1740,150,5,82,'#f5f1d4');rect(1745,150,35,22,'#ffdf58');rect(1745,172,25,8,'#e94c56');
+          coins.forEach(o=>{if(o.got)return;let b=Math.sin(frame*.12+o.x)*2;rect(o.x-3,o.y-6+b,7,12,'#f9ae35');rect(o.x-1,o.y-5+b,3,9,'#fff08a')});
+          enemies.forEach(e=>{if(!e.alive)return;rect(e.x-8,e.y-10,16,10,'#8e4b9d');rect(e.x-6,e.y-15,12,7,'#b56ac2');rect(e.x-5,e.y-7,3,3,'#fff');rect(e.x+2,e.y-7,3,3,'#fff');rect(e.x-6,e.y,4,3,'#50365e');rect(e.x+3,e.y,4,3,'#50365e')});
+          rect(p.x+3,p.y,8,5,'#f2bb83');rect(p.x+1,p.y-3,12,5,'#e44f4f');rect(p.x+3,p.y-6,8,4,'#e44f4f');rect(p.x+4,p.y+5,7,6,'#2376bd');rect(p.x+2,p.y+10,11,6,'#3154a4');rect(p.x+2,p.y+16,4,4,'#553b32');rect(p.x+9,p.y+16,4,4,'#553b32');rect(p.x+9,p.y+2,2,2,'#24243b');
+          ctx.restore();
+          if(won||dead){rect(0,0,W,H,'#11182bdc');ctx.textAlign='center';ctx.fillStyle=won?'#ffe36e':'#fff';ctx.font='bold 24px monospace';ctx.fillText(won?'LEVEL CLEAR!':'TRY AGAIN!',W/2,116);ctx.font='12px monospace';ctx.fillText(won?'Du hast die Flagge erreicht!':'Versuch es nochmal!',W/2,140);ctx.fillText('ENTER = NEUSTART',W/2,168)}
+        }
+        function loop(){frame++;if(!won&&!dead){let left=keys.ArrowLeft||keys.a||keys.A,right=keys.ArrowRight||keys.d||keys.D,jump=keys[' ']||keys.ArrowUp||keys.w||keys.W;p.x=Math.max(0,Math.min(world-p.w,p.x+(right?2.15:0)-(left?2.15:0)));let oldY=p.y;if(jump&&p.on){p.vy=-7.3;p.on=false}p.vy=Math.min(8,p.vy+.34);p.y+=p.vy;p.on=false;platforms.forEach(([x,y,w])=>{if(p.x+p.w>x&&p.x<x+w&&oldY+p.h<=y+3&&p.y+p.h>=y&&p.vy>=0){p.y=y-p.h;p.vy=0;p.on=true}});coins.forEach(o=>{if(!o.got&&Math.abs(p.x+6-o.x)<12&&Math.abs(p.y+8-o.y)<15){o.got=true;score++;coinsEl.textContent=score}});enemies.forEach(e=>{if(!e.alive)return;e.x+=e.v;if(e.x<e.home||e.x>e.end)e.v*=-1;if(p.x+p.w>e.x-8&&p.x<e.x+8&&p.y+p.h>e.y-14&&p.y<e.y+3){if(p.vy>1&&oldY+p.h<=e.y-5){e.alive=false;p.vy=-5}else dead=true}});if(p.y>H+30)dead=true;if(p.x>1728){won=true;statusEl.textContent='LEVEL CLEAR!'}camera=Math.max(0,Math.min(world-W,p.x-W*.35));if(dead)statusEl.textContent='TRY AGAIN';}draw();raf=requestAnimationFrame(loop)}
+        function open(){cancelAnimationFrame(raf);reset();loop()}
+        document.getElementById('pixel-quest-button').addEventListener('click',()=>{document.getElementById('pixel-quest-section').hidden=false;document.getElementById('pixel-quest-section').scrollIntoView({behavior:'smooth',block:'start'});open()});
+        document.getElementById('pixel-quest-back').addEventListener('click',()=>{document.getElementById('pixel-quest-section').hidden=true;document.getElementById('game-hub').scrollIntoView({behavior:'smooth',block:'start'});cancelAnimationFrame(raf)});
+        window.addEventListener('keydown',e=>{if([' ','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key)&&!document.getElementById('pixel-quest-section').hidden)e.preventDefault();keys[e.key]=true;if((won||dead)&&e.key==='Enter'&&!document.getElementById('pixel-quest-section').hidden)open()});
+        window.addEventListener('keyup',e=>keys[e.key]=false);
+        function bind(id,key){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>keys[key]=false))}
+        bind('pq-left','ArrowLeft');bind('pq-right','ArrowRight');bind('pq-jump',' ');reset();
+      })();
+      </script>
       <section class="info-grid">
         <article class="info-card">
           <div class="info-icon">01</div>
