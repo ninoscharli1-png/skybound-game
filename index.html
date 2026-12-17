@@ -113,7 +113,7 @@
           <article class="mode-card mode-race"><div class="mode-art"><span class="mode-art-icon">⌁</span><span class="mode-tag">CABINET 03</span><div class="race-road"></div><div class="race-car-art"></div></div><div class="mode-copy"><div class="mode-index">03 / RACING</div><h3>AUTO RENNEN</h3><p>Fahre um Kurven, sammle Münzen und schlage deinen Rekord.</p><button id="car-race-button" class="mode-cta" type="button">RENNEN <span>↗</span></button></div></article>
           <article class="mode-card mode-snow"><div class="mode-art"><span class="mode-art-icon">❄</span><span class="mode-tag">CABINET 04</span><div class="snow-peak peak-one"></div><div class="snow-peak peak-two"></div></div><div class="mode-copy"><div class="mode-index">04 / SNOW</div><h3>SNOW RUSH</h3><p>Rase auf dem Schlitten durch verschneite Kurven ins Tal.</p><button id="snow-rush-button" class="mode-cta" type="button">LOSFAHREN <span>↗</span></button></div></article>
           <article class="mode-card mode-pixel"><div class="mode-art"><span class="mode-art-icon">★</span><span class="mode-tag">CABINET 05</span><div class="pixel-hill"></div><div class="pixel-hero"></div><div class="pixel-block"></div></div><div class="mode-copy"><div class="mode-index">05 / RETRO</div><h3>PIXEL QUEST</h3><p>Springe durch eine bunte Pixelwelt, sammle Münzen und erreiche das Ziel.</p><button id="pixel-quest-button" class="mode-cta" type="button">JETZT SPIELEN ↗</button></div></article>
-          <article class="mode-card mode-slide"><div class="mode-art"><span class="mode-art-icon">〰</span><span class="mode-tag">CABINET 06</span><div class="slide-wave"></div><div class="slide-ring"></div></div><div class="mode-copy"><div class="mode-index">06 / WATER RUSH</div><h3>SLIDE RUSH</h3><p>Schwimme durch eine Wasserpark-Map bis zum großen Zielpool.</p><button id="slide-rush-button" class="mode-cta" type="button">RUTSCHEN ↗</button></div></article>
+          <article class="mode-card mode-slide"><div class="mode-art"><span class="mode-art-icon">〰</span><span class="mode-tag">CABINET 06</span><div class="slide-wave"></div><div class="slide-ring"></div></div><div class="mode-copy"><div class="mode-index">06 / WATER RUSH</div><h3>SLIDE RUSH</h3><p>Schwimme geradeaus bis zum großen Zielpool.</p><button id="slide-rush-button" class="mode-cta" type="button">RUTSCHEN ↗</button></div></article>
         </div>
       </section>
       <section class="game-section" aria-label="Spiel">
@@ -212,9 +212,9 @@
       </section>
 
       <section id="slide-rush-section" class="slide-game-section" hidden>
-        <div class="slide-heading"><div><div class="section-kicker">CABINET 06 · WATER PARK CHALLENGE</div><h2>〰 SLIDE RUSH</h2><p>Eine breite Wasserbahn mit sanften Kurven, vier Bots und einem großen Zielpool!</p></div><div>BEST: <b id="sr-best">0</b> M</div></div>
+        <div class="slide-heading"><div><div class="section-kicker">CABINET 06 · WATER PARK CHALLENGE</div><h2>〰 SLIDE RUSH</h2><p>Eine gerade Wasserbahn, vier Bots und ein großer Zielpool!</p></div><div>BEST: <b id="sr-best">0</b> M</div></div>
         <div class="slide-stats"><span>STRECKE: <b id="sr-distance">0</b> M</span><span>GEGNER: <b>4 BOTS</b></span><span id="sr-status">BEREIT?</span></div>
-        <div class="slide-frame"><div id="sr-3d-world" aria-label="Slide Rush 3D-Wasserrutschen-Spiel"></div><div id="sr-start" class="slide-start"><strong id="sr-title">BEREIT ZUM RUTSCHEN?</strong><p>Schwimme durch die Wasserbahn, weiche den Bots aus und erreiche den Zielpool!</p><button id="sr-start-button">LOS GEHT'S ↗</button></div></div>
+        <div class="slide-frame"><div id="sr-3d-world" aria-label="Slide Rush 3D-Wasserrutschen-Spiel"></div><div id="sr-start" class="slide-start"><strong id="sr-title">BEREIT ZUM RUTSCHEN?</strong><p>Schwimme geradeaus mit dem Kopf voraus, weiche den Bots aus und erreiche den Zielpool!</p><button id="sr-start-button">LOS GEHT'S ↗</button></div></div>
         <div class="slide-controls"><button id="sr-left">◀ LINKS</button><button id="sr-right">RECHTS ▶</button><button id="sr-fullscreen">⛶ VOLLBILD</button></div>
         <p class="slide-help">A/D oder ←/→ = STEUERN · Ziel: in den Pool schwimmen · Wassergeräusche beim Start</p>
       </section>
@@ -261,11 +261,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
  const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-12,28,12);sun.castShadow=true;scene.add(sun);
  const curve=new THREE.CatmullRomCurve3([
   new THREE.Vector3(0,4,0),new THREE.Vector3(0,3.8,-22),new THREE.Vector3(0,3.5,-48),
-  new THREE.Vector3(2,3.2,-68),new THREE.Vector3(7,2.9,-84),new THREE.Vector3(11,2.6,-103),
-  new THREE.Vector3(10,2.4,-120),new THREE.Vector3(5,2.2,-136),new THREE.Vector3(-2,2,-151),
-  new THREE.Vector3(-8,1.8,-168),new THREE.Vector3(-9,1.6,-184),new THREE.Vector3(-5,1.4,-201),
-  new THREE.Vector3(0,1.25,-218),new THREE.Vector3(0,1.2,-228)
-],false,'catmullrom',.22);
+  new THREE.Vector3(0,3.2,-72),new THREE.Vector3(0,2.9,-96),new THREE.Vector3(0,2.6,-120),
+  new THREE.Vector3(0,2.3,-144),new THREE.Vector3(0,2,-168),new THREE.Vector3(0,1.7,-192),
+  new THREE.Vector3(0,1.4,-216),new THREE.Vector3(0,1.2,-228)
+],false,'catmullrom',.18);
  function tangentAt(t){return curve.getTangentAt(THREE.MathUtils.clamp(t,0,1)).normalize()}
  function frameAt(t){const point=curve.getPointAt(THREE.MathUtils.clamp(t,0,1)),tangent=tangentAt(t),side=new THREE.Vector3().crossVectors(tangent,new THREE.Vector3(0,1,0)).normalize();if(side.length()<.1)side.set(1,0,0);const up=new THREE.Vector3().crossVectors(side,tangent).normalize();return {point,tangent,side,up}}
  function makeStrip(points,material){const verts=[],indices=[];for(let i=0;i<=480;i++){const f=frameAt(i/480);for(const p of points){const v=f.point.clone().addScaledVector(f.side,p[0]).addScaledVector(f.up,p[1]);verts.push(v.x,v.y,v.z)}if(i<480){const n=points.length,base=i*n;for(let j=0;j<n-1;j++)indices.push(base+j,base+j+1,base+n+j,base+j+1,base+n+j+1,base+n+j)}}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,material);mesh.receiveShadow=true;scene.add(mesh);return mesh}
@@ -287,13 +286,15 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   const g=new THREE.Group();
   const shirt=new THREE.MeshStandardMaterial({color:shirtColor,roughness:.78}),pants=new THREE.MeshStandardMaterial({color:pantsColor,roughness:.8}),skin=new THREE.MeshStandardMaterial({color:skinColor,roughness:.85}),shoe=new THREE.MeshStandardMaterial({color:0x202b3b,roughness:.8});
   function capsule(mat,r,len,pos,rot=[0,0,0]){const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,4,8),mat);m.position.set(...pos);m.rotation.set(...rot);m.castShadow=true;g.add(m);return m}
-  capsule(shirt,.24,.55,[0,.22,-.02],[Math.PI/2,0,0]);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.25,18,14),skin);head.position.set(0,.28,.62);head.castShadow=true;g.add(head);
+  // Bauchlage: Kopf zeigt in Fahrtrichtung (+Z), Arme nach vorne, Beine nach hinten.
+  capsule(shirt,.24,.62,[0,.24,-.02],[Math.PI/2,0,0]);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.25,18,14),skin);head.position.set(0,.29,.68);head.castShadow=true;g.add(head);
   const hair=new THREE.Mesh(new THREE.SphereGeometry(.255,16,10,0,Math.PI*2,0,Math.PI*.48),new THREE.MeshStandardMaterial({color:0x493021}));hair.position.copy(head.position);hair.position.y+=.08;g.add(hair);
-  for(const x of [-.09,.09]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),new THREE.MeshStandardMaterial({color:0x17202b}));eye.position.set(x,.31,.842);g.add(eye)}
-  capsule(skin,.095,.42,[-.34,.17,.34],[Math.PI/2,0,-.12]);capsule(skin,.095,.42,[.34,.17,.34],[Math.PI/2,0,.12]);
-  capsule(pants,.13,.48,[-.14,.16,-.55],[Math.PI/2,0,0]);capsule(pants,.13,.48,[.14,.16,-.55],[Math.PI/2,0,0]);
-  for(const x of [-.14,.14]){const foot=new THREE.Mesh(new THREE.BoxGeometry(.2,.14,.34),shoe);foot.position.set(x,.12,-.88);g.add(foot)}
+  for(const x of [-.09,.09]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),new THREE.MeshStandardMaterial({color:0x17202b}));eye.position.set(x,.32,.90);g.add(eye)}
+  // Arme liegen seitlich am Kopf und reichen nach vorne wie beim Kraulschwimmen.
+  capsule(skin,.085,.43,[-.28,.25,.57],[Math.PI/2,0,-.08]);capsule(skin,.085,.43,[.28,.25,.57],[Math.PI/2,0,.08]);
+  capsule(pants,.13,.5,[-.14,.20,-.57],[Math.PI/2,0,0]);capsule(pants,.13,.5,[.14,.20,-.57],[Math.PI/2,0,0]);
+  for(const x of [-.14,.14]){const foot=new THREE.Mesh(new THREE.BoxGeometry(.19,.13,.32),shoe);foot.position.set(x,.17,-.94);g.add(foot)}
   return g
  }
  const player=human(0x2768b5,0x263f8f);scene.add(player);
@@ -319,7 +320,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
  $('sr-start-button').addEventListener('click',reset);$('sr-fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await sec.requestFullscreen()}catch(_){$('sr-status').textContent='VOLLBILD NICHT VERFÜGBAR'}});
  document.addEventListener('fullscreenchange',()=>{$('sr-fullscreen').textContent=document.fullscreenElement?'⤢ BEENDEN':'⛶ VOLLBILD';resize()});
  const only=document.querySelector('.game-section'),pixel=document.getElementById('pixel-quest-section');only.parentNode.insertBefore(sec,pixel);
- $('slide-rush-button').addEventListener('click',()=>{active=false;only.hidden=true;pixel.hidden=true;sec.hidden=false;sec.scrollIntoView({behavior:'smooth',block:'start'});$('sr-title').textContent='BEREIT FÜR DAS RENNEN?';$('sr-start').querySelector('p').textContent='Schwimme durch die offene Wasserbahn und lande am Ende im großen Zielpool!';$('sr-start-button').textContent='RENNEN STARTEN ↗';$('sr-start').hidden=false;resize()});
+ $('slide-rush-button').addEventListener('click',()=>{active=false;only.hidden=true;pixel.hidden=true;sec.hidden=false;sec.scrollIntoView({behavior:'smooth',block:'start'});$('sr-title').textContent='BEREIT FÜR DAS RENNEN?';$('sr-start').querySelector('p').textContent='Schwimme geradeaus mit dem Kopf voraus bis in den großen Zielpool!';$('sr-start-button').textContent='RENNEN STARTEN ↗';$('sr-start').hidden=false;resize()});
  ['only-up-button','map-switch-button','car-race-button','snow-rush-button','pixel-quest-button'].forEach(id=>$(id).addEventListener('click',()=>{active=false;sec.hidden=true},true));
  bots.forEach((b)=>placeRider(b.model,b.progress,b.lane));placeRider(player,.012,0);$('sr-title').textContent='BEREIT FÜR DAS RENNEN?';renderer.render(scene,camera);
 })();
