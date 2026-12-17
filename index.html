@@ -274,7 +274,7 @@
           for(let i=0;i<8;i++){let x=(i*91-camera*.16)%560;if(x< -70)x+=560;rect(x,32+(i%3)*19,30,8,'#ffffffa8');rect(x+8,24+(i%3)*19,25,8,'#ffffffa8')}
           for(let i=0;i<9;i++){let x=(i*105-camera*.32)%620;if(x< -90)x+=620;rect(x,192,50,42,theme.far);rect(x+10,179,30,14,theme.hill)}
           ctx.save();ctx.translate(-camera,0);
-          platforms.forEach(([x,y,w,h])=>{rect(x,y,w,h,theme.ground);rect(x,y,w,7,theme.top);for(let tx=x;tx<x+w;tx+=20){rect(tx,y+14,10,7,'#ffffff18');rect(tx+10,y+25,9,7,'#00000018')}});
+          platforms.forEach(q=>{if(q.gone)return;const [x,y,w,h]=q;rect(x,y,w,h,theme.ground);rect(x,y,w,7,q.fragile?'#ff9b62':theme.top);for(let tx=x;tx<x+w;tx+=20){rect(tx,y+14,10,7,'#ffffff18');rect(tx+10,y+25,9,7,'#00000018')}});
           boosters.forEach(b=>{if(!b.used){rect(b.x,b.y,b.w,7,b.color);rect(b.x+5,b.y-5,4,5,'#fff');rect(b.x+21,b.y-5,4,5,'#fff')}});
           // Flag at the end of every level
           const flagX=world-90;rect(flagX,140,6,92,'#f5f1d4');rect(flagX+6,142,48,25,theme.accent);rect(flagX+6,167,34,8,'#ef5364');rect(flagX-5,229,18,5,'#eee5c8');
