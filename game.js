@@ -440,6 +440,31 @@
     const auroraMat=new THREE.MeshBasicMaterial({color:0x58f2d0,transparent:true,opacity:.32});
     for(let band=0;band<2;band++){const pts=[];for(let j=0;j<=20;j++){const t=j/36;pts.push(new THREE.Vector3(-155+t*310,48+Math.sin(t*Math.PI*3+band)*5+band*5,-100-t*390));}const ribbon=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.55+band*.12,4,false),auroraMat);snowRushGroup.add(ribbon);}
     const frozenLake=new THREE.Mesh(new THREE.CircleGeometry(58,48),new THREE.MeshStandardMaterial({color:0x9bd5e2,metalness:.28,roughness:.18,transparent:true,opacity:.62}));frozenLake.rotation.x=-Math.PI/2;frozenLake.position.set(68,-.98,-270);snowRushGroup.add(frozenLake);
+    // Cozy alpine ski village: timber chalets, warm windows and snowy roofs.
+    const chaletWallMats=[0x80583f,0x9a6948,0x654a3b,0xb07b50].map(color=>new THREE.MeshStandardMaterial({color,roughness:.9}));
+    const chaletRoofMats=[0x354b5a,0x465d6a,0x5b4c45].map(color=>new THREE.MeshStandardMaterial({color,roughness:.82}));
+    const timberMat=new THREE.MeshStandardMaterial({color:0x493329,roughness:.9});
+    const windowMat=new THREE.MeshStandardMaterial({color:0xffd88a,emissive:0xffa83b,emissiveIntensity:.7,roughness:.35});
+    const snowRoofMat=new THREE.MeshStandardMaterial({color:0xf1f8fb,roughness:1});
+    const chaletGeo=new THREE.BoxGeometry(1,1,1),roofGeo=new THREE.ConeGeometry(1,1,4),windowGeo=new THREE.BoxGeometry(.42,.55,.055),beamGeo=new THREE.BoxGeometry(.12,1.1,.12);
+    for(let i=0;i<14;i++){
+      const z=4-i*43,curve=snowRushCurveX(z);
+      for(const side of [-1,1]){
+        const x=curve+side*(36+(i%3)*5),scale=1+(i%3)*.16;
+        const chalet=new THREE.Group();chalet.position.set(x,0,z);chalet.rotation.y=side*.12;
+        const wall=new THREE.Mesh(chaletGeo,chaletWallMats[(i+(side>0?1:0))%chaletWallMats.length]);wall.scale.set(8*scale,4.6*scale,6.2*scale);wall.position.y=2.3*scale;chalet.add(wall);
+        const roof=new THREE.Mesh(roofGeo,chaletRoofMats[(i+1)%chaletRoofMats.length]);roof.scale.set(6.1*scale,3.4*scale,4.9*scale);roof.position.y=6.1*scale;roof.rotation.y=Math.PI/4;chalet.add(roof);
+        const snowCap=new THREE.Mesh(roofGeo,snowRoofMat);snowCap.scale.set(6.18*scale,3.38*scale,4.96*scale);snowCap.position.y=6.22*scale;snowCap.rotation.y=Math.PI/4;chalet.add(snowCap);
+        for(const wx of [-2.25,2.25]){
+          const win=new THREE.Mesh(windowGeo,windowMat);win.position.set(wx*scale,2.8*scale,3.14*scale);chalet.add(win);
+          const frame=new THREE.Mesh(beamGeo,timberMat);frame.scale.set(.7,1,1);frame.position.set(wx*scale,2.8*scale,3.19*scale);chalet.add(frame);
+        }
+        const door=new THREE.Mesh(new THREE.BoxGeometry(1.05*scale,2.1*scale,.08),timberMat);door.position.set(0,1.05*scale,3.16*scale);chalet.add(door);
+        const chimney=new THREE.Mesh(new THREE.BoxGeometry(.8*scale,2.1*scale,.8*scale),chaletWallMats[2]);chimney.position.set(2.5*scale,7.2*scale,-.8*scale);chalet.add(chimney);
+        snowRushGroup.add(chalet);
+      }
+    }
+
     const peakMats=[0x9ab8cc,0x7699b2,0xc2d9e8].map(color=>mat(color,1));
     for(let i=0;i<12;i++){
       const side=i%2?1:-1,z=8-i*26,x=snowRushCurveX(z)+side*(34+(i%4)*7);
