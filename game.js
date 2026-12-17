@@ -1169,7 +1169,7 @@
     $("map-switch-button").addEventListener("click",()=>setGameMode("runner"));
     $("only-up-button").addEventListener("click",()=>{setGameMode("parkour");$("game-stage").scrollIntoView({behavior:"smooth"});});
     $("car-race-button").addEventListener("click",()=>setGameMode(gameMode==="car"?"parkour":"car"));
-    $("race-return-button").addEventListener("click",()=>setGameMode("parkour"));$("race-return-button").textContent="↩ ZUR ONLY-UP-MAP";
+    
     $("race-track-button").addEventListener("click",changeRaceTrack);
     $("race-buy-car-button").addEventListener("click",buyRaceCar);
     $("snow-rush-button").addEventListener("click",()=>setGameMode(gameMode==="snow"?"parkour":"snow"));
