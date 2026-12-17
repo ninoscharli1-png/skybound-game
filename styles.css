@@ -680,3 +680,14 @@ body{background:#080d1b}
 .mode-slide .mode-art::after{content:"";position:absolute;z-index:2;left:43%;top:12%;width:15%;height:88%;background:linear-gradient(90deg,#19b9df,#8af4ff,#079bc9);border-radius:45% 45% 0 0;box-shadow:0 0 0 4px #fff9}
 .mode-slide .slide-wave{z-index:3;left:12%;top:35%;width:34%;height:46px;border:8px solid #ed36b4;border-bottom:0;border-radius:60% 60% 0 0;transform:rotate(-18deg)}
 .mode-slide .slide-ring{z-index:4;right:16%;top:52%;width:25px;height:25px;border-width:7px;border-color:#ff9e22}
+
+/* SLIDE RUSH mobile steering overlay */
+.sr-mobile-steer{display:none}
+@media(max-width:700px){
+ .slide-frame{position:relative;touch-action:pan-y}
+ .sr-mobile-steer{position:absolute;inset:auto 0 14px;display:flex;justify-content:space-between;align-items:center;padding:0 14px;z-index:8;pointer-events:none}
+ .sr-mobile-steer button{pointer-events:auto;width:68px;height:68px;border:3px solid rgba(255,255,255,.95);border-radius:50%;background:linear-gradient(145deg,#20c9ed,#0878b6);color:#fff;font-size:27px;font-weight:1000;box-shadow:0 5px 0 #07547c,0 8px 18px #002c4d77;touch-action:none;user-select:none;-webkit-user-select:none}
+ .sr-mobile-steer button:active{transform:translateY(3px);box-shadow:0 2px 0 #07547c}
+ .slide-controls button#sr-left,.slide-controls button#sr-right{display:none}
+ .slide-controls{justify-content:center}
+}
