@@ -675,15 +675,6 @@
     for(let i=0;i<50;i++){const z=5-i*16,x=raceCurveX(z-4);for(const side of [-1,1]){
       const treeX=x+side*(13+(i%2)*.25),trunk=new THREE.Mesh(new THREE.CylinderGeometry(.24,.3,2.1,6),treeTrunk);trunk.position.set(treeX,1,z-4);raceGroup.add(trunk);raceObstacles.push({x:treeX,z:z-4,radius:1.0});const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15,3.1,7),treeLeaf[i%3]);crown.position.set(treeX,2.9,z-4);raceGroup.add(crown);
       const lampX=raceCurveX(z-7)+side*11.2,lampPole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.08,3.2,6),mat(0x263e50,.7));lampPole.position.set(lampX,1.6,z-7);raceGroup.add(lampPole);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),new THREE.MeshStandardMaterial({color:0x9af8ff,emissive:0x27cfff,emissiveIntensity:2.1}));bulb.position.set(lampX,3.25,z-7);raceGroup.add(bulb);}}
-    // Track hazards: the center lane is deliberately blocked, so steering is required.
-    const hazardTrunk=mat(0x65432e,1),hazardLeaves=mat(0x267b58,1);
-    for(let i=0;i<9;i++){
-      const z=-58-i*82,x=raceCurveX(z)+(i%3===0?0:i%3===1?-.7:.7),tree=new THREE.Group();
-      tree.position.set(x,0,z);
-      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.32,.42,2.2,7),hazardTrunk);trunk.position.y=1.1;tree.add(trunk);
-      const crown=new THREE.Mesh(new THREE.ConeGeometry(1.45,3.6,7),hazardLeaves);crown.position.y=3.25;tree.add(crown);
-      raceGroup.add(tree);raceObstacles.push({x,z,radius:1.35});
-    }
     for(let i=0;i<16;i++){const z=-18-i*50,x=raceCurveX(z),arch=new THREE.Group();arch.position.set(x,0,z);for(const side of [-1,1]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.3,5,.3),gold);pillar.position.set(side*8,2.5,0);arch.add(pillar);}const top=new THREE.Mesh(new THREE.BoxGeometry(16.3,.28,.35),edge);top.position.y=5;arch.add(top);raceGroup.add(arch);}
     const start=new THREE.Mesh(new THREE.BoxGeometry(17,.18,.7),gold);start.position.set(0,.12,5);raceGroup.add(start);
     const finish=new THREE.Group();finish.position.set(raceCurveX(-800),0,-800);raceGroup.add(finish);
@@ -739,12 +730,14 @@
     raceSpeed=Math.min(48,raceSpeed+24*dt);
     if(keys[" "]&&raceNitro>0){raceNitro=Math.max(0,raceNitro-dt*34);raceSpeed=Math.min(62,raceSpeed+dt*22);}else raceNitro=Math.min(100,raceNitro+dt*11);
     const boosted=performance.now()<boostUntil;
+    const previousZ=-raceDistance,previousCenter=raceCurveX(previousZ);
     raceDistance+=raceSpeed*dt;
     if(raceSampleClock>.14){raceRunSamples.push([Math.round(raceDistance*10)/10,Math.round(raceLateral*100)/100]);raceSampleClock=0;}
     setEngineSound(true,raceSpeed);
     const z=-raceDistance,x=raceCurveX(z);
     const steeringPower=boosted?1.65:1;
-    raceLateral=clamp(raceLateral+raceSteer*dt*(7+raceSpeed*.12)*steeringPower,-17,17);
+    // Keep the car's world position independent from the road curve: it must steer through bends.
+    raceLateral=clamp(raceLateral+(previousCenter-x)+raceSteer*dt*(7+raceSpeed*.12)*steeringPower,-24,24);
     raceCar.position.x=x+raceLateral;
     raceCar.position.z=z;raceCar.position.y=.02;
     raceCar.rotation.y=-raceSteer*.42;
@@ -752,14 +745,12 @@
     if(raceGhost&&raceGhostData.length>1){let idx=0;while(idx<raceGhostData.length-1&&raceGhostData[idx+1][0]<raceDistance)idx++;const g=raceGhostData[Math.min(idx,raceGhostData.length-1)];raceGhost.position.set(raceCurveX(-g[0])+g[1],.02,-g[0]);}
     for(const coin of raceCoins){if(!coin.collected&&Math.abs(z-coin.mesh.position.z)<2&&Math.abs(raceCar.position.x-coin.mesh.position.x)<1.8){coin.collected=true;coin.mesh.visible=false;wallet++;raceBestCoins++;saveWallet();updateShopUI();updateRaceControls();tone(760,1180,.12,"sine",.12);}}
     for(const pad of raceBoostPads){if(!pad.used&&Math.abs(z-pad.z)<2.1&&Math.abs(raceCar.position.x-pad.x)<5.1){pad.used=true;raceSpeed=Math.min(52,raceSpeed+14);playBoostSound();say("BOOST! Turbo-Schub!");}}
-    for(const obstacle of raceObstacles){
-      if(Math.abs(z-obstacle.z)<1.45&&Math.abs(raceCar.position.x-obstacle.x)<obstacle.radius+1.05){
-        setEngineSound(false);running=false;won=false;timerEndTime=performance.now();
-        const crashTime=(timerEndTime-runStartTime)/1000;
-        $("overlay-title").textContent="💥 CRASH! AUTO ZERSTÖRT";
-        $("overlay-copy").textContent="Du bist gegen einen Baum gefahren! Strecke: "+Math.floor(raceDistance)+" m · Zeit: "+crashTime.toFixed(2)+" s. Versuch es noch einmal!";
-        startButton.textContent="NOCH EIN VERSUCH ↗";overlay.hidden=false;say("Crash! Das Rennen ist vorbei.");return;
-      }
+    if(Math.abs(raceLateral)>9.15){
+      setEngineSound(false);running=false;won=false;timerEndTime=performance.now();
+      const crashTime=(timerEndTime-runStartTime)/1000;
+      $("overlay-title").textContent="💥 VON DER STRECKE ABGEKOMMEN!";
+      $("overlay-copy").textContent="Du hast die Kurve nicht erwischt und bist von der Fahrbahn abgekommen. Strecke: "+Math.floor(raceDistance)+" m · Zeit: "+crashTime.toFixed(2)+" s. Versuch es noch einmal!";
+      startButton.textContent="NOCH EIN VERSUCH ↗";overlay.hidden=false;say("Von der Strecke abgekommen!");return;
     }
     const elapsed=(performance.now()-runStartTime)/1000;
     heightValue.textContent=Math.floor(raceDistance)+" m";levelValue.textContent=Math.min(100,Math.floor(raceDistance/8))+"%";
