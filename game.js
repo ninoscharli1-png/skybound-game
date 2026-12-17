@@ -263,12 +263,16 @@
       if(moving){const arrows=new THREE.Mesh(new THREE.TorusGeometry(.24,.035,5,18),crystalGlow);arrows.rotation.x=Math.PI/2;arrows.position.set(0,.08,0);group.add(arrows);}
       if(i>0&&i%3===0){
         const halo=new THREE.Mesh(new THREE.TorusGeometry(r*.66,.025,5,36),crystalGlow);
-        halo.rotation.x=Math.PI/2;halo.position.set(x,y+.025,z);scene.add(halo);
+        halo.rotation.x=Math.PI/2;
+        if(moving||vanishing){halo.position.set(0,.025,0);group.add(halo);}
+        else{halo.position.set(x,y+.025,z);scene.add(halo);}
       }
       if(i>0&&i%4===2){
-        const marker=new THREE.Group();marker.position.set(x+r*.56,y+.12,z-r*.48);
+        const marker=new THREE.Group();
+        if(moving||vanishing){marker.position.set(r*.56,.12,-r*.48);group.add(marker);}
+        else{marker.position.set(x+r*.56,y+.12,z-r*.48);scene.add(marker);}
         const shard=new THREE.Mesh(new THREE.OctahedronGeometry(.22),crystalGlow);shard.scale.set(.65,1.65,.65);marker.add(shard);
-        const base=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,.12,7),runeGold);base.position.y=-.12;marker.add(base);scene.add(marker);
+        const base=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,.12,7),runeGold);base.position.y=-.12;marker.add(base);
       }
       for(let k=0;k<3;k++){const a=i*2.4+k*2.1,rr=r*(.48+(k%2)*.24);rocks.push({x:x+Math.cos(a)*rr,y:y-.28-(k%2)*.28,z:z+Math.sin(a)*rr,s:.7+(k%3)*.18,ry:a});}
       for(let k=0;k<4;k++){const a=i*1.7+k*Math.PI/2,rr=r*(.68+(k%2)*.08);tufts.push({x:x+Math.cos(a)*rr,y:y+.04,z:z+Math.sin(a)*rr,ry:a});}
@@ -707,11 +711,11 @@
   function updateCarRace(dt){
     const steer=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
     raceSteer+=(steer-raceSteer)*(1-Math.exp(-19*dt));
-    if(steer!==0&&raceSpeed>30)raceDrift=Math.min(100,raceDrift+dt*25);else raceDrift=Math.max(0,raceDrift-dt*38);if(raceDrift>=100){raceDrift=0;wallet++;saveWallet();updateShopUI();say("DRIFT-BONUS! +1 Kristall");}
-    if(keys[" "]&&raceNitro>0){raceNitro=Math.max(0,raceNitro-dt*34);raceSpeed=Math.min(62,raceSpeed+dt*19);}else raceNitro=Math.min(100,raceNitro+dt*11);
+    if(steer!==0&&raceSpeed>30)raceDrift=Math.min(100,raceDrift+dt*25);else raceDrift=Math.max(0,raceDrift-dt*38);if(raceDrift>=100){raceDrift=0;wallet++;saveWallet();updateShopUI();updateRaceControls();say("DRIFT-BONUS! +1 Kristall");}
     raceSampleClock+=dt;
-    raceSpeed=Math.min(48,raceSpeed+28*dt);
-    if(keys.s||keys.arrowdown)raceSpeed=Math.max(0,raceSpeed-48*dt);else raceSpeed=Math.max(28,raceSpeed);
+    raceSpeed=Math.min(56,raceSpeed+34*dt);
+    if(keys.s||keys.arrowdown)raceSpeed=Math.max(0,raceSpeed-55*dt);else raceSpeed=Math.max(34,raceSpeed);
+    if(keys[" "]&&raceNitro>0){raceNitro=Math.max(0,raceNitro-dt*34);raceSpeed=Math.min(68,raceSpeed+dt*24);}else raceNitro=Math.min(100,raceNitro+dt*11);
     const boosted=performance.now()<boostUntil;
     raceDistance+=raceSpeed*dt;
     if(raceSampleClock>.14){raceRunSamples.push([Math.round(raceDistance*10)/10,Math.round(raceLateral*100)/100]);raceSampleClock=0;}
@@ -724,7 +728,7 @@
     raceCar.rotation.y=-raceSteer*.42;
     raceCar.rotation.z=-raceSteer*.075;raceCar.position.y=.02+Math.sin(performance.now()*.012)*.018*(raceSpeed/30);
     if(raceGhost&&raceGhostData.length>1){let idx=0;while(idx<raceGhostData.length-1&&raceGhostData[idx+1][0]<raceDistance)idx++;const g=raceGhostData[Math.min(idx,raceGhostData.length-1)];raceGhost.position.set(raceCurveX(-g[0])+g[1],.02,-g[0]);}
-    for(const coin of raceCoins){if(!coin.collected&&Math.abs(z-coin.mesh.position.z)<2&&Math.abs(raceCar.position.x-coin.mesh.position.x)<1.8){coin.collected=true;coin.mesh.visible=false;wallet++;raceBestCoins++;saveWallet();updateShopUI();tone(760,1180,.12,"sine",.12);}}
+    for(const coin of raceCoins){if(!coin.collected&&Math.abs(z-coin.mesh.position.z)<2&&Math.abs(raceCar.position.x-coin.mesh.position.x)<1.8){coin.collected=true;coin.mesh.visible=false;wallet++;raceBestCoins++;saveWallet();updateShopUI();updateRaceControls();tone(760,1180,.12,"sine",.12);}}
     for(const pad of raceBoostPads){if(!pad.used&&Math.abs(z-pad.z)<2.1&&Math.abs(raceCar.position.x-pad.x)<5.1){pad.used=true;raceSpeed=Math.min(52,raceSpeed+14);playBoostSound();say("BOOST! Turbo-Schub!");}}
     for(const obstacle of raceObstacles){
       if(Math.abs(z-obstacle.z)<1.45&&Math.abs(raceCar.position.x-obstacle.x)<obstacle.radius+1.05){
