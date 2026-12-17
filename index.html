@@ -290,7 +290,7 @@
           if(!won&&!dead){
             const left=keys.ArrowLeft||keys.a||keys.A,right=keys.ArrowRight||keys.d||keys.D,jump=keys[' ']||keys.ArrowUp||keys.w||keys.W;
             const oldBottom=p.y+p.h;
-            const accel=level===4?.16:.22,friction=level===4?.985:.78;
+            const accel=level===4?.65:.85,friction=level===4?.985:.78;
             if(left){p.momentum-=accel;p.dir=-1}if(right){p.momentum+=accel;p.dir=1}
             p.momentum*=friction;p.momentum=Math.max(-3.2,Math.min(3.2,p.momentum));
             p.x=Math.max(0,Math.min(world-p.w,p.x+p.momentum));
