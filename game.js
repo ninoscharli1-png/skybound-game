@@ -96,6 +96,9 @@
       engineGain=audioContext.createGain();engineGain.gain.value=0;engineOsc.connect(engineGain);engineGain.connect(effectsGain);engineOsc.start();
     }catch(_){audioContext=null;}
   }
+  // Musik bereits beim ersten Arcade-Tipp aktivieren – nicht erst beim ONLY-UP-Start.
+  document.addEventListener("pointerdown",initAudio,{once:true,capture:true});
+  document.addEventListener("keydown",initAudio,{once:true,capture:true});
   function setMusicVolume(value){musicVolume=clamp(Number(value)/100,0,1);if(musicGain)musicGain.gain.setTargetAtTime(musicVolume,audioContext.currentTime,.06);$("music-volume-value").textContent=Math.round(musicVolume*100)+"%";}
   function setEffectsVolume(value){effectsVolume=clamp(Number(value)/100,0,1);if(effectsGain)effectsGain.gain.setTargetAtTime(effectsVolume,audioContext.currentTime,.06);$("effects-volume-value").textContent=Math.round(effectsVolume*100)+"%";}
   function tone(startFreq,endFreq,duration,type="sine",volume=.22){
