@@ -46,7 +46,7 @@
   let arms=[], legs=[], playerMaterials={}, running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0, coyoteUntil=0, jumpBufferedUntil=0;
   let previousTime=0, runStartTime=0, timerEndTime=null, countdownEndsAt=0, countdownSoundNumber=0, boostUntil=0, speedUntil=0, shieldCharges=0, wallet=0, runnerPickups=[];
-  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0, raceGroup=null, raceCar=null, raceDistance=0, raceSpeed=0, raceBoostPads=[], raceLateral=0, raceSteer=0, raceObstacles=[], snowRushGroup=null, snowRushSled=null, snowRushObstacles=[], snowRushCoins=[], snowRushBoostPads=[], snowRushRamps=[], snowRushDistance=0, snowRushLateral=0, snowRushSteerVelocity=0, snowRushSpeed=0, snowRushJumpStart=0, snowRushJumping=false, snowRushJumpArmed=true, snowRushBoostUntil=0, snowRushBest=Number(loadStored("skybound-snow-best",0))||0;
+  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0, raceGroup=null, raceCar=null, raceDistance=0, raceSpeed=0, raceBoostPads=[], raceLateral=0, raceSteer=0, raceObstacles=[],raceTrackIndex=0,raceCarIndex=0,raceNitro=100,raceDrift=0,raceCoins=[],raceGhost=null,raceGhostData=loadStored("skybound-race-ghost",[]),raceRunSamples=[],raceSampleClock=0,raceBestCoins=0, snowRushGroup=null, snowRushSled=null, snowRushObstacles=[], snowRushCoins=[], snowRushBoostPads=[], snowRushRamps=[], snowRushDistance=0, snowRushLateral=0, snowRushSteerVelocity=0, snowRushSpeed=0, snowRushJumpStart=0, snowRushJumping=false, snowRushJumpArmed=true, snowRushBoostUntil=0, snowRushBest=Number(loadStored("skybound-snow-best",0))||0;
 
   // Procedural, copyright-free ambient soundtrack and synthesized game effects.
   let audioContext=null,musicGain=null,effectsGain=null,engineOsc=null,engineGain=null,musicSource=null;
@@ -638,10 +638,10 @@
     heightValue.textContent=Math.floor(snowRushDistance)+" m";gemValue.textContent=String(score);levelValue.textContent=Math.min(100,Math.floor(snowRushDistance/6.1))+"%";timerValue.textContent=((now-runStartTime)/1000).toFixed(2)+" s";
     if(snowRushDistance>=620){running=false;won=true;timerEndTime=now;playWinSound();const result=(timerEndTime-runStartTime)/1000,record=!snowRushBest||result<snowRushBest;if(record){snowRushBest=result;try{localStorage.setItem("skybound-snow-best",String(snowRushBest));}catch(_){}}$("overlay-title").textContent=record?"NEUER SNOW-RUSH-REKORD!":"SNOW RUSH GESCHAFFT!";$("overlay-copy").textContent="Deine Zeit: "+result.toFixed(2)+" Sekunden. Bestzeit: "+snowRushBest.toFixed(2)+" Sekunden. Münzen: "+score+".";startButton.textContent="NOCHMAL FAHREN ↗";overlay.hidden=false;say(record?"Neue Snow-Rush-Bestzeit!":"Bergab geschafft!");}
   }
-  function raceCurveX(z){const p=Math.max(0,(-z-24)/800);return Math.sin(p*Math.PI*5.2)*8.5+Math.sin(p*Math.PI*10.4)*2.2+Math.sin(p*Math.PI*2.7)*3.2+Math.sin(p*Math.PI*7.8)*1.2;}
+  function raceCurveX(z){const p=Math.max(0,(-z-24)/800),c=[Math.sin(p*Math.PI*5.2)*8.5+Math.sin(p*Math.PI*10.4)*2.2+Math.sin(p*Math.PI*2.7)*3.2+Math.sin(p*Math.PI*7.8)*1.2,Math.sin(p*Math.PI*3.8)*11+Math.sin(p*Math.PI*8.6)*3.2+Math.sin(p*Math.PI*1.9)*2,Math.sin(p*Math.PI*6.8)*6.5+Math.sin(p*Math.PI*13.6)*2.8+Math.sin(p*Math.PI*2.2)*4];return c[raceTrackIndex%3];}
   function buildCarRace(){
-    if(raceGroup)return;
-    raceGroup=new THREE.Group();scene.add(raceGroup);raceObstacles=[];
+    if(raceGroup){scene.remove(raceGroup);raceGroup=null;}
+    raceGroup=new THREE.Group();scene.add(raceGroup);raceObstacles=[];raceCoins=[];raceGhost=null;
     const asphalt=mat(0x252e3b,.95),edge=mat(0x31d9e8,.35),white=mat(0xeaf2f5,.5),gold=mat(0xffcf68,.35),roadColors=[0x202b3b,0x29364a,0x252d42,0x30364c].map(c=>mat(c,.85)),laneGlow=new THREE.MeshStandardMaterial({color:0x8cf7ff,emissive:0x19a9c5,emissiveIntensity:.85}),groundRace=mat(0x172b32,1);
     const raceGround=new THREE.Mesh(new THREE.PlaneGeometry(260,920),groundRace);raceGround.rotation.x=-Math.PI/2;raceGround.position.set(0,-.57,-398);raceGroup.add(raceGround);
     for(let z=10;z>-815;z-=2){
@@ -686,7 +686,8 @@
     for(let i=0;i<14;i++){const tile=new THREE.Mesh(new THREE.BoxGeometry(1,.08,.65),mat(i%2===0?0xffffff:0x202633,.65));tile.position.set(-6.5+i,0,0);finishLine.add(tile);}
     for(let i=0;i<7;i++){const sparkle=new THREE.Mesh(new THREE.OctahedronGeometry(.22),new THREE.MeshStandardMaterial({color:finishColors[i%4],emissive:finishColors[i%4],emissiveIntensity:1.8}));sparkle.position.set(-5.5+i*1.8,6.6+(i%2)*.45,.15);finish.add(sparkle);}
     raceCar=new THREE.Group();raceGroup.add(raceCar);
-    const bodyMat=new THREE.MeshStandardMaterial({color:0xff3b18,metalness:.48,roughness:.22,emissive:0x661000,emissiveIntensity:.32}),glass=new THREE.MeshStandardMaterial({color:0x27dfff,metalness:.48,roughness:.12,emissive:0x087b9c,emissiveIntensity:.35}),rubber=mat(0x10131b,.9),rim=new THREE.MeshStandardMaterial({color:0xffd52a,metalness:.72,roughness:.2,emissive:0x664400,emissiveIntensity:.25}),lamp=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x9ceeff,emissiveIntensity:2.2});
+    const carColors=[0xff3b18,0x16c9ff,0xffd52a,0x9b5cff,0x39d98a,0xf5f5f5];
+    const bodyMat=new THREE.MeshStandardMaterial({color:carColors[raceCarIndex%6],metalness:.58,roughness:.2,emissive:carColors[raceCarIndex%6],emissiveIntensity:.12}),glass=new THREE.MeshStandardMaterial({color:0x27dfff,metalness:.48,roughness:.12,emissive:0x087b9c,emissiveIntensity:.35}),rubber=mat(0x10131b,.9),rim=new THREE.MeshStandardMaterial({color:0xffd52a,metalness:.72,roughness:.2,emissive:0x664400,emissiveIntensity:.25}),lamp=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x9ceeff,emissiveIntensity:2.2});
     const body=new THREE.Mesh(new THREE.BoxGeometry(2.05,.62,3.5),bodyMat);body.position.y=.72;raceCar.add(body);
     const hood=new THREE.Mesh(new THREE.BoxGeometry(1.85,.22,1.05),bodyMat);hood.position.set(0,1.08,-1.08);raceCar.add(hood);
     const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.48,.78,1.55),glass);cabin.position.set(0,1.28,.22);raceCar.add(cabin);
@@ -697,14 +698,20 @@
     const underglow=new THREE.PointLight(0x00dfff,3.2,7);underglow.position.set(0,.18,0);raceCar.add(underglow);
     for(const x of [-1,1])for(const z of [-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,16),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(x*1.03,.48,z*1.12);raceCar.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.3,12),rim);hub.rotation.z=Math.PI/2;hub.position.copy(wheel.position);raceCar.add(hub);}
     for(const x of [-.67,.67]){const head=new THREE.Mesh(new THREE.BoxGeometry(.34,.16,.08),lamp);head.position.set(x,.86,-1.79);raceCar.add(head);}
+    for(let i=0;i<30;i++){const z=-22-i*25,x=raceCurveX(z)+(i%2?4.2:-4.2),coin=new THREE.Mesh(new THREE.TorusGeometry(.42,.13,7,16),new THREE.MeshStandardMaterial({color:0xffd64a,metalness:.7,roughness:.18,emissive:0x996000,emissiveIntensity:.8}));coin.position.set(x,1.15,z);coin.rotation.x=Math.PI/2;raceGroup.add(coin);raceCoins.push({mesh:coin,collected:false});}
+    if(Array.isArray(raceGhostData)&&raceGhostData.length>1){raceGhost=raceCar.clone(true);raceGhost.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.28;o.material.depthWrite=false;}});raceGroup.add(raceGhost);}
   }
   function updateCarRace(dt){
     const steer=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
     raceSteer+=(steer-raceSteer)*(1-Math.exp(-19*dt));
+    if(steer!==0&&raceSpeed>30)raceDrift=Math.min(100,raceDrift+dt*25);else raceDrift=Math.max(0,raceDrift-dt*38);
+    if(keys[" "]&&raceNitro>0){raceNitro=Math.max(0,raceNitro-dt*34);raceSpeed=Math.min(62,raceSpeed+dt*19);}else raceNitro=Math.min(100,raceNitro+dt*11);
+    raceSampleClock+=dt;
     raceSpeed=Math.min(48,raceSpeed+28*dt);
     if(keys.s||keys.arrowdown)raceSpeed=Math.max(0,raceSpeed-48*dt);else raceSpeed=Math.max(28,raceSpeed);
     const boosted=performance.now()<boostUntil;
     raceDistance+=raceSpeed*dt;
+    if(raceSampleClock>.14){raceRunSamples.push([Math.round(raceDistance*10)/10,Math.round(raceLateral*100)/100]);raceSampleClock=0;}
     setEngineSound(true,raceSpeed);
     const z=-raceDistance,x=raceCurveX(z);
     const steeringPower=boosted?1.65:1;
@@ -713,6 +720,8 @@
     raceCar.position.z=z;raceCar.position.y=.02;
     raceCar.rotation.y=-raceSteer*.42;
     raceCar.rotation.z=-raceSteer*.075;raceCar.position.y=.02+Math.sin(performance.now()*.012)*.018*(raceSpeed/30);
+    if(raceGhost&&raceGhostData.length>1){let idx=0;while(idx<raceGhostData.length-1&&raceGhostData[idx+1][0]<raceDistance)idx++;const g=raceGhostData[Math.min(idx,raceGhostData.length-1)];raceGhost.position.set(raceCurveX(-g[0])+g[1],.02,-g[0]);}
+    for(const coin of raceCoins){if(!coin.collected&&Math.abs(z-coin.mesh.position.z)<2&&Math.abs(raceCar.position.x-coin.mesh.position.x)<1.8){coin.collected=true;coin.mesh.visible=false;wallet++;raceBestCoins++;saveWallet();updateShopUI();tone(760,1180,.12,"sine",.12);}}
     for(const pad of raceBoostPads){if(!pad.used&&Math.abs(z-pad.z)<2.1&&Math.abs(raceCar.position.x-pad.x)<5.1){pad.used=true;raceSpeed=Math.min(52,raceSpeed+14);playBoostSound();say("BOOST! Turbo-Schub!");}}
     for(const obstacle of raceObstacles){
       if(Math.abs(z-obstacle.z)<1.45&&Math.abs(raceCar.position.x-obstacle.x)<obstacle.radius+1.05){
@@ -723,10 +732,11 @@
     const elapsed=(performance.now()-runStartTime)/1000;
     heightValue.textContent=Math.floor(raceDistance)+" m";levelValue.textContent=Math.min(100,Math.floor(raceDistance/8))+"%";
     timerValue.textContent=elapsed.toFixed(2)+" s";gemValue.textContent=raceBest?raceBest.toFixed(2)+" s":"—";
+    const rs=$("race-status");if(rs)rs.textContent="NITRO "+Math.round(raceNitro)+"% · DRIFT "+Math.round(raceDrift)+" · MÜNZEN "+raceBestCoins+" · "+["NEON CITY","DESERT CANYON","COASTAL GP"][raceTrackIndex]+" · AUTO "+(raceCarIndex+1)+"/6";
     if(raceDistance>=800){
       setEngineSound(false);running=false;won=true;timerEndTime=performance.now();playWinSound();
       const result=(timerEndTime-runStartTime)/1000,record=!raceBest||result<raceBest;
-      if(record){raceBest=result;try{localStorage.setItem("skybound-car-best",String(raceBest));}catch(_){}}
+      if(record){raceBest=result;try{localStorage.setItem("skybound-car-best",String(raceBest));localStorage.setItem("skybound-race-ghost",JSON.stringify(raceRunSamples));raceGhostData=raceRunSamples;}catch(_){}}
       $("overlay-title").textContent=record?"NEUER BESTZEIT-REKORD!":"RENNEN GESCHAFFT!";
       $("overlay-copy").textContent="Deine Zeit: "+result.toFixed(2)+" Sekunden. Bestzeit: "+raceBest.toFixed(2)+" Sekunden.";
       startButton.textContent="NOCH EIN RENNEN ↗";overlay.hidden=false;say(record?"Neue persönliche Bestzeit!":"Versuch, deine Bestzeit zu schlagen!");
@@ -754,7 +764,7 @@
     }else if(mode==="car"){
       buildCarRace();player.visible=false;parkourObjects.forEach(object=>object.visible=false);if(runnerGroup)runnerGroup.visible=false;raceGroup.visible=true;
       $("height-value").parentElement.querySelector("small").textContent="STRECKE";$("gem-value").parentElement.querySelector("small").textContent="BESTZEIT";$("level-value").parentElement.querySelector("small").textContent="FORTSCHRITT";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";
-      $("overlay-title").textContent="TIME ATTACK";$("overlay-copy").textContent="Fahre die Strecke so schnell du kannst! W beschleunigen, S bremsen, A/D lenken. Deine Bestzeit wird gespeichert.";
+      $("overlay-title").textContent="TIME ATTACK";$("overlay-copy").textContent="Fahre die Strecke so schnell du kannst! W beschleunigt automatisch, A/D lenken, S bremst, LEERTASTE zündet Nitro. T wechselt Strecke, C schaltet für 8 Kristalle ein Auto frei. Sammle Münzen und drifte für Bonus.";
       startButton.textContent="AUTORENNEN STARTEN ↗";document.querySelector(".game-heading h2 span")?.replaceChildren(document.createTextNode("— Time Attack"));
       say("W beschleunigen · S bremsen · A/D lenken. Schlage deine Bestzeit!");
     }else if(mode==="runner"){
@@ -952,7 +962,7 @@
     player.position.set(ROUTE[0][0],ROUTE[0][1]+.02,ROUTE[0][2]);
     if(gameMode==="runner")player.position.set(0,.02,0);
     if(gameMode==="snow"){buildSnowRush();snowRushDistance=0;snowRushLateral=0;snowRushSteerVelocity=0;snowRushSpeed=0;snowRushJumping=false;snowRushJumpArmed=true;snowRushBoostUntil=0;snowRushBoostPads.forEach(p=>p.used=false);snowRushRamps.forEach(p=>p.used=false);snowRushSled.position.set(snowRushCurveX(12),.12,12);snowRushCoins.forEach(c=>{c.collected=false;c.mesh.visible=true;});}
-    if(gameMode==="car"){buildCarRace();raceDistance=0;raceSpeed=0;raceLateral=0;raceSteer=0;raceBoostPads.forEach(p=>p.used=false);raceCar.position.set(raceCurveX(0),.02,0);}
+    if(gameMode==="car"){buildCarRace();raceDistance=0;raceSpeed=0;raceLateral=0;raceSteer=0;raceNitro=100;raceDrift=0;raceBestCoins=0;raceRunSamples=[];raceSampleClock=0;raceBoostPads.forEach(p=>p.used=false);raceCoins.forEach(c=>{c.collected=false;c.mesh.visible=true;});raceCar.position.set(raceCurveX(0),.02,0);}
     player.rotation.set(0,0,0);
     rig.rotation.set(0,0,0);rig.position.set(0,0,0);rig.scale.set(1,1,1);
     yaw=0;pitch=.16;vy=0;grounded=true;climbAction=null;score=0;walkClock=0;landingClock=0;jumpVx=0;jumpVz=0;coyoteUntil=0;jumpBufferedUntil=0;
@@ -1169,6 +1179,7 @@
       const k=e.key.toLowerCase();
       if(k==="h"&&!e.repeat){e.preventDefault();if($("settings-modal").hidden)openSettings();else closeSettings();return;}
       if(!$("settings-modal").hidden){if(k==="escape"){e.preventDefault();closeSettings();}return;}
+      if(gameMode==="car"&&!running&&!e.repeat&&(k==="t"||k==="c")){e.preventDefault();if(k==="t"){raceTrackIndex=(raceTrackIndex+1)%3;buildCarRace();say("Strecke: "+["Neon City","Desert Canyon","Coastal GP"][raceTrackIndex]);}else if(wallet>=8){wallet-=8;saveWallet();updateShopUI();raceCarIndex=(raceCarIndex+1)%6;buildCarRace();say("Neues Auto freigeschaltet!");}else say("Du brauchst 8 Kristalle für ein neues Auto.");return;}
       if(k==="f"&&!e.repeat){
         e.preventDefault();
         if($("shop-modal").hidden)openShop();else closeShop();
