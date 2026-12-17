@@ -41,6 +41,7 @@
   const restartButton = $("restart-button"), climbPrompt = $("climb-prompt");
   const message = $("game-message"), heightValue = $("height-value");
   const gemValue = $("gem-value"), levelValue = $("level-value"), timerValue = $("timer-value");
+  const loadStored=(key,fallback)=>{try{const value=localStorage.getItem(key);return value===null?fallback:JSON.parse(value);}catch(_){return fallback;}};
   let THREE, scene, camera, renderer, player, rig, platforms=[], crystals=[];
   let arms=[], legs=[], playerMaterials={}, running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0, coyoteUntil=0, jumpBufferedUntil=0;
@@ -139,7 +140,6 @@
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const smooth=t=>t*t*(3-2*t);
   const say=t=>{message.textContent=t;};
-  const loadStored=(key,fallback)=>{try{const value=localStorage.getItem(key);return value===null?fallback:JSON.parse(value);}catch(_){return fallback;}};
   let raceBest=Number(loadStored("skybound-car-best",0))||0;
   wallet=Math.max(0,Number(loadStored("skybound-wallet",0))||0);
   let ownedSkins=loadStored("skybound-owned-skins",["default"]);
