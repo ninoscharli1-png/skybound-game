@@ -448,27 +448,47 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
  for(let row=0;row<3;row++)for(let i=0;i<22;i++){const tile=new THREE.Group(),base=new THREE.Mesh(new THREE.BoxGeometry(2.86,.24,5.1),platformMat);base.position.y=-.19;tile.add(base);const edge=new THREE.Mesh(new THREE.BoxGeometry(2.9,.055,5.14),platformEdge);edge.position.y=-.055;tile.add(edge);tile.position.set((row-1)*3,0,-i*5.15-2.5);scene.add(tile);runPlatforms.push(tile)}
  const obstacleMat=new THREE.MeshStandardMaterial({color:0xff4d70,emissive:0xb50045,emissiveIntensity:1.4,metalness:.2});
  const orbMat=new THREE.MeshStandardMaterial({color:0xffdc55,emissive:0xffa900,emissiveIntensity:2.3,metalness:.2});
- const obstacles=[],orbs=[];let lane=1,targetLane=1,distance=0,orbCount=0,speed=18,jump=0,jumpV=0,slide=0,active=false,dead=false,last=0,best=Number(localStorage.getItem('skybound-neon-best')||0),audio=null;
+ const obstacles=[],orbs=[];let lane=1,targetLane=1,distance=0,orbCount=0,speed=20,jump=0,jumpV=0,slide=0,active=false,dead=false,last=0,best=Number(localStorage.getItem('skybound-neon-best')||0),audio=null;
  $('nr-best').textContent=best;
- function makeObstacle(z){const laneIndex=Math.floor(Math.random()*3),type=Math.random()<.43?'block':Math.random()<.5?'hurdle':'gate',g=new THREE.Group();let mesh;
-  if(type==='block'){mesh=new THREE.Mesh(new THREE.BoxGeometry(1.45,1.8,.9),obstacleMat);mesh.position.y=.9;g.add(mesh)}
-  else if(type==='hurdle'){mesh=new THREE.Mesh(new THREE.BoxGeometry(1.55,.55,.75),pink);mesh.position.y=.28;g.add(mesh);const glow=new THREE.Mesh(new THREE.BoxGeometry(1.7,.07,.85),cyan);glow.position.y=.59;g.add(glow)}
-  else{const top=new THREE.Mesh(new THREE.BoxGeometry(1.75,.18,.65),pink);top.position.y=1.42;g.add(top);for(const x of [-.78,.78]){const post=new THREE.Mesh(new THREE.BoxGeometry(.12,1.5,.65),cyan);post.position.set(x,.75,0);g.add(post)}}
+ function makeObstacle(z){const laneIndex=Math.floor(Math.random()*3),roll=Math.random(),type=roll<.38?'block':roll<.7?'hurdle':'gate',g=new THREE.Group();let mesh;
+  const dark=new THREE.MeshStandardMaterial({color:0x10152b,metalness:.82,roughness:.24}),trim=new THREE.MeshStandardMaterial({color:0xffb52e,emissive:0xb85b00,emissiveIntensity:1.25,metalness:.45}),red=new THREE.MeshStandardMaterial({color:0xff315e,emissive:0xc90038,emissiveIntensity:1.8}),boltGeo=new THREE.SphereGeometry(.055,8,6);
+  function bolt(x,y,zz,mat=trim){const b=new THREE.Mesh(boltGeo,mat);b.position.set(x,y,zz);g.add(b)}
+  if(type==='block'){
+   const body=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.9,1.02),obstacleMat);body.position.y=.95;g.add(body);
+   const armor=new THREE.Mesh(new THREE.BoxGeometry(1.58,.24,1.08),dark);armor.position.y=1.55;g.add(armor);
+   const face=new THREE.Mesh(new THREE.BoxGeometry(1.18,.56,.055),dark);face.position.set(0,1.02,-.54);g.add(face);
+   for(let k=-1;k<=1;k++){const bar=new THREE.Mesh(new THREE.BoxGeometry(.2,.42,.07),k===0?cyan:trim);bar.position.set(k*.38,1.02,-.59);g.add(bar)}
+   for(const x of [-.59,.59])for(const y of [.28,1.68])bolt(x,y,-.55);
+   const topLight=new THREE.Mesh(new THREE.BoxGeometry(.9,.08,.08),red);topLight.position.set(0,1.72,-.57);g.add(topLight);
+   for(const side of [-1,1]){const rib=new THREE.Mesh(new THREE.BoxGeometry(.09,1.45,.12),dark);rib.position.set(side*.72,.92,0);g.add(rib)}
+  }else if(type==='hurdle'){
+   for(const x of [-.69,.69]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.16,.72,.18),dark);leg.position.set(x,.36,0);g.add(leg);bolt(x,.58,-.11)}
+   const beam=new THREE.Mesh(new THREE.BoxGeometry(1.58,.34,.5),pink);beam.position.y=.48;g.add(beam);
+   const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.6,.11,.52),trim);stripe.position.set(0,.48,-.27);g.add(stripe);
+   for(let x=-.55;x<=.56;x+=.37){const marker=new THREE.Mesh(new THREE.BoxGeometry(.12,.24,.04),dark);marker.position.set(x,.48,-.3);g.add(marker)}
+   const glow=new THREE.Mesh(new THREE.BoxGeometry(1.72,.055,.58),cyan);glow.position.set(0,.68,0);g.add(glow);
+  }else{
+   for(const x of [-.8,.8]){const post=new THREE.Mesh(new THREE.BoxGeometry(.16,1.62,.62),cyan);post.position.set(x,.81,0);g.add(post);const foot=new THREE.Mesh(new THREE.BoxGeometry(.34,.16,.8),dark);foot.position.set(x,.08,0);g.add(foot);for(const y of [.3,1.3])bolt(x,y,-.34,red)}
+   const top=new THREE.Mesh(new THREE.BoxGeometry(1.82,.22,.68),pink);top.position.y=1.53;g.add(top);
+   const underside=new THREE.Mesh(new THREE.BoxGeometry(1.55,.12,.55),dark);underside.position.y=1.36;g.add(underside);
+   for(let x=-.55;x<=.56;x+=.28){const hanging=new THREE.Mesh(new THREE.BoxGeometry(.055,.3,.07),trim);hanging.position.set(x,1.2,0);g.add(hanging)}
+   const warning=new THREE.Mesh(new THREE.BoxGeometry(1.45,.07,.7),red);warning.position.set(0,1.68,0);g.add(warning);
+  }
   g.position.set([-3,0,3][laneIndex],0,z);scene.add(g);obstacles.push({g,type,lane:laneIndex,z,passed:false})}
  function makeOrb(z,laneIndex){const m=new THREE.Mesh(new THREE.TorusGeometry(.34,.105,8,18),orbMat);m.position.set([-3,0,3][laneIndex],1.25,z);scene.add(m);orbs.push({m,lane:laneIndex,z,taken:false})}
  for(let i=0;i<42;i++){const z=-22-i*12.5;makeObstacle(z);const l=(i*7+Math.floor(i/3))%3;makeOrb(z-5,l);if(i%4===1)makeOrb(z-7,(l+1)%3)}
  function sound(freq=650){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.setValueAtTime(freq,audio.currentTime);o.frequency.exponentialRampToValueAtTime(freq*1.7,audio.currentTime+.09);g.gain.setValueAtTime(.08,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.16);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.17)}catch(_){}}
  function updateHud(){ $('nr-distance').textContent=Math.floor(distance);$('nr-orbs').textContent=orbCount;$('nr-speed').textContent=(speed/18).toFixed(1)+'x'}
- function reset(){distance=0;orbCount=0;speed=18;lane=targetLane=1;jump=jumpV=slide=0;dead=false;active=true;obstacles.forEach((o,i)=>{o.z=-22-i*12.5;o.lane=Math.floor(Math.random()*3);o.g.position.set([-3,0,3][o.lane],0,o.z);o.passed=false});orbs.forEach((o,i)=>{o.z=-27-i*12.5;o.lane=(i*7)%3;o.m.position.set([-3,0,3][o.lane],1.25,o.z);o.m.visible=true;o.taken=false});$('nr-start').hidden=true;$('nr-status').textContent='RUNNING';updateHud();last=performance.now();sound(520);requestAnimationFrame(loop)}
+ function reset(){distance=0;orbCount=0;speed=20;lane=targetLane=1;jump=jumpV=slide=0;dead=false;active=true;obstacles.forEach((o,i)=>{o.z=-22-i*10.5;o.lane=Math.floor(Math.random()*3);o.g.position.set([-3,0,3][o.lane],0,o.z);o.passed=false});orbs.forEach((o,i)=>{o.z=-27-i*10.5;o.lane=(i*7)%3;o.m.position.set([-3,0,3][o.lane],1.25,o.z);o.m.visible=true;o.taken=false});$('nr-start').hidden=true;$('nr-status').textContent='RUNNING';updateHud();last=performance.now();sound(520);requestAnimationFrame(loop)}
  function end(){if(!active)return;active=false;dead=true;best=Math.max(best,Math.floor(distance));localStorage.setItem('skybound-neon-best',best);$('nr-best').textContent=best;$('nr-title').textContent='RUN OVER';$('nr-copy').textContent='Du bist auf ein Hindernis getroffen! Sammle Orbs und knacke deinen Rekord.';$('nr-start-button').textContent='NOCHMAL LAUFEN ↻';$('nr-start').hidden=false;$('nr-status').textContent='RUNDE VORBEI';sound(180)}
  function move(dir){if(!active)return;targetLane=THREE.MathUtils.clamp(targetLane+dir,0,2);sound(420+targetLane*90)}
  function jumpNow(){if(active&&jump<=.02&&slide<=0){jumpV=8.4;sound(740)}}
  function slideNow(){if(active&&jump<=.05){slide=.72;sound(330)}}
- function loop(now){if(!active)return;const dt=Math.min(.04,(now-last)/1000||.016);last=now;distance+=speed*dt;speed=Math.min(30,18+distance*.014);const travel=speed*dt;
+ function loop(now){if(!active)return;const dt=Math.min(.04,(now-last)/1000||.016);last=now;distance+=speed*dt;speed=Math.min(36,20+distance*.022);const travel=speed*dt;
   lane=THREE.MathUtils.damp(lane,targetLane,13,dt);runner.position.x=(lane-1)*3;runner.position.y=0;
   jumpV-=22*dt;jump=Math.max(0,jump+jumpV*dt);if(jump===0&&jumpV<0)jumpV=0;slide=Math.max(0,slide-dt);runner.position.y=jump;runnerRig.scale.y=slide>0?.52:1;runnerRig.position.y=slide>0?-.18:0;runner.position.z=0;const runPhase=now*.015;const gait=slide>0?.12:Math.min(1,speed/18);arms[0].rotation.x=Math.sin(runPhase)*.85*gait;arms[1].rotation.x=-Math.sin(runPhase)*.85*gait;legs[0].rotation.x=-Math.sin(runPhase)*.95*gait;legs[1].rotation.x=Math.sin(runPhase)*.95*gait;runnerRig.rotation.x=slide>0?.22:0;
   runner.rotation.z=THREE.MathUtils.damp(runner.rotation.z,(targetLane-lane)*-.13,9,dt);
-  obstacles.forEach(o=>{o.z+=travel;o.g.position.z=o.z;if(!o.passed&&o.z>-.9&&o.z<1.1){o.passed=true;if(o.lane===Math.round(lane)){const safe=o.type==='hurdle'?jump>.55:o.type==='gate'?slide>0:true;if(!safe){end();return}}}if(o.z>12){o.z-=525;o.lane=Math.floor(Math.random()*3);o.g.position.x=[-3,0,3][o.lane];o.passed=false}});
+  obstacles.forEach(o=>{o.z+=travel;o.g.position.z=o.z;if(!o.passed&&o.z>-.9&&o.z<1.1){o.passed=true;if(o.lane===Math.round(lane)){const safe=o.type==='hurdle'?jump>.55:o.type==='gate'?slide>0:true;if(!safe){end();return}}}if(o.z>12){o.z-=441;o.lane=Math.floor(Math.random()*3);o.g.position.x=[-3,0,3][o.lane];o.passed=false}});
   if(!active)return;
   orbs.forEach(o=>{o.z+=travel;o.m.position.z=o.z;o.m.rotation.y+=dt*3;if(!o.taken&&o.z>-.8&&o.z<1.2&&o.lane===Math.round(lane)){o.taken=true;o.m.visible=false;orbCount++;sound(920)}if(o.z>12){o.z-=525;o.lane=Math.floor(Math.random()*3);o.m.position.x=[-3,0,3][o.lane];o.taken=false;o.m.visible=true}});
   const t=now*.001;runner.position.y+=Math.sin(t*11)*.035*(jump===0&&slide===0?1:0);camera.position.x=THREE.MathUtils.damp(camera.position.x,runner.position.x*.25,3,dt);camera.lookAt(runner.position.x*.2,1,-8);
