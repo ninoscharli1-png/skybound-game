@@ -777,7 +777,7 @@
     countdownEndsAt=0;
     const countdownOverlay=$("race-countdown");
     if(countdownOverlay){countdownOverlay.hidden=true;countdownOverlay.classList.remove("go");}
-    gameMode=mode;platforms.forEach(p=>{p.group.visible=mode!=="car"&&mode!=="runner"&&mode!=="snow";});updateRaceControls();player.visible=mode!=="car";if(snowRushGroup)snowRushGroup.visible=mode==="snow";const touchJump=$("touch-jump"),touchSprint=$("touch-sprint"),touchClimb=$("touch-climb");if(touchJump)touchJump.textContent=mode==="car"?"NITRO": "SPRINGEN";if(touchSprint){touchSprint.hidden=false;touchSprint.textContent=mode==="car"?"AUTO":"SPRINT";}if(touchClimb)touchClimb.hidden=mode==="car";
+    gameMode=mode;const raceStatus=$("race-status");if(raceStatus)raceStatus.hidden=mode!=="car";platforms.forEach(p=>{p.group.visible=mode!=="car"&&mode!=="runner"&&mode!=="snow";});updateRaceControls();player.visible=mode!=="car";if(snowRushGroup)snowRushGroup.visible=mode==="snow";const touchJump=$("touch-jump"),touchSprint=$("touch-sprint"),touchClimb=$("touch-climb");if(touchJump)touchJump.textContent=mode==="car"?"NITRO": "SPRINGEN";if(touchSprint){touchSprint.hidden=false;touchSprint.textContent=mode==="car"?"AUTO":"SPRINT";}if(touchClimb)touchClimb.hidden=mode==="car"||mode==="parkour";
     // Snow Rush should have a clear alpine view; other maps keep their soft distance fog.
     scene.fog=mode==="snow"?null:new THREE.Fog(0x8bbbd5,55,145);
     if(mode!=="car"){$("height-value").parentElement.querySelector("small").textContent="HÖHE";$("gem-value").parentElement.querySelector("small").textContent="KRISTALLE";$("level-value").parentElement.querySelector("small").textContent="STRECKE";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";}
@@ -1034,7 +1034,7 @@
     return best;
   }
   function beginClimb(){
-    if(!running||climbAction)return;
+    if(gameMode==="parkour"||!running||climbAction)return;
     const p=findClimbTarget();if(!p){say("Keine Kletterkante in Reichweite.");return;}
     const dx=player.position.x-p.x,dz=player.position.z-p.z,len=Math.hypot(dx,dz)||1;
     climbAction={from:player.position.clone(),to:new THREE.Vector3(p.x+dx/len*p.radius*.34,p.top,p.z+dz/len*p.radius*.34),time:0,duration:CONFIG.climbDuration};
