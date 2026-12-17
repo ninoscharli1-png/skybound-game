@@ -777,7 +777,7 @@
     countdownEndsAt=0;
     const countdownOverlay=$("race-countdown");
     if(countdownOverlay){countdownOverlay.hidden=true;countdownOverlay.classList.remove("go");}
-    gameMode=mode;updateRaceControls();player.visible=mode!=="car";if(snowRushGroup)snowRushGroup.visible=mode==="snow";const touchJump=$("touch-jump"),touchSprint=$("touch-sprint"),touchClimb=$("touch-climb");if(touchJump)touchJump.textContent=mode==="car"?"NITRO": "SPRINGEN";if(touchSprint){touchSprint.hidden=false;touchSprint.textContent=mode==="car"?"AUTO":"SPRINT";}if(touchClimb)touchClimb.hidden=mode==="car";
+    gameMode=mode;platforms.forEach(p=>{p.group.visible=mode!=="car"&&mode!=="runner"&&mode!=="snow";});updateRaceControls();player.visible=mode!=="car";if(snowRushGroup)snowRushGroup.visible=mode==="snow";const touchJump=$("touch-jump"),touchSprint=$("touch-sprint"),touchClimb=$("touch-climb");if(touchJump)touchJump.textContent=mode==="car"?"NITRO": "SPRINGEN";if(touchSprint){touchSprint.hidden=false;touchSprint.textContent=mode==="car"?"AUTO":"SPRINT";}if(touchClimb)touchClimb.hidden=mode==="car";
     // Snow Rush should have a clear alpine view; other maps keep their soft distance fog.
     scene.fog=mode==="snow"?null:new THREE.Fog(0x8bbbd5,55,145);
     if(mode!=="car"){$("height-value").parentElement.querySelector("small").textContent="HÖHE";$("gem-value").parentElement.querySelector("small").textContent="KRISTALLE";$("level-value").parentElement.querySelector("small").textContent="STRECKE";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";}
