@@ -493,11 +493,8 @@
     const markerPoleGeo=new THREE.CylinderGeometry(.055,.075,2.5,6),markerFlagGeo=new THREE.BoxGeometry(.62,.42,.06);
     const markerPoleMat=new THREE.MeshStandardMaterial({color:0xeffaff,metalness:.25,roughness:.35});
     const markerFlagMats=[0xff5c75,0xffd45c,0x44d9c5,0x6f8cff].map(color=>new THREE.MeshStandardMaterial({color,roughness:.48,emissive:color,emissiveIntensity:.16,side:THREE.DoubleSide}));
-    const rainbowColors=[0xff334f,0xff9638,0xffe34d,0x43dc79,0x35bfff,0x6957ed,0xd94bdb];
-    const rainbowMats=rainbowColors.map(color=>new THREE.MeshStandardMaterial({color,roughness:.32,metalness:.12,emissive:color,emissiveIntensity:.18}));
-    const rainbowStripeGeo=new THREE.BoxGeometry(19/7+.025,.16,segmentLength);
     for(let z=14;z>-632;z-=16){
-      const x=snowRushCurveX(z),isRainbow=z<-310;
+      const x=snowRushCurveX(z),isRainbow=false;
       if(!isRainbow){
         const section=new THREE.Mesh(roadGeo,snow);section.position.set(x,-.42,z-8);snowRushGroup.add(section);
         for(const side of [-1,1]){
@@ -520,11 +517,6 @@
         for(const side of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.32,.72,segmentLength),new THREE.MeshStandardMaterial({color:0xf4fbff,metalness:.55,roughness:.2,emissive:0x62dfff,emissiveIntensity:.6}));rail.position.set(x+side*9.35,-.02,z-8);snowRushGroup.add(rail);}
       }
     }
-    // Rainbow portal marks the seamless change from mountain ice to sky track.
-    const portal=new THREE.Group();portal.position.set(snowRushCurveX(-310),0,-310);snowRushGroup.add(portal);
-    const portalMat=new THREE.MeshStandardMaterial({color:0xff68d8,emissive:0x9b28ff,emissiveIntensity:1.2,metalness:.35,roughness:.2});
-    const portalRing=new THREE.Mesh(new THREE.TorusGeometry(8.7,.28,8,48),portalMat);portalRing.position.y=5;portal.add(portalRing);
-    const portalTop=new THREE.Mesh(new THREE.BoxGeometry(18,.28,.35),portalMat);portalTop.position.y=13.7;portal.add(portalTop);
     const trunk=mat(0x62452f,1),pine=[0x1c655b,0x287c70,0x3b8c80].map(c=>mat(c,1)),rock=mat(0x73899a,.95);
     const crystalMat=new THREE.MeshStandardMaterial({color:0x8af5ff,metalness:.22,roughness:.24,emissive:0x087fba,emissiveIntensity:.55});
     const crystalCoreMat=new THREE.MeshStandardMaterial({color:0xf0ffff,metalness:.2,roughness:.28,emissive:0x52dfff,emissiveIntensity:.65});
