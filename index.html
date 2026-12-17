@@ -93,9 +93,24 @@
     </header>
     <main id="top">
       <section class="intro">
-        <div class="eyebrow">THE SKY IS NOT THE LIMIT</div>
-        <h1>ONE WAY.<br><span>UP.</span></h1>
-        <p class="intro-copy">Springe über schwebende Felsen, finde deinen Weg nach oben und verliere nicht den Halt.</p>
+        <div class="eyebrow"><span class="eyebrow-line"></span> DEIN NÄCHSTES ABENTEUER WARTET</div>
+        <h1>PLAY<br><span>BEYOND.</span></h1>
+        <p class="intro-copy">Vier Welten. Vier Herausforderungen. Sammle Kristalle, knacke deine Bestzeiten und finde deinen eigenen Weg nach oben.</p>
+        <a class="hero-cta" href="#game-hub">WELT AUSWÄHLEN <span>↓</span></a>
+      </section>
+      <section class="hub-section" id="game-hub" aria-label="Spielwelten">
+        <div class="hub-heading"><div><div class="section-kicker">WÄHLE DEIN ABENTEUER</div><h2>DEINE <span>WELTEN</span></h2></div><div class="hub-live"><i></i> 4 MODI VERFÜGBAR</div></div>
+        <div class="profile-strip">
+          <div class="profile-avatar">N</div><div class="profile-name"><small>PLAYER PROFILE</small><strong>SKYBOUND EXPLORER</strong></div>
+          <div class="profile-stat"><small>KRISTALLE</small><strong>✧ <span id="hub-crystals">0</span></strong></div>
+          <div class="profile-stat"><small>WELTEN</small><strong>04</strong></div>
+        </div>
+        <div class="mode-grid">
+          <article class="mode-card mode-parkour"><div class="mode-art"><span class="mode-art-icon">↟</span><span class="mode-tag">MAIN QUEST</span><div class="art-platform p-one"></div><div class="art-platform p-two"></div><div class="art-platform p-three"></div></div><div class="mode-copy"><div class="mode-index">01 / SUMMIT</div><h3>SUMMIT RUN</h3><p>Springe, klettere und erreiche den Gipfel. Jeder Sprung zählt.</p><button class="mode-cta" type="button" onclick="document.getElementById('game-stage').scrollIntoView({behavior:'smooth'})">ZUM SPIEL <span>↗</span></button></div></article>
+          <article class="mode-card mode-laser"><div class="mode-art"><span class="mode-art-icon">ϟ</span><span class="mode-tag">REFLEX CHALLENGE</span><div class="laser-beam beam-one"></div><div class="laser-beam beam-two"></div><div class="laser-orb"></div></div><div class="mode-copy"><div class="mode-index">02 / SPEED</div><h3>LASER RUN</h3><p>Weiche den Lasern aus und halte so lange wie möglich durch.</p><button id="map-switch-button" class="mode-cta" type="button">SPIELEN <span>↗</span></button></div></article>
+          <article class="mode-card mode-race"><div class="mode-art"><span class="mode-art-icon">⌁</span><span class="mode-tag">TIME ATTACK</span><div class="race-road"></div><div class="race-car-art"></div></div><div class="mode-copy"><div class="mode-index">03 / RACING</div><h3>AUTO RENNEN</h3><p>Fahre um Kurven, sammle Münzen und schlage deinen Rekord.</p><button id="car-race-button" class="mode-cta" type="button">RENNEN <span>↗</span></button></div></article>
+          <article class="mode-card mode-snow"><div class="mode-art"><span class="mode-art-icon">❄</span><span class="mode-tag">DOWNHILL RUSH</span><div class="snow-peak peak-one"></div><div class="snow-peak peak-two"></div></div><div class="mode-copy"><div class="mode-index">04 / SNOW</div><h3>SNOW RUSH</h3><p>Rase auf dem Schlitten durch verschneite Kurven ins Tal.</p><button id="snow-rush-button" class="mode-cta" type="button">LOSFAHREN <span>↗</span></button></div></article>
+        </div>
       </section>
       <section class="game-section" aria-label="Spiel">
         <div class="game-heading">
@@ -181,15 +196,12 @@
           </div>
           <div class="toolbar-actions"><button id="shop-button" class="text-button shop-open-button" type="button">✦ Shop</button><button id="settings-button" class="text-button" type="button">⚙ Sound (H)</button><button id="fullscreen-button" class="text-button" type="button">⛶ Vollbild</button><button id="restart-button" class="text-button" type="button">↻ Neustart</button></div>
         </div>
-        <button id="map-switch-button" class="map-switch-button" type="button">↔ ZUR LASER-RUN-MAP WECHSELN</button>
-        <button id="car-race-button" class="map-switch-button car-race-button" type="button">🏁 AUTORENNEN · BESTZEIT SCHLAGEN</button>
         <div id="race-status" class="race-status" aria-live="polite">NITRO 100% · DRIFT 0 · MÜNZEN 0 · NEON CITY · AUTO 1/6</div>
         <div id="race-actions" class="race-actions" hidden>
           <button id="race-track-button" class="race-action-button" type="button">STRECKE WECHSELN · NEON CITY</button>
           <button id="race-buy-car-button" class="race-action-button race-buy-button" type="button">AUTO FREISCHALTEN · 8 KRISTALLE</button>
           <button id="race-return-button" class="race-action-button" type="button">ZUR PARKOUR-MAP</button>
         </div>
-        <button id="snow-rush-button" class="map-switch-button snow-rush-button" type="button">❄️ SNOW RUSH · DEN BERG HINUNTER</button>
         <p id="game-message" class="game-message">Lade die Spielwelt ...</p>
 
 
