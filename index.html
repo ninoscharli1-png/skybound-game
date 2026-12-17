@@ -452,7 +452,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
  function jumpNow(){if(active&&jump<=.02&&slide<=0){jumpV=8.4;sound(740)}}
  function slideNow(){if(active&&jump<=.05){slide=.72;sound(330)}}
  function loop(now){if(!active)return;const dt=Math.min(.04,(now-last)/1000||.016);last=now;distance+=speed*dt;speed=Math.min(30,18+distance*.014);const travel=speed*dt;
-  lane=THREE.MathUtils.damp(lane,targetLane,13,dt);runner.position.x=([-3,0,3][0])+(lane-1)*3;runner.position.y=0;
+  lane=THREE.MathUtils.damp(lane,targetLane,13,dt);runner.position.x=(lane-1)*3;runner.position.y=0;
   jumpV-=22*dt;jump=Math.max(0,jump+jumpV*dt);if(jump===0&&jumpV<0)jumpV=0;slide=Math.max(0,slide-dt);runner.position.y=jump;runner.scale.y=slide>0?.55:1;runner.position.z=0;
   runner.rotation.z=THREE.MathUtils.damp(runner.rotation.z,(targetLane-lane)*-.13,9,dt);
   obstacles.forEach(o=>{o.z+=travel;o.g.position.z=o.z;if(!o.passed&&o.z>-.9&&o.z<1.1){o.passed=true;if(o.lane===Math.round(lane)){const safe=o.type==='hurdle'?jump>.55:o.type==='gate'?slide>0:true;if(!safe){end();return}}}if(o.z>12){o.z-=525;o.lane=Math.floor(Math.random()*3);o.g.position.x=[-3,0,3][o.lane];o.passed=false}});
