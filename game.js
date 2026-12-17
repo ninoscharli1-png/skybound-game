@@ -1124,6 +1124,7 @@
   function bindControls(){
     $("map-switch-button").addEventListener("click",()=>setGameMode(gameMode==="runner"?"parkour":"runner"));
     $("car-race-button").addEventListener("click",()=>setGameMode(gameMode==="car"?"parkour":"car"));
+    $("race-return-button").addEventListener("click",()=>setGameMode("parkour"));
     $("race-track-button").addEventListener("click",changeRaceTrack);
     $("race-buy-car-button").addEventListener("click",buyRaceCar);
     $("snow-rush-button").addEventListener("click",()=>setGameMode(gameMode==="snow"?"parkour":"snow"));
