@@ -323,6 +323,14 @@
         document.getElementById('pixel-quest-back').addEventListener('click',()=>{pixelSection.hidden=true;onlyUpSection.hidden=false;cancelAnimationFrame(raf);document.getElementById('game-hub').scrollIntoView({behavior:'smooth',block:'start'});});
         function switchToOnlyUp(){cancelAnimationFrame(raf);pixelSection.hidden=true;onlyUpSection.hidden=false;document.getElementById('only-up-button').click();document.getElementById('game-stage').scrollIntoView({behavior:'smooth',block:'start'});}
         document.getElementById('pixel-only-up').addEventListener('click',switchToOnlyUp);
+        // Jeder Arcade-Automat beendet Pixel Quest zuerst, danach übernimmt sein normaler Spiel-Handler.
+        ['only-up-button','map-switch-button','car-race-button','snow-rush-button'].forEach(id=>{
+          document.getElementById(id).addEventListener('click',()=>{
+            cancelAnimationFrame(raf);
+            pixelSection.hidden=true;
+            onlyUpSection.hidden=false;
+          },true);
+        });
         window.addEventListener('keydown',e=>{if(!document.getElementById('pixel-quest-section').hidden&&[' ','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();keys[e.key]=true;if((won||dead)&&e.key==='Enter'&&!document.getElementById('pixel-quest-section').hidden)next()});
         window.addEventListener('keyup',e=>keys[e.key]=false);
         function bind(id,key){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>keys[key]=false))}
