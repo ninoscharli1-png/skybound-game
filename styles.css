@@ -580,3 +580,12 @@ body{background:#080d1b}
   .mode-copy{height:91px}
   .mode-card::after{box-shadow:105px 0 0 color-mix(in srgb,var(--cabinet) 70%,#111 30%),inset 0 4px #ffffff1a}
 }
+
+/* PIXEL QUEST arcade cabinet */
+.mode-pixel{--cabinet:#f3c84b}
+.mode-pixel .mode-art{background:linear-gradient(#73d5f2 0 65%,#4b9e58 65% 100%);image-rendering:pixelated}
+.mode-pixel .mode-art-icon{color:#fff0a0;text-shadow:3px 3px #9b4c45}
+.pixel-hill{position:absolute;bottom:0;left:18%;width:95px;height:42px;background:#399653;clip-path:polygon(0 100%,0 65%,25% 65%,25% 35%,55% 35%,55% 0,80% 0,80% 35%,100% 35%,100% 100%)}
+.pixel-hero{position:absolute;left:46%;bottom:31px;width:15px;height:26px;background:#e94f4f;box-shadow:0 -7px 0 -2px #f2c18b,0 10px 0 -3px #2855a5,5px 2px 0 #f2c18b}
+.pixel-block{position:absolute;right:17%;bottom:48px;width:22px;height:22px;background:#e9a83d;border:4px solid #fff0a0;box-shadow:inset -4px -4px #a85d37}
+.mode-pixel .mode-cta{display:block;text-align:center;text-decoration:none}
