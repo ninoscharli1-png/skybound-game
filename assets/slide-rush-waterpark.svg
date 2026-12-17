@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#4bb9ef"/><stop offset="1" stop-color="#c4f3ff"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#63edff"/><stop offset=".48" stop-color="#12b8df"/><stop offset="1" stop-color="#0874bd"/></linearGradient>
+ <linearGradient id="pink" x2="0" y2="1"><stop stop-color="#ff8ad9"/><stop offset="1" stop-color="#e50089"/></linearGradient>
+ <linearGradient id="green" x2="0" y2="1"><stop stop-color="#b5ff65"/><stop offset="1" stop-color="#35a900"/></linearGradient>
+ <pattern id="checks" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="#fff"/><path d="M0 0h18v18H0zm18 18h18v18H18z" fill="#17243b"/></pattern>
+ <filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="1280" height="720" fill="url(#sky)"/>
+<circle cx="1070" cy="92" r="48" fill="#fff6b1" opacity=".9"/>
+<g fill="#fff" opacity=".72"><ellipse cx="270" cy="110" rx="100" ry="28"/><ellipse cx="330" cy="95" rx="70" ry="38"/><ellipse cx="900" cy="155" rx="115" ry="30"/><ellipse cx="965" cy="138" rx="65" ry="38"/></g>
+<path d="M0 340Q160 265 300 325T620 315T940 315T1280 300V720H0Z" fill="#39a9a1"/>
+<path d="M0 405Q220 350 400 390T780 370T1280 390V720H0Z" fill="#1597b0"/>
+<g fill="#167c58"><path d="M60 325q-40-100 18-150q-18 70 20 100q-5-82 50-120q-35 70-10 122q40-65 90-66q-60 30-70 100z"/><path d="M1040 325q-35-95 15-150q-10 75 25 103q-5-82 55-118q-35 70-10 120q40-62 90-62q-60 30-75 100z"/></g>
+<g fill="#8b5b36"><path d="M130 340l28-180 18 2-23 180z"/><path d="M1110 340l30-185 18 2-25 185z"/></g>
+<!-- side slides -->
+<path d="M-80 320C90 240 210 260 255 345S185 485 90 520" fill="none" stroke="#a80069" stroke-width="102" stroke-linecap="round"/>
+<path d="M-80 300C90 220 210 240 255 325S185 465 90 500" fill="none" stroke="url(#pink)" stroke-width="80" stroke-linecap="round"/>
+<path d="M1360 300C1190 220 1070 240 1025 325S1095 465 1190 500" fill="none" stroke="#258900" stroke-width="102" stroke-linecap="round"/>
+<path d="M1360 280C1190 200 1070 220 1025 305S1095 445 1190 480" fill="none" stroke="url(#green)" stroke-width="80" stroke-linecap="round"/>
+<!-- main water channel -->
+<path d="M390 255L890 255L1240 720H40Z" fill="#f7c62f"/>
+<path d="M420 255L860 255L1170 720H110Z" fill="#fff"/>
+<path d="M455 255L825 255L1080 720H200Z" fill="url(#water)"/>
+<path d="M455 255L825 255L1080 720H200Z" fill="none" stroke="#b7f8ff" stroke-width="8"/>
+<g stroke="#fff" stroke-width="7" opacity=".45" fill="none"><path d="M500 345q120 25 250 0t250 0"/><path d="M390 470q220 32 500 0"/><path d="M260 610q300 42 760 0"/></g>
+<!-- finish banner -->
+<g transform="translate(465 145)"><path d="M0 0v125M350 0v125" stroke="#8b592c" stroke-width="13"/><rect x="0" y="0" width="350" height="74" rx="8" fill="url(#checks)" stroke="#f6c85b" stroke-width="8"/><rect x="95" y="14" width="160" height="46" rx="7" fill="#152b49" opacity=".92"/><text x="175" y="48" text-anchor="middle" font-family="Arial,sans-serif" font-size="34" font-weight="900" fill="#fff">ZIEL</text></g>
+<!-- pool splash and floats -->
+<g><ellipse cx="640" cy="640" rx="310" ry="42" fill="#c5fbff" opacity=".22" filter="url(#shadow)"/><path d="M500 570q45-50 90 0t90 0t90 0" fill="none" stroke="#d6ffff" stroke-width="10" opacity=".75"/></g>
+<g transform="translate(640 520)"><ellipse rx="40" ry="26" fill="none" stroke="#ff9c22" stroke-width="18"/><ellipse rx="24" ry="12" fill="#1abce4"/></g>
+<!-- gold stars -->
+<g fill="#ffe34e" stroke="#fff4a6" stroke-width="3"><path d="M330 190l12 25 27 4-20 19 5 27-24-13-24 13 5-27-20-19 27-4z"/><path d="M950 210l9 18 20 3-14 14 3 20-18-9-18 9 4-20-15-14 20-3z"/></g>
+</svg>
