@@ -498,17 +498,31 @@
     const beam=new THREE.Mesh(new THREE.BoxGeometry(15.2,.3,.35),archMat);beam.position.y=5;finish.add(beam);
   }
   function updateSnowRush(dt){
-    snowRushSpeed=Math.min(34,snowRushSpeed+13*dt);
+    const boosted=performance.now()<snowRushBoostUntil;
+    snowRushSpeed=Math.min(boosted?46:36,snowRushSpeed+(boosted?20:13)*dt);
     const steer=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
-    snowRushLateral=clamp(snowRushLateral+steer*dt*(7.5+snowRushSpeed*.2),-7.1,7.1);
+    snowRushLateral=clamp(snowRushLateral+steer*dt*(8.5+snowRushSpeed*.2),-7.1,7.1);
     snowRushDistance+=snowRushSpeed*dt;
     const z=12-snowRushDistance,center=snowRushCurveX(z);
-    player.position.set(center+snowRushLateral,.12,z);player.rotation.y=-steer*.12;
+    const jumpHeight=snowRushJumping?Math.max(0,Math.sin(Math.PI*Math.min(1,(performance.now()-snowRushJumpStart)/1050))*4.4):0;
+    snowRushSled.position.set(center+snowRushLateral,.12+jumpHeight,z);
+    snowRushSled.rotation.y=-steer*.14;snowRushSled.rotation.z=-steer*.055;
     if(keys[" "]&&snowRushJumpArmed&&!snowRushJumping){snowRushJumping=true;snowRushJumpArmed=false;snowRushJumpStart=performance.now();playJumpSound();}
-    if(snowRushJumping){const t=(performance.now()-snowRushJumpStart)/760;if(t>=1)snowRushJumping=false;else player.position.y=.12+Math.sin(Math.PI*t)*2.25;}
-    for(const coin of snowRushCoins){if(coin.collected)continue;coin.mesh.rotation.y+=dt*3;if(Math.abs(z-coin.mesh.position.z)<1.25&&Math.abs(player.position.x-coin.mesh.position.x)<1.15){coin.collected=true;coin.mesh.visible=false;wallet++;score++;saveWallet();updateShopUI();tone(720,1120,.16,"sine",.13);}}
+    if(!keys[" "])snowRushJumpArmed=true;
+    if(snowRushJumping&&performance.now()-snowRushJumpStart>=1050)snowRushJumping=false;
+    for(const pad of snowRushBoostPads){
+      if(!pad.used&&Math.abs(z-pad.z)<2.1&&Math.abs(snowRushLateral)<6.4){
+        pad.used=true;snowRushBoostUntil=performance.now()+2300;snowRushSpeed=Math.min(46,snowRushSpeed+13);playBoostSound();say("TURBO! Sprungschanze voraus!");
+      }
+    }
+    for(const ramp of snowRushRamps){
+      if(!ramp.used&&Math.abs(z-ramp.z)<2.4){
+        ramp.used=true;snowRushJumping=true;snowRushJumpStart=performance.now();playJumpSound();say("SCHANZENSPRUNG!");
+      }
+    }
+    for(const coin of snowRushCoins){if(coin.collected)continue;coin.mesh.rotation.y+=dt*3;if(Math.abs(z-coin.mesh.position.z)<1.25&&Math.abs(snowRushSled.position.x-coin.mesh.position.x)<1.15){coin.collected=true;coin.mesh.visible=false;wallet++;score++;saveWallet();updateShopUI();tone(720,1120,.16,"sine",.13);}}
     for(const obstacle of snowRushObstacles){
-      if(Math.abs(z-obstacle.z)<1.25&&Math.abs(snowRushLateral-obstacle.lane)<obstacle.radius+.42&&player.position.y<1.05){
+      if(Math.abs(z-obstacle.z)<1.25&&Math.abs(snowRushLateral-obstacle.lane)<obstacle.radius+.55&&snowRushSled.position.y<1.05){
         say("GESTÜRZT! Weiche Bäumen und Felsen aus.");finishFall();return;
       }
     }
@@ -524,7 +538,6 @@
       startButton.textContent="NOCHMAL FAHREN ↗";overlay.hidden=false;say(record?"Neue Snow-Rush-Bestzeit!":"Bergab geschafft!");
     }
   }
-
   function raceCurveX(z){const p=Math.max(0,(-z-24)/800);return Math.sin(p*Math.PI*5.2)*8.5+Math.sin(p*Math.PI*10.4)*2.2+Math.sin(p*Math.PI*2.7)*3.2+Math.sin(p*Math.PI*7.8)*1.2;}
   function buildCarRace(){
     if(raceGroup)return;
@@ -631,9 +644,9 @@
     if(mapSwitchButton)mapSwitchButton.textContent=mode==="runner"?"↔ ZUR PARKOUR-MAP WECHSELN":"↔ ZUR LASER-RUN-MAP WECHSELN";
     if(carButton)carButton.textContent=mode==="car"?"↔ ZUR PARKOUR-MAP WECHSELN":"🏁 AUTORENNEN · BESTZEIT SCHLAGEN";
     if(mode==="snow"){
-      buildSnowRush();player.visible=true;parkourObjects.forEach(object=>object.visible=false);if(runnerGroup)runnerGroup.visible=false;if(raceGroup)raceGroup.visible=false;snowRushGroup.visible=true;
+      buildSnowRush();player.visible=false;parkourObjects.forEach(object=>object.visible=false);if(runnerGroup)runnerGroup.visible=false;if(raceGroup)raceGroup.visible=false;snowRushGroup.visible=true;
       $("height-value").parentElement.querySelector("small").textContent="STRECKE";$("gem-value").parentElement.querySelector("small").textContent="MÜNZEN";$("level-value").parentElement.querySelector("small").textContent="FORTSCHRITT";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";
-      $("overlay-title").textContent="SNOW RUSH";$("overlay-copy").textContent="Rase den verschneiten Berg hinunter! A/D oder Pfeiltasten zum Lenken, LEERTASTE zum Springen. Sammle Münzen und weiche Bäumen und Felsen aus. Deine Bestzeit wird gespeichert.";
+      $("overlay-title").textContent="SNOW RUSH";$("overlay-copy").textContent="Setz dich auf deinen Schlitten! A/D oder Pfeiltasten zum Lenken, LEERTASTE für Extrasprünge. Fahre über leuchtende Turbo-Pads vor den Schanzen, springe über Hindernisse und sammle Münzen. Scharfe Kurven warten auf dich!";
       startButton.textContent="SNOW RUSH STARTEN ↗";document.querySelector(".game-heading h2 span")?.replaceChildren(document.createTextNode("— Snow Rush"));say("A/D lenken · Leertaste springen · Münzen sammeln!");
     }else if(mode==="car"){
       buildCarRace();player.visible=false;parkourObjects.forEach(object=>object.visible=false);if(runnerGroup)runnerGroup.visible=false;raceGroup.visible=true;
@@ -832,7 +845,7 @@
     countdownEndsAt=0;runStartTime=performance.now();timerEndTime=null;boostUntil=0;speedUntil=0;runnerJumping=false;runnerJumpCooldown=0;runnerJumpArmed=true;runnerStrafeVelocity=0;
     player.position.set(ROUTE[0][0],ROUTE[0][1]+.02,ROUTE[0][2]);
     if(gameMode==="runner")player.position.set(0,.02,0);
-    if(gameMode==="snow"){buildSnowRush();snowRushDistance=0;snowRushLateral=0;snowRushSpeed=0;snowRushJumping=false;snowRushJumpArmed=true;player.position.set(snowRushCurveX(12),.12,12);snowRushCoins.forEach(c=>{c.collected=false;c.mesh.visible=true;});}
+    if(gameMode==="snow"){buildSnowRush();snowRushDistance=0;snowRushLateral=0;snowRushSpeed=0;snowRushJumping=false;snowRushJumpArmed=true;snowRushBoostUntil=0;snowRushBoostPads.forEach(p=>p.used=false);snowRushRamps.forEach(p=>p.used=false);snowRushSled.position.set(snowRushCurveX(12),.12,12);snowRushCoins.forEach(c=>{c.collected=false;c.mesh.visible=true;});}
     if(gameMode==="car"){buildCarRace();raceDistance=0;raceSpeed=0;raceLateral=0;raceSteer=0;raceBoostPads.forEach(p=>p.used=false);raceCar.position.set(raceCurveX(0),.02,0);}
     player.rotation.set(0,0,0);
     rig.rotation.set(0,0,0);rig.position.set(0,0,0);rig.scale.set(1,1,1);
@@ -959,7 +972,7 @@
       }
       if(gameMode!=="runner"&&gameMode!=="snow")updateHUD();animateCharacter(frameDt);
     }
-    const follow=gameMode==="car"?raceCar:player;const target=new THREE.Vector3(follow.position.x,follow.position.y+1.25,follow.position.z),d=gameMode==="runner"?9:gameMode==="car"?11:gameMode==="snow"?10:CONFIG.cameraDistance,h=Math.cos(pitch)*d;
+    const follow=gameMode==="car"?raceCar:gameMode==="snow"?snowRushSled:player;const target=new THREE.Vector3(follow.position.x,follow.position.y+1.25,follow.position.z),d=gameMode==="runner"?9:gameMode==="car"?11:gameMode==="snow"?12:CONFIG.cameraDistance,h=Math.cos(pitch)*d;
     const desired=gameMode==="car"?new THREE.Vector3(target.x+Math.sin(raceCar.rotation.y)*12,target.y+5.2,target.z+Math.cos(raceCar.rotation.y)*12):new THREE.Vector3(target.x+Math.sin(yaw)*h,target.y+Math.sin(pitch)*d+1,target.z+Math.cos(yaw)*h);
     camera.position.lerp(desired,1-Math.exp(-(gameMode==="car"?12:8)*frameDt));camera.lookAt(target);renderer.render(scene,camera);
   }
