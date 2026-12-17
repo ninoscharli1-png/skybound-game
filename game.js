@@ -674,7 +674,7 @@
     for(let i=0;i<18;i++){const z=-28-i*43,x=raceCurveX(z);const group=new THREE.Group();group.position.set(x,.02,z);for(let lane=-1;lane<=1;lane++){const pad=new THREE.Mesh(new THREE.BoxGeometry(2.15,.09,3.1),padMats[(i+lane+1)%padMats.length]);pad.position.x=lane*2.35;group.add(pad);const arrow=new THREE.Mesh(new THREE.ConeGeometry(.32,.65,3),padMats[(i+lane+1)%padMats.length]);arrow.rotation.x=-Math.PI/2;arrow.position.set(lane*2.35,.14,0);group.add(arrow);}raceGroup.add(group);raceBoostPads.push({x,z,used:false});}
     const treeTrunk=mat(desert?0x8d6138:coastal?0x815334:0x60452f,1),treeLeaf=(desert?[0x397d49,0x55944d,0x6a9d4e]:coastal?[0x168b69,0x20a77a,0x2a956e]:[0x247d68,0x36a17d,0x438b72]).map(c=>mat(c,1));
     for(let i=0;i<50;i++){const z=5-i*16,x=raceCurveX(z-4);for(const side of [-1,1]){
-      const treeX=x+side*(13+(i%2)*.25);
+      const treeX=x+side*(13+(i%2)*.25);raceObstacles.push({x:treeX,z:z-4,radius:1.0});
       if(desert){
         const cactus=new THREE.Mesh(new THREE.CylinderGeometry(.28,.36,2.5,8),mat(0x43834b,1));cactus.position.set(treeX,1.25,z-4);raceGroup.add(cactus);
         for(const armSide of [-1,1]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.9,7),mat(0x43834b,1));arm.position.set(treeX+armSide*.34,1.65,z-4);arm.rotation.z=armSide*.48;raceGroup.add(arm);}
