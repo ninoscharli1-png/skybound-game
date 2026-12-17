@@ -315,7 +315,7 @@
           drawHero();ctx.restore();
           // Level progress
           rect(12,12,130,7,'#14243b99');rect(12,12,130*Math.min(1,p.x/(world-65)),7,theme.accent);
-          if(won||dead){rect(0,0,W,H,'#11182bdc');ctx.textAlign='center';ctx.fillStyle=won?'#ffe36e':'#fff';ctx.font='bold 23px monospace';ctx.fillText(won?(level===LEVELS-1?'ALLE 10 LEVEL GESCHAFFT!':'LEVEL '+(level+1)+' GESCHAFFT!'):'NOCH EIN VERSUCH!',W/2,108);ctx.font='12px monospace';ctx.fillText(won?(level===LEVELS-1?'Du bist der Pixel-Champion!':'Die nächste Welt wartet!'):'Du schaffst das – versuch es erneut.',W/2,135);ctx.fillText(won?(level===LEVELS-1?'ENTER = VON VORN':'ENTER = NÄCHSTES LEVEL'):'ENTER = NEUSTART',W/2,165)}
+          if(won||dead){rect(0,0,W,H,'#11182bdc');ctx.textAlign='center';ctx.fillStyle=won?'#ffe36e':'#fff';ctx.font='bold 23px monospace';ctx.fillText(won?(level===LEVELS-1?'ALLE 10 LEVEL GESCHAFFT!':'LEVEL '+(level+1)+' GESCHAFFT!'):'NOCH EIN VERSUCH!',W/2,108);ctx.font='12px monospace';ctx.fillText(won?(level===LEVELS-1?'Du bist der Pixel-Champion!':'Die nächste Welt wartet!'):'Du schaffst das – versuch es erneut.',W/2,135);ctx.fillText(won?(level===LEVELS-1?'ANTIPPEN / ENTER = VON VORN':'ANTIPPEN / ENTER = NÄCHSTES LEVEL'):'BILDSCHIRM ANTIPPEN / ENTER = NEUSTART',W/2,165)}
         }
         function loop(){
           frame++;
@@ -371,6 +371,7 @@
           }
           keys[e.key]=true;
         });
+        canvas.addEventListener('pointerdown',e=>{if(!pixelSection.hidden&&(dead||won)){e.preventDefault();next()}});
         window.addEventListener('keyup',e=>keys[e.key]=false);
         function bind(id,key){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>keys[key]=false))}
         bind('pq-left','ArrowLeft');bind('pq-right','ArrowRight');bind('pq-jump',' ');
