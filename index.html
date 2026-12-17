@@ -89,23 +89,23 @@
         <span class="brand-mark">S</span>
         <span>SKYBOUND<span class="brand-dot">.</span></span>
       </a>
-      <div class="topbar-tag"><span class="live-dot"></span> ARCADE HALL · 4 SPIELAUTOMATEN</div>
+      <div class="topbar-tag"><span class="live-dot"></span> ARCADE HALL · 6 SPIELAUTOMATEN</div>
     </header>
     <main id="top">
       <section class="intro">
         <div class="eyebrow"><span class="eyebrow-line"></span> WILLKOMMEN IN DER SKYBOUND ARCADE</div>
         <h1>INSERT COIN<br><span>PLAY NOW.</span></h1>
-        <p class="intro-copy">Vier Spiel-Automaten, vier Abenteuer. Such dir deine Maschine aus, starte das Spiel und knacke neue Rekorde.</p>
+        <p class="intro-copy">Sechs Spiel-Automaten, sechs Abenteuer. Such dir deine Maschine aus, starte das Spiel und knacke neue Rekorde.</p>
         <a class="hero-cta" href="#game-hub">AUTOMATEN ANSEHEN <span>↓</span></a>
       </section>
       <section class="hub-section" id="game-hub" aria-label="Spielwelten">
         <div class="arcade-title"><h2>ARCADE</h2><p>SELECT A MACHINE TO PLAY</p></div>
         <div class="arcade-neon-bars" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="hub-heading"><div><div class="section-kicker">DIE ARCADE IST GEÖFFNET</div><h2>WÄHLE DEINEN <span>AUTOMATEN</span></h2></div><div class="hub-live"><i></i> 5 MACHINES ONLINE</div></div>
+        <div class="hub-heading"><div><div class="section-kicker">DIE ARCADE IST GEÖFFNET</div><h2>WÄHLE DEINEN <span>AUTOMATEN</span></h2></div><div class="hub-live"><i></i> 6 MACHINES ONLINE</div></div>
         <div class="profile-strip">
           <div class="profile-avatar">N</div><div class="profile-name"><small>PLAYER PROFILE</small><strong>SKYBOUND EXPLORER</strong></div>
           <div class="profile-stat"><small>KRISTALLE</small><strong>✧ <span id="hub-crystals">0</span></strong></div>
-          <div class="profile-stat"><small>WELTEN</small><strong>04</strong></div>
+          <div class="profile-stat"><small>WELTEN</small><strong>06</strong></div>
         </div>
         <div class="mode-grid">
           <article class="mode-card mode-parkour"><div class="mode-art"><span class="mode-art-icon">↟</span><span class="mode-tag">CABINET 01</span><div class="art-platform p-one"></div><div class="art-platform p-two"></div><div class="art-platform p-three"></div></div><div class="mode-copy"><div class="mode-index">01 / ONLY UP</div><h3>ONLY UP</h3><p>Springe, klettere und erreiche den Gipfel. Jeder Sprung zählt.</p><button id="only-up-button" class="mode-cta" type="button">ONLY UP SPIELEN ↗</button></div></article>
@@ -114,6 +114,7 @@
           <article class="mode-card mode-snow"><div class="mode-art"><span class="mode-art-icon">❄</span><span class="mode-tag">CABINET 04</span><div class="snow-peak peak-one"></div><div class="snow-peak peak-two"></div></div><div class="mode-copy"><div class="mode-index">04 / SNOW</div><h3>SNOW RUSH</h3><p>Rase auf dem Schlitten durch verschneite Kurven ins Tal.</p><button id="snow-rush-button" class="mode-cta" type="button">LOSFAHREN <span>↗</span></button></div></article>
           <article class="mode-card mode-pixel"><div class="mode-art"><span class="mode-art-icon">★</span><span class="mode-tag">CABINET 05</span><div class="pixel-hill"></div><div class="pixel-hero"></div><div class="pixel-block"></div></div><div class="mode-copy"><div class="mode-index">05 / RETRO</div><h3>PIXEL QUEST</h3><p>Springe durch eine bunte Pixelwelt, sammle Münzen und erreiche das Ziel.</p><button id="pixel-quest-button" class="mode-cta" type="button">JETZT SPIELEN ↗</button></div></article>
         </div>
+          <article class="mode-card mode-slide"><div class="mode-art"><span class="mode-art-icon">〰</span><span class="mode-tag">CABINET 06</span><div class="slide-wave"></div><div class="slide-ring"></div></div><div class="mode-copy"><div class="mode-index">06 / WATER RUSH</div><h3>SLIDE RUSH</h3><p>Rase durch wilde Wasserrutschen, springe über Rampen und sammle Sterne.</p><button id="slide-rush-button" class="mode-cta" type="button">RUTSCHEN ↗</button></div></article>
       </section>
       <section class="game-section" aria-label="Spiel">
         <div class="game-heading">
@@ -210,6 +211,13 @@
 
       </section>
 
+      <section id="slide-rush-section" class="slide-game-section" hidden>
+        <div class="slide-heading"><div><div class="section-kicker">CABINET 06 · WATER PARK CHALLENGE</div><h2>〰 SLIDE RUSH</h2><p>Lenke deinen Reifen, weiche Hindernissen aus und sammle Sterne!</p></div><div>BEST: <b id="sr-best">0</b> M</div></div>
+        <div class="slide-stats"><span>STRECKE: <b id="sr-distance">0</b> M</span><span>STERNE: <b id="sr-stars">0</b></span><span id="sr-status">BEREIT?</span></div>
+        <div class="slide-frame"><canvas id="sr-canvas" width="800" height="450"></canvas><div id="sr-start" class="slide-start"><strong id="sr-title">BEREIT ZUM RUTSCHEN?</strong><p>Weiche Hindernissen aus und sammle Sterne!</p><button id="sr-start-button">LOS GEHT'S ↗</button></div></div>
+        <div class="slide-controls"><button id="sr-left">◀</button><button id="sr-jump">SPRINGEN ▲</button><button id="sr-right">▶</button><button id="sr-fullscreen">⛶ VOLLBILD</button></div>
+        <p class="slide-help">A/D oder ←/→ = LENKEN · LEERTASTE / W / ↑ = SPRINGEN · Handy: Pfeile antippen</p>
+      </section>
       <section id="pixel-quest-section" class="pixel-game-section" hidden aria-label="Pixel Quest Spiel">
         <div class="pixel-game-heading"><div><div class="section-kicker">CABINET 05 · RETRO PLATFORMER</div><h2>★ PIXEL QUEST ★</h2><p>Zehn Welten. Eine Flagge am Ende jedes Levels. Schaffst du alle?</p></div></div>
         <div class="pixel-game-stats"><span>MÜNZEN: <b id="pq-coins">0</b></span><span>LEVEL: <b id="pq-level">1 / 10</b></span><span id="pq-status">BEREIT!</span></div>
@@ -240,6 +248,18 @@
         <div class="pixel-game-fullscreen-row"><button id="pq-fullscreen" class="text-button" type="button">⛶ VOLLBILD</button></div>
         <p class="pixel-game-help">TASTATUR: A/D oder ←/→ = LAUFEN · LEERTASTE / W / ↑ = SPRINGEN · ENTER = WEITER / ERNEUT VERSUCHEN</p>
       </section>
+      <script>
+      (()=>{const sec=document.getElementById('slide-rush-section'),c=document.getElementById('sr-canvas'),g=c.getContext('2d'),$=id=>document.getElementById(id),W=800,H=450;let run=false,done=false,raf=0,dist=0,x=0,jump=0,stars=0,frame=0,held={},items=[],best=+(localStorage.getItem('skybound-slide-best')||0);$('sr-best').textContent=best;
+      function reset(){dist=0;x=0;jump=0;stars=0;frame=0;done=false;items=[];for(let i=0;i<38;i++)items.push({z:500+i*260,l:Math.sin(i*2.17)*.78,t:i%5===0?'star':i%3===0?'ring':'block',hit:false});$('sr-distance').textContent=0;$('sr-stars').textContent=0;$('sr-status').textContent='RUTSCHT!';$('sr-start').hidden=true;run=true;cancelAnimationFrame(raf);loop()}
+      function finish(){run=false;done=true;cancelAnimationFrame(raf);best=Math.max(best,Math.floor(dist));localStorage.setItem('skybound-slide-best',best);$('sr-best').textContent=best;$('sr-title').textContent='RUNDE BEENDET!';$('sr-start').querySelector('p').textContent='Du hast '+stars+' Sterne gesammelt. Tippe zum Neustarten!';$('sr-start-button').textContent='NOCHMAL SPIELEN ↻';$('sr-start').hidden=false;$('sr-status').textContent='FERTIG!'}
+      function draw(){let sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#7bdcff');sky.addColorStop(1,'#e0fbff');g.fillStyle=sky;g.fillRect(0,0,W,H);g.fillStyle='#fff';for(let i=0;i<8;i++){g.beginPath();g.ellipse((i*143-frame*.3)%900,55+i%3*28,48,13,0,0,7);g.fill()}g.fillStyle='#53b96a';g.beginPath();g.moveTo(0,0);g.lineTo(165,0);g.lineTo(330,H);g.lineTo(0,H);g.fill();g.beginPath();g.moveTo(800,0);g.lineTo(635,0);g.lineTo(470,H);g.lineTo(800,H);g.fill();g.fillStyle='#087ebd';g.beginPath();g.moveTo(165,0);g.lineTo(635,0);g.lineTo(470,H);g.lineTo(330,H);g.fill();g.strokeStyle='#9cf2ff';g.lineWidth=9;g.beginPath();g.moveTo(185,0);g.lineTo(345,H);g.moveTo(615,0);g.lineTo(455,H);g.stroke();for(let i=0;i<18;i++){g.fillStyle='#d5fbff88';g.fillRect(380+Math.sin(i*2+frame*.04)*100,(i*35+frame*7)%450,34,4)}
+      items.forEach(o=>{let z=o.z-dist;if(o.hit||z<0||z>520)return;let t=1-z/520,px=400+o.l*(80+t*250),py=70+t*345,size=8+t*30;g.save();g.translate(px,py);if(o.t==='star'){g.fillStyle='#ffe45d';g.font=(size*1.5)+'px sans-serif';g.textAlign='center';g.fillText('★',0,0)}else{g.fillStyle=o.t==='ring'?'#ffb84d':'#f45e83';g.beginPath();g.ellipse(0,0,size,size*.6,0,0,7);g.fill();g.strokeStyle='white';g.lineWidth=3;g.stroke()}g.restore()});let py=365-Math.max(0,jump)*8;g.fillStyle='#ffdf64';g.beginPath();g.ellipse(400+x*215,py,35,25,0,0,7);g.fill();g.fillStyle='#ff8a3d';g.beginPath();g.ellipse(400+x*215,py,24,18,0,0,7);g.fill();g.fillStyle='#17334c';g.fillRect(390+x*215,py-5,5,5);g.fillRect(405+x*215,py-5,5,5);g.fillStyle='#12324b';g.font='bold 18px monospace';g.fillText('SLIDE RUSH',22,32)}
+      function loop(){if(!run)return;frame++;dist+=1.6;if(held.l)x-=.035;if(held.r)x+=.035;x=Math.max(-.88,Math.min(.88,x));if(jump>0)jump=Math.max(0,jump-.14);items.forEach(o=>{let z=o.z-dist;if(!o.hit&&z<24&&z>-3&&Math.abs(x-o.l)<.23){o.hit=true;if(o.t==='star'){stars++;$('sr-stars').textContent=stars}else if(jump===0)finish()}});$('sr-distance').textContent=Math.floor(dist);if(dist>10000)finish();draw();raf=requestAnimationFrame(loop)}
+      $('sr-start-button').onclick=reset;c.addEventListener('pointerdown',()=>{if(done)reset();else if(run&&jump===0)jump=12});window.addEventListener('keydown',e=>{if(sec.hidden)return;let k=e.key.toLowerCase();if(['arrowleft','arrowright',' ','arrowup'].includes(k))e.preventDefault();if(k==='a'||k==='arrowleft')held.l=true;if(k==='d'||k==='arrowright')held.r=true;if((k===' '||k==='w'||k==='arrowup')&&run&&jump===0)jump=12});window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')held.l=false;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')held.r=false});
+      function bind(id,k){let b=$(id);b.onpointerdown=e=>{e.preventDefault();if(k==='j'){if(run&&jump===0)jump=12}else held[k]=true};['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>{if(k!=='j')held[k]=false}))}bind('sr-left','l');bind('sr-right','r');bind('sr-jump','j');
+      $('sr-fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await sec.requestFullscreen()}catch(_){$('sr-status').textContent='VOLLBILD NICHT VERFÜGBAR'}};document.addEventListener('fullscreenchange',()=>$('sr-fullscreen').textContent=document.fullscreenElement?'⤢ BEENDEN':'⛶ VOLLBILD');
+      let only=document.querySelector('.game-section'),pixel=document.getElementById('pixel-quest-section');only.parentNode.insertBefore(sec,pixel);$('slide-rush-button').onclick=()=>{run=false;cancelAnimationFrame(raf);only.hidden=true;pixel.hidden=true;sec.hidden=false;sec.scrollIntoView({behavior:'smooth',block:'start'});$('sr-title').textContent='BEREIT ZUM RUTSCHEN?';$('sr-start').hidden=false};['only-up-button','map-switch-button','car-race-button','snow-rush-button','pixel-quest-button'].forEach(id=>$(id).addEventListener('click',()=>{run=false;cancelAnimationFrame(raf);sec.hidden=true},true));draw()})();
+      </script>
       <script>
       (() => {
         const canvas=document.getElementById('pq-canvas');
