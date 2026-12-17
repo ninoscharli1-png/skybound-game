@@ -286,3 +286,37 @@ h1 span{color:#8df7dc}
 .hero-cta:hover{background:#8df7dc;color:#071b20}
 @media(max-width:900px){.mode-grid{gap:16px}.mode-art{height:165px}}
 @media(max-width:600px){.hub-section{padding-top:22px}.mode-grid{gap:13px}.mode-art{height:135px;margin:9px 9px 0;border-width:7px;border-bottom-width:23px}.mode-card{border-radius:12px;padding-bottom:10px}.mode-copy{padding:11px 11px 3px}.mode-copy h3{font-size:23px}.mode-copy p{font-size:9px;min-height:55px}.mode-tag{font-size:6px;padding:4px 5px}.mode-art-icon{font-size:27px;left:8px}.intro{padding-top:43px}}
+
+
+/* Arcade cabinet details: real cabinet silhouette, marquee and control deck */
+.mode-card{
+  border:2px solid color-mix(in srgb,var(--cabinet,#8df7dc) 72%,#43566b);
+  border-radius:22px 22px 15px 15px;
+  padding:8px 8px 15px;
+  background:linear-gradient(145deg,#34465b 0%,#17263a 18%,#0a1423 72%,#050b14 100%);
+  box-shadow:inset 0 2px 0 #ffffff35,inset 0 -7px 0 #0008,0 16px 30px #0009,0 0 22px color-mix(in srgb,var(--cabinet,#8df7dc) 16%,transparent);
+}
+.mode-card::before{
+  content:"SKYBOUND ARCADE";
+  display:block;
+  width:max-content;
+  max-width:90%;
+  margin:1px auto 3px;
+  padding:4px 16px;
+  border:1px solid color-mix(in srgb,var(--cabinet,#8df7dc) 65%,transparent);
+  border-radius:5px 5px 2px 2px;
+  background:linear-gradient(180deg,#18283a,#080f1b);
+  color:var(--cabinet,#8df7dc);
+  font:900 8px 'DM Sans',sans-serif;
+  letter-spacing:2.5px;
+  text-shadow:0 0 10px var(--cabinet,#8df7dc);
+  box-shadow:0 0 14px color-mix(in srgb,var(--cabinet,#8df7dc) 24%,transparent);
+}
+.mode-art{margin:4px 8px 0;border-width:10px;border-bottom-width:29px;border-radius:10px 10px 4px 4px;background-color:#080f19}
+.mode-copy{position:relative;margin:0 8px;padding:16px 12px 8px;border-top:1px solid #ffffff20;background:linear-gradient(180deg,#17263a99,#0a1321)}
+.mode-copy::before{content:"●  ●  ●";display:block;margin:-8px 0 10px;color:var(--cabinet,#8df7dc);font-size:9px;letter-spacing:7px;text-align:center;text-shadow:0 0 9px currentColor}
+.mode-copy h3{letter-spacing:1.5px}
+.mode-cta{min-height:42px;border:1px solid var(--cabinet,#8df7dc);background:linear-gradient(180deg,color-mix(in srgb,var(--cabinet,#8df7dc) 22%,#101a2a),#0a1220);color:var(--cabinet,#8df7dc);box-shadow:inset 0 1px 0 #ffffff2b,0 4px 0 #03070d,0 0 12px color-mix(in srgb,var(--cabinet,#8df7dc) 18%,transparent)}
+.mode-cta:hover{background:var(--cabinet,#8df7dc);color:#07111b;box-shadow:0 0 20px var(--cabinet,#8df7dc)}
+.mode-tag{color:var(--cabinet,#d1e6ee);border-color:var(--cabinet,#ffffff35)}
+@media(max-width:600px){.mode-card{padding:6px 6px 12px;border-radius:17px 17px 12px 12px}.mode-art,.mode-copy{margin-left:5px;margin-right:5px}}
