@@ -46,7 +46,7 @@
   let arms=[], legs=[], playerMaterials={}, running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0, coyoteUntil=0, jumpBufferedUntil=0;
   let previousTime=0, runStartTime=0, timerEndTime=null, countdownEndsAt=0, countdownSoundNumber=0, boostUntil=0, speedUntil=0, shieldCharges=0, wallet=0, runnerPickups=[];
-  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0, raceGroup=null, raceCar=null, raceDistance=0, raceSpeed=0, raceBoostPads=[], raceLateral=0, raceSteer=0, raceObstacles=[],raceTrackIndex=0,raceCarIndex=0,raceNitro=100,raceDrift=0,raceCoins=[],raceGhost=null,raceGhostData=loadStored("skybound-race-ghost",[]),raceRunSamples=[],raceSampleClock=0,raceBestCoins=0, snowRushGroup=null, snowRushSled=null, snowRushObstacles=[], snowRushCoins=[], snowRushBoostPads=[], snowRushRamps=[], snowRushDistance=0, snowRushLateral=0, snowRushSteerVelocity=0, snowRushSpeed=0, snowRushJumpStart=0, snowRushJumping=false, snowRushJumpArmed=true, snowRushBoostUntil=0, snowRushBest=Number(loadStored("skybound-snow-best",0))||0;
+  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0, raceGroup=null, raceCar=null, raceDistance=0, raceSpeed=0, raceBoostPads=[], raceLateral=0, raceSteer=0, raceObstacles=[],raceTrackIndex=0,raceCarIndex=Number(loadStored("skybound-car-index",0))||0,raceNitro=100,raceDrift=0,raceCoins=[],raceGhost=null,raceGhostData=loadStored("skybound-race-ghost",[]),raceRunSamples=[],raceSampleClock=0,raceBestCoins=0, snowRushGroup=null, snowRushSled=null, snowRushObstacles=[], snowRushCoins=[], snowRushBoostPads=[], snowRushRamps=[], snowRushDistance=0, snowRushLateral=0, snowRushSteerVelocity=0, snowRushSpeed=0, snowRushJumpStart=0, snowRushJumping=false, snowRushJumpArmed=true, snowRushBoostUntil=0, snowRushBest=Number(loadStored("skybound-snow-best",0))||0;
 
   // Procedural, copyright-free ambient soundtrack and synthesized game effects.
   let audioContext=null,musicGain=null,effectsGain=null,engineOsc=null,engineGain=null,musicSource=null;
@@ -704,7 +704,7 @@
   function updateCarRace(dt){
     const steer=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
     raceSteer+=(steer-raceSteer)*(1-Math.exp(-19*dt));
-    if(steer!==0&&raceSpeed>30)raceDrift=Math.min(100,raceDrift+dt*25);else raceDrift=Math.max(0,raceDrift-dt*38);
+    if(steer!==0&&raceSpeed>30)raceDrift=Math.min(100,raceDrift+dt*25);else raceDrift=Math.max(0,raceDrift-dt*38);if(raceDrift>=100){raceDrift=0;wallet++;saveWallet();updateShopUI();say("DRIFT-BONUS! +1 Kristall");}
     if(keys[" "]&&raceNitro>0){raceNitro=Math.max(0,raceNitro-dt*34);raceSpeed=Math.min(62,raceSpeed+dt*19);}else raceNitro=Math.min(100,raceNitro+dt*11);
     raceSampleClock+=dt;
     raceSpeed=Math.min(48,raceSpeed+28*dt);
@@ -1179,7 +1179,7 @@
       const k=e.key.toLowerCase();
       if(k==="h"&&!e.repeat){e.preventDefault();if($("settings-modal").hidden)openSettings();else closeSettings();return;}
       if(!$("settings-modal").hidden){if(k==="escape"){e.preventDefault();closeSettings();}return;}
-      if(gameMode==="car"&&!running&&!e.repeat&&(k==="t"||k==="c")){e.preventDefault();if(k==="t"){raceTrackIndex=(raceTrackIndex+1)%3;buildCarRace();say("Strecke: "+["Neon City","Desert Canyon","Coastal GP"][raceTrackIndex]);}else if(wallet>=8){wallet-=8;saveWallet();updateShopUI();raceCarIndex=(raceCarIndex+1)%6;buildCarRace();say("Neues Auto freigeschaltet!");}else say("Du brauchst 8 Kristalle für ein neues Auto.");return;}
+      if(gameMode==="car"&&!running&&!e.repeat&&(k==="t"||k==="c")){e.preventDefault();if(k==="t"){raceTrackIndex=(raceTrackIndex+1)%3;buildCarRace();say("Strecke: "+["Neon City","Desert Canyon","Coastal GP"][raceTrackIndex]);}else if(wallet>=8){wallet-=8;saveWallet();updateShopUI();raceCarIndex=(raceCarIndex+1)%6;try{localStorage.setItem("skybound-car-index",String(raceCarIndex));}catch(_){}buildCarRace();say("Neues Auto freigeschaltet!");}else say("Du brauchst 8 Kristalle für ein neues Auto.");return;}
       if(k==="f"&&!e.repeat){
         e.preventDefault();
         if($("shop-modal").hidden)openShop();else closeShop();
