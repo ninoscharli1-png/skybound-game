@@ -1057,7 +1057,8 @@
     }
   }
   function resetParkourSpecials(){
-    for(const p of parkourSpecials){p.x=p.homeX;p.group.position.x=p.homeX;p.group.scale.set(1,1,1);p.group.visible=true;p.triggeredAt=0;p.vanished=false;}
+    for(const p of parkourSpecials){p.x=p.homeX;p.group.position.x=p.homeX;p.group.scale.set(1,1,1);p.group.visible=gameMode==="parkour";p.triggeredAt=0;p.vanished=false;}
+    for(const p of platforms){p.group.visible=gameMode==="parkour";}
   }
   function animateCharacter(dt){
     if(gameMode==="car")return;
