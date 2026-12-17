@@ -211,43 +211,96 @@
       </section>
 
       <section id="pixel-quest-section" class="pixel-game-section" hidden aria-label="Pixel Quest Spiel">
-        <div class="pixel-game-heading"><div><div class="section-kicker">CABINET 05 · RETRO PLATFORMER</div><h2>★ PIXEL QUEST ★</h2><p>Springe durch die Pixelwelt, sammle Münzen und erreiche die Flagge!</p></div><button id="pixel-quest-back" class="text-button" type="button">ZURÜCK ZUR ARCADE ↑</button></div>
-        <div class="pixel-game-stats"><span>MÜNZEN: <b id="pq-coins">0</b></span><span>LEVEL: 1-1</span><span id="pq-status">LET'S GO!</span></div>
+        <div class="pixel-game-heading"><div><div class="section-kicker">CABINET 05 · RETRO PLATFORMER</div><h2>★ PIXEL QUEST ★</h2><p>Zehn Welten. Eine Flagge am Ende jedes Levels. Schaffst du alle?</p></div><button id="pixel-quest-back" class="text-button" type="button">ZURÜCK ZUR ARCADE ↑</button></div>
+        <div class="pixel-game-stats"><span>MÜNZEN: <b id="pq-coins">0</b></span><span>LEVEL: <b id="pq-level">1 / 10</b></span><span id="pq-status">BEREIT!</span></div>
         <div class="pixel-game-frame"><canvas id="pq-canvas" width="480" height="270" aria-label="Pixel Quest Jump and Run"></canvas></div>
         <div class="pixel-game-controls"><button id="pq-left" type="button">◀</button><button id="pq-jump" type="button">SPRINGEN ▲</button><button id="pq-right" type="button">▶</button></div>
-        <p class="pixel-game-help">TASTATUR: A/D oder ←/→ = LAUFEN · LEERTASTE / W / ↑ = SPRINGEN · ENTER = NEUSTART</p>
+        <p class="pixel-game-help">TASTATUR: A/D oder ←/→ = LAUFEN · LEERTASTE / W / ↑ = SPRINGEN · ENTER = WEITER / ERNEUT VERSUCHEN</p>
       </section>
       <script>
       (() => {
         const canvas=document.getElementById('pq-canvas');
         if(!canvas)return;
-        const ctx=canvas.getContext('2d'),coinsEl=document.getElementById('pq-coins'),statusEl=document.getElementById('pq-status');
+        const ctx=canvas.getContext('2d'),coinsEl=document.getElementById('pq-coins'),statusEl=document.getElementById('pq-status'),levelEl=document.getElementById('pq-level');
         ctx.imageSmoothingEnabled=false;
-        const W=480,H=270,world=1800,keys={},platforms=[[0,232,420,38],[470,232,280,38],[790,232,300,38],[1130,232,280,38],[1460,232,340,38],[180,190,65,10],[300,158,70,10],[540,190,75,10],[670,155,70,10],[880,190,70,10],[1000,155,70,10],[1220,190,75,10],[1360,155,70,10],[1570,190,70,10]];
-        let p,coins,enemies,camera,score,won,dead,frame=0,raf=0;
-        function reset(){p={x:34,y:180,w:13,h:20,vy:0,on:false};coins=[[205,170],[325,138],[565,170],[695,135],[905,170],[1025,135],[1245,170],[1385,135],[1595,170],[1660,200]].map(([x,y])=>({x,y,got:false}));enemies=[{x:360,y:216,v:.65,home:330,end:385,alive:true},{x:610,y:174,v:.7,home:570,end:625,alive:true},{x:950,y:216,v:.8,home:910,end:965,alive:true},{x:1300,y:216,v:.9,home:1260,end:1315,alive:true}];camera=0;score=0;won=dead=false;frame=0;coinsEl.textContent='0';statusEl.textContent="LET'S GO!";}
-        function rect(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
-        function draw(){
-          rect(0,0,W,H,'#70c9ed');
-          for(let i=0;i<10;i++){let x=(i*83-camera*.18)%560;if(x< -60)x+=560;rect(x,35+(i%3)*20,26,8,'#b9edfa');rect(x+7,27+(i%3)*20,22,8,'#b9edfa')}
-          for(let i=0;i<9;i++){let x=(i*95-camera*.35)%600;if(x< -80)x+=600;rect(x,190,42,42,'#67b879');rect(x+8,178,28,12,'#67b879')}
-          ctx.save();ctx.translate(-camera,0);
-          platforms.forEach(([x,y,w,h])=>{rect(x,y,w,h,'#9b5835');rect(x,y,w,7,'#55bd57');for(let tx=x;tx<x+w;tx+=18){rect(tx,y+13,9,7,'#b97545');rect(tx+9,y+24,8,7,'#75402f')}});
-          rect(1740,150,5,82,'#f5f1d4');rect(1745,150,35,22,'#ffdf58');rect(1745,172,25,8,'#e94c56');
-          coins.forEach(o=>{if(o.got)return;let b=Math.sin(frame*.12+o.x)*2;rect(o.x-3,o.y-6+b,7,12,'#f9ae35');rect(o.x-1,o.y-5+b,3,9,'#fff08a')});
-          enemies.forEach(e=>{if(!e.alive)return;rect(e.x-8,e.y-10,16,10,'#8e4b9d');rect(e.x-6,e.y-15,12,7,'#b56ac2');rect(e.x-5,e.y-7,3,3,'#fff');rect(e.x+2,e.y-7,3,3,'#fff');rect(e.x-6,e.y,4,3,'#50365e');rect(e.x+3,e.y,4,3,'#50365e')});
-          rect(p.x+3,p.y,8,5,'#f2bb83');rect(p.x+1,p.y-3,12,5,'#e44f4f');rect(p.x+3,p.y-6,8,4,'#e44f4f');rect(p.x+4,p.y+5,7,6,'#2376bd');rect(p.x+2,p.y+10,11,6,'#3154a4');rect(p.x+2,p.y+16,4,4,'#553b32');rect(p.x+9,p.y+16,4,4,'#553b32');rect(p.x+9,p.y+2,2,2,'#24243b');
-          ctx.restore();
-          if(won||dead){rect(0,0,W,H,'#11182bdc');ctx.textAlign='center';ctx.fillStyle=won?'#ffe36e':'#fff';ctx.font='bold 24px monospace';ctx.fillText(won?'LEVEL CLEAR!':'TRY AGAIN!',W/2,116);ctx.font='12px monospace';ctx.fillText(won?'Du hast die Flagge erreicht!':'Versuch es nochmal!',W/2,140);ctx.fillText('ENTER = NEUSTART',W/2,168)}
+        const W=480,H=270,keys={},LEVELS=10;
+        const themes=[
+          {sky:'#70c9ed',far:'#4d9caa',hill:'#39865b',ground:'#985a38',top:'#62c75d',accent:'#ffe36e'},
+          {sky:'#f7b56c',far:'#d87958',hill:'#9e5b42',ground:'#75452f',top:'#e6a44c',accent:'#fff08a'},
+          {sky:'#8b9be8',far:'#545a9d',hill:'#464b80',ground:'#53446f',top:'#8b83d9',accent:'#f7dcff'},
+          {sky:'#79d6c5',far:'#3c9c8c',hill:'#28776d',ground:'#765a39',top:'#91d65b',accent:'#fff08a'},
+          {sky:'#a8d8f2',far:'#6a9dc0',hill:'#527da2',ground:'#777f91',top:'#e8f4ff',accent:'#ffe36e'},
+          {sky:'#ff8e86',far:'#bc596d',hill:'#7d3f67',ground:'#593b55',top:'#e4776c',accent:'#fff08a'},
+          {sky:'#8bd1ff',far:'#528dc0',hill:'#386c9b',ground:'#6d523e',top:'#81c76b',accent:'#fff08a'},
+          {sky:'#b5a1ef',far:'#7b65b2',hill:'#574c8d',ground:'#59436f',top:'#b68ae8',accent:'#fff08a'},
+          {sky:'#69c7a5',far:'#318c78',hill:'#236354',ground:'#594b39',top:'#85d76b',accent:'#fff08a'},
+          {sky:'#ffcf72',far:'#d88945',hill:'#a95843',ground:'#68402f',top:'#f0a84f',accent:'#fff08a'}
+        ];
+        let level=0,p,platforms,coins,enemies,camera,score,won,dead,frame=0,raf=0,world=1900,theme;
+        function buildLevel(n){
+          theme=themes[n];world=1900+n*45;
+          platforms=[[0,232,300,38],[360,232,280,38],[700,232,300,38],[1060,232,280,38],[1420,232,world-1420,38]];
+          for(let i=0;i<8;i++){const x=170+i*205+(n%3)*18,y=190-(i%2)*34-(n%3)*5;platforms.push([x,y,76+(i%3)*8,10]);}
+          coins=[];for(let i=0;i<10;i++){const x=205+i*165;const plat=platforms[5+(i%8)];coins.push({x,y:plat[1]-17,got:false});}
+          enemies=[];for(let i=0;i<Math.min(3+Math.floor(n/2),7);i++){const base=390+i*230;enemies.push({x:base,y:216,v:(.55+n*.055)*(i%2?-1:1),home:base-28,end:base+34,alive:true});}
         }
-        function loop(){frame++;if(!won&&!dead){let left=keys.ArrowLeft||keys.a||keys.A,right=keys.ArrowRight||keys.d||keys.D,jump=keys[' ']||keys.ArrowUp||keys.w||keys.W;p.x=Math.max(0,Math.min(world-p.w,p.x+(right?2.15:0)-(left?2.15:0)));let oldY=p.y;if(jump&&p.on){p.vy=-7.3;p.on=false}p.vy=Math.min(8,p.vy+.34);p.y+=p.vy;p.on=false;platforms.forEach(([x,y,w])=>{if(p.x+p.w>x&&p.x<x+w&&oldY+p.h<=y+3&&p.y+p.h>=y&&p.vy>=0){p.y=y-p.h;p.vy=0;p.on=true}});coins.forEach(o=>{if(!o.got&&Math.abs(p.x+6-o.x)<12&&Math.abs(p.y+8-o.y)<15){o.got=true;score++;coinsEl.textContent=score}});enemies.forEach(e=>{if(!e.alive)return;e.x+=e.v;if(e.x<e.home||e.x>e.end)e.v*=-1;if(p.x+p.w>e.x-8&&p.x<e.x+8&&p.y+p.h>e.y-14&&p.y<e.y+3){if(p.vy>1&&oldY+p.h<=e.y-5){e.alive=false;p.vy=-5}else dead=true}});if(p.y>H+30)dead=true;if(p.x>1728){won=true;statusEl.textContent='LEVEL CLEAR!'}camera=Math.max(0,Math.min(world-W,p.x-W*.35));if(dead)statusEl.textContent='TRY AGAIN';}draw();raf=requestAnimationFrame(loop)}
-        function open(){cancelAnimationFrame(raf);reset();loop()}
-        document.getElementById('pixel-quest-button').addEventListener('click',()=>{document.getElementById('pixel-quest-section').hidden=false;document.getElementById('pixel-quest-section').scrollIntoView({behavior:'smooth',block:'start'});open()});
+        function reset(){p={x:32,y:190,w:18,h:28,vy:0,on:false,dir:1,step:0};camera=0;won=dead=false;frame=0;buildLevel(level);levelEl.textContent=(level+1)+' / '+LEVELS;statusEl.textContent='LOS GEHT’S!';coinsEl.textContent=score;}
+        function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+        function drawHero(){
+          const x=Math.round(p.x),y=Math.round(p.y),step=Math.sin(p.step)*2;
+          // Kopf, Mütze, Körper
+          rect(x+5,y+1,11,10,'#f2bb83');rect(x+3,y-3,15,6,'#e94f4f');rect(x+6,y-6,10,4,'#c93445');
+          rect(x+14,y+4,2,2,'#20243b');rect(x+4,y+10,13,10,'#2879c5');rect(x+3,y+19,15,5,'#3154a4');
+          // Arme mit Ärmeln und Händen – schwingen beim Laufen
+          const swing=p.on?step:0;
+          rect(x+1,y+11+swing,4,8,'#2879c5');rect(x-1,y+17+swing,4,4,'#f2bb83');
+          rect(x+16,y+11-swing,4,8,'#2879c5');rect(x+18,y+17-swing,4,4,'#f2bb83');
+          // Beine und Schuhe
+          rect(x+4,y+23,5,4,'#553b32');rect(x+12,y+23,5,4,'#553b32');
+          rect(x+2,y+26+Math.max(0,step),7,3,'#29263b');rect(x+12,y+26+Math.max(0,-step),7,3,'#29263b');
+        }
+        function draw(){
+          rect(0,0,W,H,theme.sky);
+          for(let i=0;i<8;i++){let x=(i*91-camera*.16)%560;if(x< -70)x+=560;rect(x,32+(i%3)*19,30,8,'#ffffffa8');rect(x+8,24+(i%3)*19,25,8,'#ffffffa8')}
+          for(let i=0;i<9;i++){let x=(i*105-camera*.32)%620;if(x< -90)x+=620;rect(x,192,50,42,theme.far);rect(x+10,179,30,14,theme.hill)}
+          ctx.save();ctx.translate(-camera,0);
+          platforms.forEach(([x,y,w,h])=>{rect(x,y,w,h,theme.ground);rect(x,y,w,7,theme.top);for(let tx=x;tx<x+w;tx+=20){rect(tx,y+14,10,7,'#ffffff18');rect(tx+10,y+25,9,7,'#00000018')}});
+          // Flag at the end of every level
+          const flagX=world-90;rect(flagX,140,6,92,'#f5f1d4');rect(flagX+6,142,48,25,theme.accent);rect(flagX+6,167,34,8,'#ef5364');rect(flagX-5,229,18,5,'#eee5c8');
+          coins.forEach(o=>{if(o.got)return;let b=Math.sin(frame*.12+o.x)*2;rect(o.x-4,o.y-7+b,9,14,'#f9ae35');rect(o.x-1,o.y-5+b,3,10,'#fff5a5')});
+          enemies.forEach(e=>{if(!e.alive)return;rect(e.x-9,e.y-11,18,11,'#86499b');rect(e.x-7,e.y-16,14,7,'#b56ac2');rect(e.x-5,e.y-8,3,3,'#fff');rect(e.x+3,e.y-8,3,3,'#fff');rect(e.x-7,e.y,5,4,'#50365e');rect(e.x+3,e.y,5,4,'#50365e')});
+          drawHero();ctx.restore();
+          // Level progress
+          rect(12,12,130,7,'#14243b99');rect(12,12,130*Math.min(1,p.x/(world-65)),7,theme.accent);
+          if(won||dead){rect(0,0,W,H,'#11182bdc');ctx.textAlign='center';ctx.fillStyle=won?'#ffe36e':'#fff';ctx.font='bold 23px monospace';ctx.fillText(won?(level===LEVELS-1?'ALLE 10 LEVEL GESCHAFFT!':'LEVEL '+(level+1)+' GESCHAFFT!'):'NOCH EIN VERSUCH!',W/2,108);ctx.font='12px monospace';ctx.fillText(won?(level===LEVELS-1?'Du bist der Pixel-Champion!':'Die nächste Welt wartet!'):'Du schaffst das – versuch es erneut.',W/2,135);ctx.fillText(won?(level===LEVELS-1?'ENTER = VON VORN':'ENTER = NÄCHSTES LEVEL'):'ENTER = NEUSTART',W/2,165)}
+        }
+        function loop(){
+          frame++;
+          if(!won&&!dead){
+            const left=keys.ArrowLeft||keys.a||keys.A,right=keys.ArrowRight||keys.d||keys.D,jump=keys[' ']||keys.ArrowUp||keys.w||keys.W;
+            const oldY=p.y,oldBottom=p.y+p.h;
+            p.x=Math.max(0,Math.min(world-p.w,p.x+(right?2.5:0)-(left?2.5:0)));
+            if(right)p.dir=1;if(left)p.dir=-1;if(left||right)p.step+=.22;
+            if(jump&&p.on){p.vy=-8.1;p.on=false}
+            p.vy=Math.min(9,p.vy+.36);p.y+=p.vy;p.on=false;
+            platforms.forEach(([x,y,w])=>{if(p.x+p.w>x&&p.x<x+w&&oldBottom<=y+4&&p.y+p.h>=y&&p.vy>=0){p.y=y-p.h;p.vy=0;p.on=true}});
+            coins.forEach(o=>{if(!o.got&&Math.abs(p.x+p.w/2-o.x)<15&&Math.abs(p.y+p.h/2-o.y)<19){o.got=true;score++;coinsEl.textContent=score}});
+            enemies.forEach(e=>{if(!e.alive)return;e.x+=e.v;if(e.x<e.home||e.x>e.end)e.v*=-1;if(p.x+p.w>e.x-9&&p.x<e.x+9&&p.y+p.h>e.y-16&&p.y<e.y+3){if(p.vy>1&&oldBottom<=e.y-4){e.alive=false;p.vy=-5.4}else dead=true}});
+            if(p.y>H+35)dead=true;
+            if(p.x>world-115){won=true;statusEl.textContent=level===LEVELS-1?'CHAMPION!':'LEVEL GESCHAFFT!'}
+            camera=Math.max(0,Math.min(world-W,p.x-W*.34));
+            if(dead)statusEl.textContent='VERSUCH ES NOCHMAL';
+          }
+          draw();raf=requestAnimationFrame(loop);
+        }
+        function start(){cancelAnimationFrame(raf);reset();loop()}
+        function next(){if(dead){start();return}if(won){if(level===LEVELS-1)level=0;else level++;start()}}
+        document.getElementById('pixel-quest-button').addEventListener('click',()=>{document.getElementById('pixel-quest-section').hidden=false;document.getElementById('pixel-quest-section').scrollIntoView({behavior:'smooth',block:'start'});start()});
         document.getElementById('pixel-quest-back').addEventListener('click',()=>{document.getElementById('pixel-quest-section').hidden=true;document.getElementById('game-hub').scrollIntoView({behavior:'smooth',block:'start'});cancelAnimationFrame(raf)});
-        window.addEventListener('keydown',e=>{if([' ','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key)&&!document.getElementById('pixel-quest-section').hidden)e.preventDefault();keys[e.key]=true;if((won||dead)&&e.key==='Enter'&&!document.getElementById('pixel-quest-section').hidden)open()});
+        window.addEventListener('keydown',e=>{if(!document.getElementById('pixel-quest-section').hidden&&[' ','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();keys[e.key]=true;if((won||dead)&&e.key==='Enter'&&!document.getElementById('pixel-quest-section').hidden)next()});
         window.addEventListener('keyup',e=>keys[e.key]=false);
-        function bind(id,key){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>keys[key]=false))}
-        bind('pq-left','ArrowLeft');bind('pq-right','ArrowRight');bind('pq-jump',' ');reset();
+        function bind(id,key){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>keys[key]=false))}
+        bind('pq-left','ArrowLeft');bind('pq-right','ArrowRight');bind('pq-jump',' ');start();
       })();
       </script>
       <section class="info-grid">
