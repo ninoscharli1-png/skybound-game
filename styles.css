@@ -589,3 +589,17 @@ body{background:#080d1b}
 .pixel-hero{position:absolute;left:46%;bottom:31px;width:15px;height:26px;background:#e94f4f;box-shadow:0 -7px 0 -2px #f2c18b,0 10px 0 -3px #2855a5,5px 2px 0 #f2c18b}
 .pixel-block{position:absolute;right:17%;bottom:48px;width:22px;height:22px;background:#e9a83d;border:4px solid #fff0a0;box-shadow:inset -4px -4px #a85d37}
 .mode-pixel .mode-cta{display:block;text-align:center;text-decoration:none}
+
+/* Embedded Pixel Quest cabinet game */
+.pixel-game-section{margin:26px 0 34px;padding:22px;background:linear-gradient(145deg,#172844,#101a2c);border:2px solid #607ba5;border-radius:16px;box-shadow:0 18px 48px #0005}
+.pixel-game-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.pixel-game-heading h2{margin:6px 0;color:#ffe36e;font:900 clamp(26px,5vw,38px) monospace;text-shadow:3px 3px #9b4c45}
+.pixel-game-heading p,.pixel-game-help{color:#c4d5ef;font-size:12px;line-height:1.6}
+.pixel-game-stats{display:flex;gap:22px;flex-wrap:wrap;margin:0 0 10px;color:#c8e5ff;font:700 12px monospace}
+.pixel-game-frame{padding:6px;background:#090f18;border:2px solid #91b8e8;border-radius:8px}
+.pixel-game-frame canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;background:#70c9ed}
+.pixel-game-controls{display:flex;justify-content:center;gap:12px;margin-top:12px}
+.pixel-game-controls button{min-width:64px;min-height:44px;padding:8px 15px;background:#344c75;color:white;border:3px solid #a9c8f0;font:bold 13px monospace;cursor:pointer;touch-action:none}
+.pixel-game-help{margin-bottom:0}
+.mode-pixel .mode-cta{width:100%;cursor:pointer}
+@media(max-width:600px){.pixel-game-section{padding:12px}.pixel-game-heading{align-items:flex-start}.pixel-game-heading h2{font-size:25px}.pixel-game-controls{gap:7px}.pixel-game-controls button{flex:1;padding:7px 5px;font-size:11px}}
