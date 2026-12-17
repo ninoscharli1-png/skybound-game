@@ -714,10 +714,8 @@
     raceSteer+=(steer-raceSteer)*(1-Math.exp(-19*dt));
     if(steer!==0&&raceSpeed>30)raceDrift=Math.min(100,raceDrift+dt*25);else raceDrift=Math.max(0,raceDrift-dt*38);if(raceDrift>=100){raceDrift=0;wallet++;saveWallet();updateShopUI();updateRaceControls();say("DRIFT-BONUS! +1 Kristall");}
     raceSampleClock+=dt;
-    if(keys.w||keys.arrowup)raceSpeed=Math.min(56,raceSpeed+38*dt);
-    else raceSpeed=Math.max(0,raceSpeed-18*dt);
-    if(keys.s||keys.arrowdown)raceSpeed=Math.max(0,raceSpeed-65*dt);
-    if(keys[" "]&&raceNitro>0&&raceSpeed>0){raceNitro=Math.max(0,raceNitro-dt*34);raceSpeed=Math.min(68,raceSpeed+dt*24);}else raceNitro=Math.min(100,raceNitro+dt*11);
+    raceSpeed=Math.min(48,raceSpeed+24*dt);
+    if(keys[" "]&&raceNitro>0){raceNitro=Math.max(0,raceNitro-dt*34);raceSpeed=Math.min(62,raceSpeed+dt*22);}else raceNitro=Math.min(100,raceNitro+dt*11);
     const boosted=performance.now()<boostUntil;
     raceDistance+=raceSpeed*dt;
     if(raceSampleClock>.14){raceRunSamples.push([Math.round(raceDistance*10)/10,Math.round(raceLateral*100)/100]);raceSampleClock=0;}
@@ -757,7 +755,7 @@
     countdownEndsAt=0;
     const countdownOverlay=$("race-countdown");
     if(countdownOverlay){countdownOverlay.hidden=true;countdownOverlay.classList.remove("go");}
-    gameMode=mode;updateRaceControls();player.visible=mode!=="car";if(snowRushGroup)snowRushGroup.visible=mode==="snow";const touchJump=$("touch-jump"),touchSprint=$("touch-sprint"),touchClimb=$("touch-climb");if(touchJump)touchJump.textContent=mode==="car"?"NITRO": "SPRINGEN";if(touchSprint){touchSprint.hidden=false;touchSprint.textContent=mode==="car"?"GAS":"SPRINT";}if(touchClimb)touchClimb.hidden=mode==="car";
+    gameMode=mode;updateRaceControls();player.visible=mode!=="car";if(snowRushGroup)snowRushGroup.visible=mode==="snow";const touchJump=$("touch-jump"),touchSprint=$("touch-sprint"),touchClimb=$("touch-climb");if(touchJump)touchJump.textContent=mode==="car"?"NITRO": "SPRINGEN";if(touchSprint){touchSprint.hidden=false;touchSprint.textContent=mode==="car"?"AUTO":"SPRINT";}if(touchClimb)touchClimb.hidden=mode==="car";
     // Snow Rush should have a clear alpine view; other maps keep their soft distance fog.
     scene.fog=mode==="snow"?null:new THREE.Fog(0x8bbbd5,55,145);
     if(mode!=="car"){$("height-value").parentElement.querySelector("small").textContent="HÖHE";$("gem-value").parentElement.querySelector("small").textContent="KRISTALLE";$("level-value").parentElement.querySelector("small").textContent="STRECKE";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";}
@@ -773,9 +771,9 @@
     }else if(mode==="car"){
       buildCarRace();raceSpeed=0;raceDistance=0;raceLateral=0;player.visible=false;parkourObjects.forEach(object=>object.visible=false);if(runnerGroup)runnerGroup.visible=false;raceGroup.visible=true;
       $("height-value").parentElement.querySelector("small").textContent="STRECKE";$("gem-value").parentElement.querySelector("small").textContent="BESTZEIT";$("level-value").parentElement.querySelector("small").textContent="FORTSCHRITT";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";
-      $("overlay-title").textContent="TIME ATTACK";$("overlay-copy").textContent="W oder ↑ gedrückt halten zum Beschleunigen, A/D oder ←/→ lenken, S oder ↓ bremsen, LEERTASTE für Nitro. T wechselt Strecke, C schaltet für 8 Kristalle ein Auto frei. Sammle Münzen und drifte für Bonus.";
+      $("overlay-title").textContent="TIME ATTACK";$("overlay-copy").textContent="Das Auto fährt automatisch vorwärts. Du steuerst nur mit A/D oder ←/→. LEERTASTE zündet Nitro. T wechselt Strecke, C schaltet für 8 Kristalle ein Auto frei. Sammle Münzen und drifte für Bonus.";
       startButton.textContent="AUTORENNEN STARTEN ↗";document.querySelector(".game-heading h2 span")?.replaceChildren(document.createTextNode("— Time Attack"));
-      say("W gedrückt halten zum Gasgeben · S bremsen · A/D lenken.");
+      say("Das Auto fährt automatisch · A/D lenken · Leertaste Nitro.");
     }else if(mode==="runner"){
       buildRunnerMap();parkourObjects.forEach(object=>object.visible=false);if(raceGroup)raceGroup.visible=false;runnerGroup.visible=true;
       $("overlay-title").textContent="LASER RUN";
