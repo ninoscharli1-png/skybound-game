@@ -250,7 +250,7 @@
     platforms=[];parkourSpecials=[];
     ROUTE.forEach((p,i)=>{
       const [x,y,z,r]=p,group=new THREE.Group();group.position.set(x,y,z);
-      const moving=i>2&&i<ROUTE.length-2&&i%7===3,vanishing=i>2&&i<ROUTE.length-2&&i%7===5;
+      const moving=i>2&&i<ROUTE.length-2&&i%7===3,vanishing=false;
       const side=new THREE.Mesh(new THREE.CylinderGeometry(r*.98,r*.48,1.65,28,3),rock);
       side.position.y=-.83;group.add(side);
       const top=new THREE.Mesh(new THREE.CircleGeometry(r*.98,40),i===0?grass:platformThemes[Math.floor(i/6)%platformThemes.length][i%5]);
