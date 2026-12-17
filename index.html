@@ -286,15 +286,20 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   const g=new THREE.Group();
   const shirt=new THREE.MeshStandardMaterial({color:shirtColor,roughness:.78}),pants=new THREE.MeshStandardMaterial({color:pantsColor,roughness:.8}),skin=new THREE.MeshStandardMaterial({color:skinColor,roughness:.85}),shoe=new THREE.MeshStandardMaterial({color:0x202b3b,roughness:.8});
   function capsule(mat,r,len,pos,rot=[0,0,0]){const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,4,8),mat);m.position.set(...pos);m.rotation.set(...rot);m.castShadow=true;g.add(m);return m}
-  // Bauchlage: Kopf zeigt in Fahrtrichtung (+Z), Arme nach vorne, Beine nach hinten.
-  capsule(shirt,.24,.62,[0,.24,-.02],[Math.PI/2,0,0]);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.25,18,14),skin);head.position.set(0,.29,.68);head.castShadow=true;g.add(head);
+  // Sitzend in einem aufblasbaren Schwimmring, Blick nach vorne (+Z).
+  const ringMat=new THREE.MeshStandardMaterial({color:0xff8b22,roughness:.34,metalness:.02});
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.58,.14,14,48),ringMat);ring.rotation.x=Math.PI/2;ring.position.set(0,.43,0);ring.castShadow=true;g.add(ring);
+  const ringStripe=new THREE.Mesh(new THREE.TorusGeometry(.58,.145,6,48),new THREE.MeshStandardMaterial({color:0xffd45b,roughness:.4}));ringStripe.rotation.x=Math.PI/2;ringStripe.position.set(0,.43,0);ringStripe.scale.set(.985,.985,.985);g.add(ringStripe);
+  capsule(shirt,.23,.48,[0,.91,-.02]);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.25,18,14),skin);head.position.set(0,1.35,.04);head.castShadow=true;g.add(head);
   const hair=new THREE.Mesh(new THREE.SphereGeometry(.255,16,10,0,Math.PI*2,0,Math.PI*.48),new THREE.MeshStandardMaterial({color:0x493021}));hair.position.copy(head.position);hair.position.y+=.08;g.add(hair);
-  for(const x of [-.09,.09]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),new THREE.MeshStandardMaterial({color:0x17202b}));eye.position.set(x,.32,.90);g.add(eye)}
-  // Arme liegen seitlich am Kopf und reichen nach vorne wie beim Kraulschwimmen.
-  capsule(skin,.085,.43,[-.28,.25,.57],[Math.PI/2,0,-.08]);capsule(skin,.085,.43,[.28,.25,.57],[Math.PI/2,0,.08]);
-  capsule(pants,.13,.5,[-.14,.20,-.57],[Math.PI/2,0,0]);capsule(pants,.13,.5,[.14,.20,-.57],[Math.PI/2,0,0]);
-  for(const x of [-.14,.14]){const foot=new THREE.Mesh(new THREE.BoxGeometry(.19,.13,.32),shoe);foot.position.set(x,.17,-.94);g.add(foot)}
+  for(const x of [-.09,.09]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),new THREE.MeshStandardMaterial({color:0x17202b}));eye.position.set(x,1.38,.265);g.add(eye)}
+  // Arme ruhen locker auf dem Schwimmring.
+  capsule(skin,.085,.42,[-.49,.57,.02],[0,0,-.9]);capsule(skin,.085,.42,[.49,.57,.02],[0,0,.9]);
+  // Ange winkelte Beine ragen vorne aus dem Ring.
+  capsule(pants,.13,.38,[-.14,.38,.38],[Math.PI/2,0,0]);capsule(pants,.13,.38,[.14,.38,.38],[Math.PI/2,0,0]);
+  capsule(pants,.12,.36,[-.14,.22,.65],[0,0,0]);capsule(pants,.12,.36,[.14,.22,.65],[0,0,0]);
+  for(const x of [-.14,.14]){const foot=new THREE.Mesh(new THREE.BoxGeometry(.19,.13,.2),shoe);foot.position.set(x,.18,.86);g.add(foot)}
   return g
  }
  const player=human(0x2768b5,0x263f8f);scene.add(player);
