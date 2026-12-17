@@ -46,7 +46,7 @@
   let arms=[], legs=[], playerMaterials={}, running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0, coyoteUntil=0, jumpBufferedUntil=0;
   let previousTime=0, runStartTime=0, timerEndTime=null, countdownEndsAt=0, countdownSoundNumber=0, boostUntil=0, speedUntil=0, shieldCharges=0, wallet=0, runnerPickups=[];
-  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0, raceGroup=null, raceCar=null, raceDistance=0, raceSpeed=0, raceBoostPads=[], raceLateral=0, raceSteer=0, raceObstacles=[], snowRushGroup=null, snowRushObstacles=[], snowRushCoins=[], snowRushDistance=0, snowRushLateral=0, snowRushSpeed=0, snowRushJumpStart=0, snowRushJumping=false, snowRushJumpArmed=true, snowRushBest=Number(loadStored("skybound-snow-best",0))||0;
+  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0, raceGroup=null, raceCar=null, raceDistance=0, raceSpeed=0, raceBoostPads=[], raceLateral=0, raceSteer=0, raceObstacles=[], snowRushGroup=null, snowRushSled=null, snowRushObstacles=[], snowRushCoins=[], snowRushBoostPads=[], snowRushRamps=[], snowRushDistance=0, snowRushLateral=0, snowRushSpeed=0, snowRushJumpStart=0, snowRushJumping=false, snowRushJumpArmed=true, snowRushBoostUntil=0, snowRushBest=Number(loadStored("skybound-snow-best",0))||0;
 
   // Procedural, copyright-free ambient soundtrack and synthesized game effects.
   let audioContext=null,musicGain=null,effectsGain=null,engineOsc=null,engineGain=null,musicSource=null;
@@ -420,7 +420,7 @@
 
   function snowRushCurveX(z){
     const p=Math.max(0,(12-z)/620);
-    return Math.sin(p*Math.PI*2.8)*7.2+Math.sin(p*Math.PI*6.1)*2.1+Math.sin(p*Math.PI*1.35)*3.1;
+    return Math.sin(p*Math.PI*3.4)*10.5+Math.sin(p*Math.PI*7.2)*3.8+Math.sin(p*Math.PI*1.7)*4.2+Math.sin(p*Math.PI*11.5)*1.25;
   }
   function buildSnowRush(){
     if(snowRushGroup)return;
@@ -464,6 +464,35 @@
         snowRushCoins.push({mesh:coin,collected:false});
       }
     }
+    // Turbo strips and jump ramps on the downhill course.
+    snowRushBoostPads=[];snowRushRamps=[];
+    const boostMats=[0x35f5ff,0xff48b8,0xffdf38].map(color=>new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.7,metalness:.35,roughness:.22}));
+    const rampMat=new THREE.MeshStandardMaterial({color:0xf3fbff,roughness:.45});
+    const railMat=new THREE.MeshStandardMaterial({color:0x38dff5,emissive:0x12b9e2,emissiveIntensity:1.3});
+    for(const distance of [72,164,258,354,452,548]){
+      const rampZ=12-distance,center=snowRushCurveX(rampZ),padZ=rampZ+9;
+      const pad=new THREE.Group();pad.position.set(snowRushCurveX(padZ),.08,padZ);
+      for(let lane=-1;lane<=1;lane++){
+        const strip=new THREE.Mesh(new THREE.BoxGeometry(2.45,.09,4.2),boostMats[(lane+1+Math.round(distance/90))%3]);strip.position.x=lane*2.8;pad.add(strip);
+        const arrow=new THREE.Mesh(new THREE.ConeGeometry(.34,.72,3),boostMats[(lane+1+Math.round(distance/90))%3]);arrow.rotation.x=-Math.PI/2;arrow.position.set(lane*2.8,.13,-.45);pad.add(arrow);
+      }
+      snowRushGroup.add(pad);snowRushBoostPads.push({z:padZ,used:false});
+      const ramp=new THREE.Mesh(new THREE.BoxGeometry(11,.55,7),rampMat);ramp.position.set(center,.15,rampZ);ramp.rotation.x=.28;snowRushGroup.add(ramp);
+      for(const side of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.16,.8,7),railMat);rail.position.set(center+side*5.35,.48,rampZ);rail.rotation.x=.28;snowRushGroup.add(rail);}
+      snowRushRamps.push({z:rampZ,used:false});
+    }
+    // A visible red sled with metal runners and a seated helmeted rider.
+    snowRushSled=new THREE.Group();snowRushGroup.add(snowRushSled);
+    const sledRed=new THREE.MeshStandardMaterial({color:0xff3d5d,metalness:.42,roughness:.25}),sledDark=mat(0x202d40,.55),sledMetal=new THREE.MeshStandardMaterial({color:0xd9f6ff,metalness:.8,roughness:.2}),jacket=mat(0x236bba,.7),skin=mat(0xe6b48e,.75),helmet=new THREE.MeshStandardMaterial({color:0xffd43b,metalness:.35,roughness:.22});
+    const deck=new THREE.Mesh(new THREE.BoxGeometry(1.35,.22,2.55),sledRed);deck.position.y=.48;snowRushSled.add(deck);
+    const seat=new THREE.Mesh(new THREE.BoxGeometry(.92,.22,.9),sledDark);seat.position.set(0,.72,.28);snowRushSled.add(seat);
+    for(const side of [-1,1]){
+      const runner=new THREE.Mesh(new THREE.BoxGeometry(.13,.13,3.05),sledMetal);runner.position.set(side*.53,.22,0);snowRushSled.add(runner);
+      const handle=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.95,8),sledDark);handle.rotation.z=Math.PI/2;handle.position.set(0,.98,-.85);snowRushSled.add(handle);
+    }
+    const riderBody=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.62,4,8),jacket);riderBody.position.set(0,1.12,.25);riderBody.rotation.x=-.38;snowRushSled.add(riderBody);
+    const riderHead=new THREE.Mesh(new THREE.SphereGeometry(.25,12,10),skin);riderHead.position.set(0,1.65,-.18);snowRushSled.add(riderHead);
+    const helmetMesh=new THREE.Mesh(new THREE.SphereGeometry(.29,12,9),helmet);helmetMesh.scale.set(1,.72,1);helmetMesh.position.set(0,1.78,-.2);snowRushSled.add(helmetMesh);
     const archMat=mat(0x5ce4f4,.25),finish=new THREE.Group();finish.position.set(snowRushCurveX(-610),0,-610);snowRushGroup.add(finish);
     for(const side of [-1,1]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,5,8),archMat);post.position.set(side*7.5,2.5,0);finish.add(post);}
     const beam=new THREE.Mesh(new THREE.BoxGeometry(15.2,.3,.35),archMat);beam.position.y=5;finish.add(beam);
