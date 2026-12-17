@@ -782,7 +782,7 @@
     scene.fog=mode==="snow"?null:new THREE.Fog(0x8bbbd5,55,145);
     if(mode!=="car"){$("height-value").parentElement.querySelector("small").textContent="HÖHE";$("gem-value").parentElement.querySelector("small").textContent="KRISTALLE";$("level-value").parentElement.querySelector("small").textContent="STRECKE";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";}
     const mapSwitchButton=$("map-switch-button"),carButton=$("car-race-button"),snowButton=$("snow-rush-button");
-    if(mapSwitchButton)mapSwitchButton.textContent=mode==="runner"?"↔ ZUR PARKOUR-MAP WECHSELN":"↔ ZUR LASER-RUN-MAP WECHSELN";
+    if(mapSwitchButton)mapSwitchButton.textContent="LASER RUN SPIELEN ↗";
     if(carButton)carButton.textContent=mode==="car"?"↩ ZUR ONLY-UP-MAP":"SPIELEN ↗";
     if(snowButton)snowButton.textContent=mode==="snow"?"↔ ZUR PARKOUR-MAP WECHSELN":"❄ SNOW RUSH · BESTZEIT SCHLAGEN";
     if(mode==="snow"){
@@ -1143,7 +1143,8 @@
     camera.position.lerp(desired,1-Math.exp(-(gameMode==="car"?12:8)*frameDt));camera.lookAt(target);renderer.render(scene,camera);
   }
   function bindControls(){
-    $("map-switch-button").addEventListener("click",()=>setGameMode(gameMode==="runner"?"parkour":"runner"));
+    $("map-switch-button").addEventListener("click",()=>setGameMode("runner"));
+    $("only-up-button").addEventListener("click",()=>{setGameMode("parkour");$("game-stage").scrollIntoView({behavior:"smooth"});});
     $("car-race-button").addEventListener("click",()=>setGameMode(gameMode==="car"?"parkour":"car"));
     $("race-return-button").addEventListener("click",()=>setGameMode("parkour"));$("race-return-button").textContent="↩ ZUR ONLY-UP-MAP";
     $("race-track-button").addEventListener("click",changeRaceTrack);
