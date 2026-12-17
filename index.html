@@ -215,6 +215,7 @@
         <div class="pixel-game-stats"><span>MÜNZEN: <b id="pq-coins">0</b></span><span>LEVEL: <b id="pq-level">1 / 10</b></span><span id="pq-status">BEREIT!</span></div>
         <div class="pixel-game-frame"><canvas id="pq-canvas" width="480" height="270" aria-label="Pixel Quest Jump and Run"></canvas></div>
         <div class="pixel-game-controls"><button id="pq-left" type="button">◀</button><button id="pq-jump" type="button">SPRINGEN ▲</button><button id="pq-right" type="button">▶</button></div>
+        <div class="pixel-game-fullscreen-row"><button id="pq-fullscreen" class="text-button" type="button">⛶ VOLLBILD</button></div>
         <p class="pixel-game-help">TASTATUR: A/D oder ←/→ = LAUFEN · LEERTASTE / W / ↑ = SPRINGEN · ENTER = WEITER / ERNEUT VERSUCHEN</p>
       </section>
       <script>
@@ -332,7 +333,19 @@
         window.addEventListener('keydown',e=>{if(!document.getElementById('pixel-quest-section').hidden&&[' ','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();keys[e.key]=true;if((won||dead)&&e.key==='Enter'&&!document.getElementById('pixel-quest-section').hidden)next()});
         window.addEventListener('keyup',e=>keys[e.key]=false);
         function bind(id,key){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>keys[key]=false))}
-        bind('pq-left','ArrowLeft');bind('pq-right','ArrowRight');bind('pq-jump',' ');start();
+        bind('pq-left','ArrowLeft');bind('pq-right','ArrowRight');bind('pq-jump',' ');
+        const fullscreenButton=document.getElementById('pq-fullscreen');
+        fullscreenButton.addEventListener('click',async()=>{
+          try{
+            if(document.fullscreenElement){await document.exitFullscreen()}
+            else if(pixelSection.requestFullscreen){await pixelSection.requestFullscreen()}
+            else{statusEl.textContent='VOLLBILD WIRD VON DIESEM BROWSER NICHT UNTERSTÜTZT';}
+          }catch(error){statusEl.textContent='VOLLBILD KONNTE NICHT GESTARTET WERDEN';}
+        });
+        document.addEventListener('fullscreenchange',()=>{
+          fullscreenButton.textContent=document.fullscreenElement?'⤢ VOLLBILD BEENDEN':'⛶ VOLLBILD';
+        });
+        start();
       })();
       </script>
       <section class="info-grid">
