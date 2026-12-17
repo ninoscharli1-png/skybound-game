@@ -813,6 +813,8 @@
       document.querySelector(".game-heading h2 span")?.replaceChildren(document.createTextNode("— Only Up"));
       say("Only Up ausgewählt.");
     }
+    // Keep the Only Up floating islands exclusive to the Only Up mode.
+    platforms.forEach(platform=>{platform.group.visible=mode==="parkour";});
     running=false;won=false;resetGame();overlay.hidden=false;
   }
   function updateRunner(dt){
