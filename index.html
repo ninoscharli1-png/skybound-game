@@ -260,10 +260,11 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
  scene.add(new THREE.HemisphereLight(0xdff8ff,0x236078,2));
  const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-12,28,12);sun.castShadow=true;scene.add(sun);
  const curve=new THREE.CatmullRomCurve3([
-  new THREE.Vector3(0,4,0),new THREE.Vector3(1,3.8,-22),new THREE.Vector3(6,3.5,-48),
-  new THREE.Vector3(10,3.2,-72),new THREE.Vector3(7,2.9,-96),new THREE.Vector3(-2,2.6,-120),
-  new THREE.Vector3(-10,2.3,-144),new THREE.Vector3(-9,2,-168),new THREE.Vector3(-1,1.7,-192),
-  new THREE.Vector3(7,1.4,-216),new THREE.Vector3(0,1.2,-228)
+  new THREE.Vector3(0,4,0),new THREE.Vector3(10,3.8,-18),new THREE.Vector3(23,3.5,-38),
+  new THREE.Vector3(25,3.2,-56),new THREE.Vector3(12,2.9,-76),new THREE.Vector3(-12,2.6,-96),
+  new THREE.Vector3(-25,2.3,-116),new THREE.Vector3(-24,2,-134),new THREE.Vector3(-8,1.7,-154),
+  new THREE.Vector3(15,1.4,-174),new THREE.Vector3(25,1.2,-192),new THREE.Vector3(14,1.0,-210),
+  new THREE.Vector3(0,.9,-228)
 ],false,'catmullrom',.18);
  function tangentAt(t){return curve.getTangentAt(THREE.MathUtils.clamp(t,0,1)).normalize()}
  function frameAt(t){const point=curve.getPointAt(THREE.MathUtils.clamp(t,0,1)),tangent=tangentAt(t),worldUp=new THREE.Vector3(0,1,0),side=new THREE.Vector3().crossVectors(worldUp,tangent).normalize();if(side.length()<.1)side.set(1,0,0);const up=new THREE.Vector3().crossVectors(tangent,side).normalize();return {point,tangent,side,up}}
@@ -333,7 +334,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
  function reset(){startWaterAudio();progress=.012;lane=0;starCount=0;jumpHeight=0;jumpVelocity=0;lastRamp=-1;boostUntil=0;boostPads.forEach(p=>p.used=false);stars.forEach(s=>{s.taken=false;s.mesh.visible=true});$('sr-stars').textContent='0';dead=false;active=true;bots.forEach((b,i)=>{b.progress=.006-i*.003;b.lane=(i%2?1:-1)*(1.05+Math.floor(i/2)*.45);b.boostUntil=0;b.nextBoost=0;b.decision=0;b.targetLane=(i%2?1:-1)*1.7});$('sr-distance').textContent='0';$('sr-status').textContent='WASSERBAHN LÄUFT';$('sr-title').textContent='';$('sr-start').hidden=true;last=performance.now();requestAnimationFrame(loop)}
  function finish(){if(!active)return;splash();active=false;dead=true;best=Math.max(best,Math.floor(progress*1000));localStorage.setItem('skybound-slide-best',best);$('sr-best').textContent=best;$('sr-title').textContent='ZIEL ERREICHT!';$('sr-start').querySelector('p').textContent='Du hast das Rennen beendet. Starte eine neue Runde!';$('sr-start-button').textContent='NOCHMAL RENNEN ↻';$('sr-start').hidden=false;$('sr-status').textContent='ZIEL ERREICHT!'}
  let last=0;
- function loop(now){if(!active)return;const dt=Math.min(.04,(now-last)/1000||.016);last=now;progress+=dt*(.045+(now<boostUntil?.055:0));if(keys.left)lane-=dt*3.1;if(keys.right)lane+=dt*3.1;lane=THREE.MathUtils.clamp(lane,-2.25,2.25);
+ function loop(now){if(!active)return;const dt=Math.min(.04,(now-last)/1000||.016);last=now;progress+=dt*(.045+(now<boostUntil?.055:0));if(keys.left)lane+=dt*3.1;if(keys.right)lane-=dt*3.1;lane=THREE.MathUtils.clamp(lane,-2.25,2.25);
   bots.forEach((b,i)=>{if(now>b.decision){b.decision=now+650+i*95;const gap=b.progress-progress;const side=(i%2?1:-1);const attackLane=lane+side*(.9+(i%3)*.24);const weave=Math.sin(now*.0011+b.phase)*.72;b.targetLane=THREE.MathUtils.clamp(attackLane+weave,-2.15,2.15);if(b.nextBoost<boostTimes.length&&b.progress>=boostTimes[b.nextBoost]){b.boostUntil=now+1550;b.nextBoost++}if(gap<-.055&&b.nextBoost<boostTimes.length){b.boostUntil=Math.max(b.boostUntil,now+900);b.nextBoost++}}const pace=b.speed+(now<b.boostUntil?.026:0)+(Math.sin(now*.0008+b.phase)*.002)+(Math.sin(now*.00031+i*2)*.0015);b.progress=Math.min(.985,b.progress+dt*pace);b.lane=THREE.MathUtils.damp(b.lane,b.targetLane,2.8,dt);if(Math.abs(b.lane-lane)<.72&&Math.abs(b.progress-progress)<.018)b.targetLane=THREE.MathUtils.clamp(b.lane+(b.lane>lane?1.5:-1.5),-2.15,2.15);placeRider(b.model,b.progress,b.lane)});
   placeRider(player,progress,lane);
   boostPads.forEach(p=>{if(!p.used&&progress>=p.t){p.used=true;boostUntil=now+1450;boostSound();$('sr-status').textContent='BOOST AKTIV! ⚡'}});
