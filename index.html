@@ -213,19 +213,30 @@
       <section id="pixel-quest-section" class="pixel-game-section" hidden aria-label="Pixel Quest Spiel">
         <div class="pixel-game-heading"><div><div class="section-kicker">CABINET 05 · RETRO PLATFORMER</div><h2>★ PIXEL QUEST ★</h2><p>Zehn Welten. Eine Flagge am Ende jedes Levels. Schaffst du alle?</p></div></div>
         <div class="pixel-game-stats"><span>MÜNZEN: <b id="pq-coins">0</b></span><span>LEVEL: <b id="pq-level">1 / 10</b></span><span id="pq-status">BEREIT!</span></div>
-        <div class="pixel-game-frame"><canvas id="pq-canvas" width="480" height="270" aria-label="Pixel Quest Jump and Run"></canvas></div>
-        <div class="pixel-game-controls"><button id="pq-left" type="button">◀</button><button id="pq-jump" type="button">SPRINGEN ▲</button><button id="pq-right" type="button">▶</button></div>
-        <div class="pixel-game-customize-row"><button id="pq-customize-toggle" class="text-button" type="button" aria-expanded="false">🎨 SKIN ANPASSEN</button></div>
-        <div id="pq-skin-panel" class="pq-skin-panel" hidden>
-          <strong>WÄHLE DEINEN HELDEN-SKIN</strong>
-          <div class="pq-skin-options">
-            <button type="button" data-skin="classic">🔥 CLASSIC</button>
-            <button type="button" data-skin="ocean">🌊 OZEAN</button>
-            <button type="button" data-skin="forest">🌿 WALD</button>
-            <button type="button" data-skin="shadow">🌙 SHADOW</button>
-            <button type="button" data-skin="gold">⭐ GOLD</button>
+        <div class="pixel-game-frame">
+          <canvas id="pq-canvas" width="480" height="270" aria-label="Pixel Quest Jump and Run"></canvas>
+          <button id="pq-customize-toggle" class="pq-screen-customize" type="button" aria-expanded="false">🎨 KLEIDERSCHRANK</button>
+          <div id="pq-skin-panel" class="pq-skin-panel" hidden>
+            <div class="pq-dresser-head"><div><small>PIXEL QUEST · AVATAR STUDIO</small><strong>DEIN KLEIDERSCHRANK</strong></div><button id="pq-skin-close" type="button" aria-label="Menü schließen">✕</button></div>
+            <div class="pq-skin-options">
+              <button type="button" data-skin="classic">🔥 CLASSIC</button>
+              <button type="button" data-skin="ocean">🌊 OZEAN</button>
+              <button type="button" data-skin="forest">🌿 WALD</button>
+              <button type="button" data-skin="shadow">🌙 SHADOW</button>
+              <button type="button" data-skin="gold">⭐ GOLD</button>
+            </div>
+            <strong class="pq-color-title">KLEIDUNG & DETAILS ANPASSEN</strong>
+            <div class="pq-color-grid">
+              <label>MÜTZE <input type="color" data-color="hat" value="#e94f4f"></label>
+              <label>HAUT <input type="color" data-color="skin" value="#f2bb83"></label>
+              <label>OBERTEIL <input type="color" data-color="shirt" value="#2879c5"></label>
+              <label>HOSE <input type="color" data-color="pants" value="#3154a4"></label>
+              <label>SCHUHE <input type="color" data-color="shoes" value="#29263b"></label>
+            </div>
+            <button id="pq-skin-reset" class="pq-skin-reset" type="button">↺ CLASSIC ZURÜCKSETZEN</button>
           </div>
         </div>
+        <div class="pixel-game-controls"><button id="pq-left" type="button">◀</button><button id="pq-jump" type="button">SPRINGEN ▲</button><button id="pq-right" type="button">▶</button></div>
         <div class="pixel-game-fullscreen-row"><button id="pq-fullscreen" class="text-button" type="button">⛶ VOLLBILD</button></div>
         <p class="pixel-game-help">TASTATUR: A/D oder ←/→ = LAUFEN · LEERTASTE / W / ↑ = SPRINGEN · ENTER = WEITER / ERNEUT VERSUCHEN</p>
       </section>
@@ -355,19 +366,38 @@
         bind('pq-left','ArrowLeft');bind('pq-right','ArrowRight');bind('pq-jump',' ');
         const customizeToggle=document.getElementById('pq-customize-toggle');
         const skinPanel=document.getElementById('pq-skin-panel');
+        function closeDresser(){skinPanel.hidden=true;customizeToggle.setAttribute('aria-expanded','false')}
         customizeToggle.addEventListener('click',()=>{
           const opening=skinPanel.hidden;
           skinPanel.hidden=!opening;
           customizeToggle.setAttribute('aria-expanded',String(opening));
-          customizeToggle.textContent=opening?'🎨 SKIN-MENÜ SCHLIESSEN':'🎨 SKIN ANPASSEN';
         });
+        document.getElementById('pq-skin-close').addEventListener('click',closeDresser);
         skinPanel.querySelectorAll('[data-skin]').forEach(button=>{
           button.addEventListener('click',()=>{
             activeSkin=button.dataset.skin;
             skinPanel.querySelectorAll('[data-skin]').forEach(option=>option.setAttribute('aria-pressed',String(option===button)));
-            statusEl.textContent='SKIN GEWÄHLT: '+button.textContent.replace(/^\\S+\\s*/,'');
+            skinPanel.querySelectorAll('[data-color]').forEach(input=>input.value=skins[activeSkin][input.dataset.color]);
+            statusEl.textContent='OUTFIT GEWECHSELT!';
             draw();
           });
+        });
+        skinPanel.querySelectorAll('[data-color]').forEach(input=>{
+          input.addEventListener('input',()=>{
+            if(activeSkin!=='custom')skins.custom={...skins[activeSkin]};
+            activeSkin='custom';
+            skins.custom[input.dataset.color]=input.value;
+            skinPanel.querySelectorAll('[data-skin]').forEach(option=>option.setAttribute('aria-pressed','false'));
+            statusEl.textContent='DEIN EIGENER LOOK ✓';
+            draw();
+          });
+        });
+        document.getElementById('pq-skin-reset').addEventListener('click',()=>{
+          activeSkin='classic';
+          skinPanel.querySelectorAll('[data-color]').forEach(input=>input.value=skins.classic[input.dataset.color]);
+          skinPanel.querySelectorAll('[data-skin]').forEach(option=>option.setAttribute('aria-pressed',String(option.dataset.skin==='classic')));
+          statusEl.textContent='CLASSIC OUTFIT AKTIV';
+          draw();
         });
         const fullscreenButton=document.getElementById('pq-fullscreen');
         fullscreenButton.addEventListener('click',async()=>{
