@@ -701,3 +701,39 @@ body{background:#080d1b}
 /* TOWER STACK 2D pixel cabinet */
 .mode-tower{--cabinet:#43c7d5}.mode-tower::before{content:"TOWER STACK 2D";background:#43c7d5;color:#10253b}.mode-tower .mode-art{background:linear-gradient(#18264a,#253d68)}.mode-tower .mode-cta{background:#167e91;color:#fff}.tower-art-sky{position:absolute;inset:15% 4% 0;background:repeating-linear-gradient(90deg,transparent 0 17px,#30466c 17px 25px,transparent 25px 38px);clip-path:polygon(0 35%,15% 35%,15% 12%,30% 12%,30% 48%,48% 48%,48% 0,67% 0,67% 30%,82% 30%,82% 15%,100% 15%,100% 100%,0 100%)}.tower-art-stack{position:absolute;z-index:2;left:42%;bottom:8px;width:42px;height:68px;background:repeating-linear-gradient(0deg,#f6c85f 0 12px,#fff 12px 14px,#48d9e8 14px 26px);border:3px solid #15233e;box-shadow:5px 4px 0 #080e20}
 .tower-game-section{margin:0 0 34px;padding:clamp(14px,2.5vw,26px);border:2px solid #49c9d8;border-radius:14px;background:linear-gradient(145deg,#172747,#10172c);box-shadow:0 18px 48px #0006}.tower-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.tower-heading h2{margin:6px 0;color:#70e8f0;font:900 clamp(26px,5vw,38px) monospace;text-shadow:3px 3px #173a56}.tower-heading p{color:#c8d8f1;font-size:12px}.tower-best,.tower-stats{color:#d9faff;font:900 12px monospace}.tower-stats{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0;padding:11px;background:#091321;border:1px solid #ffffff20}.tower-frame{position:relative;max-width:960px;margin:auto;overflow:hidden;border:4px solid #8cecf2;border-radius:6px;background:#18264a;box-shadow:0 0 20px #2bd4e455}.tower-frame canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;touch-action:manipulation}.tower-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:#081329a8}.tower-overlay[hidden]{display:none}.tower-overlay-panel{width:min(500px,94%);padding:22px;text-align:center;border:2px solid #8cecf2;background:#111d35f2;box-shadow:5px 5px 0 #050a16}.tower-overlay-panel strong{color:#fff09b;font:900 clamp(19px,4vw,30px) monospace}.tower-overlay-panel p{color:#d5e7f4;font-size:12px;line-height:1.6}.tower-overlay-panel button,.tower-actions button{padding:11px 16px;border:2px solid #d3fbff;border-radius:4px;background:#16889a;color:#fff;font:900 12px monospace;cursor:pointer;touch-action:manipulation}.tower-actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.tower-actions span{color:#b6c9e4;font:800 9px monospace}@media(max-width:600px){.tower-game-section{padding:10px}.tower-stats{font-size:10px}.tower-actions button{flex:1}.tower-actions span{width:100%;text-align:center}}
+
+
+/* Mobile-first controls for Neon Run and Tower Stack */
+@media (max-width: 700px) {
+  .neon-game-section, .tower-game-section { padding: 10px; }
+  .neon-heading, .tower-heading { gap: 7px; }
+  .neon-heading p, .tower-heading p { font-size: 11px; line-height: 1.45; }
+  .neon-stats, .tower-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; padding: 9px; font-size: 10px; }
+  .neon-frame { border-width: 2px; border-radius: 9px; }
+  #nr-world { height: min(58svh,520px); min-height: 330px; }
+  .nr-touch { inset: auto 9px max(10px,env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 9px; align-items: end; }
+  .nr-touch button { width: 100%; height: clamp(54px,15vw,68px); min-width: 0; border-radius: 15px; border-width: 2px; font-size: 23px; font-weight: 900; box-shadow: 0 4px 0 #170c32,0 0 16px #a64dff55; touch-action: none; -webkit-tap-highlight-color: transparent; user-select: none; }
+  .nr-touch #nr-jump, .nr-touch #nr-slide { background: #a32bc9ee; }
+  .nr-touch button:active { transform: translateY(2px); filter: brightness(1.25); }
+  .neon-actions { gap: 8px; }
+  .neon-actions button { min-height: 46px; flex: 1; }
+  .neon-actions span { width: 100%; text-align: center; line-height: 1.6; }
+  .tower-frame { width: 100%; border-width: 3px; }
+  .tower-frame canvas { width: 100%; height: auto; aspect-ratio: 16 / 9; touch-action: manipulation; }
+  .tower-overlay { padding: 9px; }
+  .tower-overlay-panel { width: 96%; padding: 14px 10px; }
+  .tower-overlay-panel p { margin: 8px 0 12px; font-size: 11px; }
+  .tower-overlay-panel button { min-height: 46px; width: min(100%,280px); }
+  .tower-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .tower-actions button { min-height: 50px; width: 100%; padding: 10px 7px; font-size: 11px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .tower-actions #ts-drop { grid-column: 1 / -1; min-height: 60px; font-size: 14px; background: linear-gradient(135deg,#1ba5b6,#116a84); box-shadow: 0 4px 0 #092b42; }
+  .tower-actions #ts-drop:active, .tower-actions button:active { transform: translateY(2px); filter: brightness(1.15); }
+  .tower-actions span { grid-column: 1 / -1; width: 100%; text-align: center; font-size: 9px; }
+}
+@media (max-width: 380px) {
+  .nr-touch { gap: 6px; inset-inline: 7px; }
+  .nr-touch button { height: 52px; border-radius: 12px; font-size: 20px; }
+  .neon-stats, .tower-stats { font-size: 9px; }
+}
+.tower-frame:fullscreen { width: 100vw; height: 100dvh; max-width: none; margin: 0; border: 0; border-radius: 0; display: flex; align-items: center; justify-content: center; background: #101a32; }
+.tower-frame:fullscreen canvas { width: 100%; height: 100%; max-height: 100dvh; object-fit: contain; aspect-ratio: auto; }
