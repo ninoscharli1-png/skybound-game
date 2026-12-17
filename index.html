@@ -262,8 +262,14 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
  const waterMat=new THREE.MeshStandardMaterial({color:0x087fb9,metalness:.12,roughness:.23,side:THREE.DoubleSide});
  const rimMat=new THREE.MeshStandardMaterial({color:0xe8fbff,roughness:.35});
  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,4,0),new THREE.Vector3(0,5,-18),new THREE.Vector3(8,3,-34),new THREE.Vector3(15,7,-52),new THREE.Vector3(4,5,-72),new THREE.Vector3(-9,3,-91),new THREE.Vector3(-4,9,-111),new THREE.Vector3(10,7,-132),new THREE.Vector3(3,4,-155),new THREE.Vector3(-8,8,-178),new THREE.Vector3(0,6,-205),new THREE.Vector3(10,3,-230)],false,'catmullrom',.35);
- const track=new THREE.Mesh(new THREE.TubeGeometry(curve,420,3.1,16,false),waterMat);track.receiveShadow=true;scene.add(track);
- const inner=new THREE.Mesh(new THREE.TubeGeometry(curve,420,2.82,16,false),new THREE.MeshStandardMaterial({color:0x28b9e7,roughness:.19,side:THREE.BackSide,transparent:true,opacity:.78}));scene.add(inner);
+ // Offene Wasserrinne: flacher Boden und zwei erhöhte Seitenwände, oben komplett offen.
+ const troughMat=new THREE.MeshStandardMaterial({color:0x087fb9,metalness:.08,roughness:.24,side:THREE.DoubleSide});
+ const troughGlow=new THREE.MeshStandardMaterial({color:0x35c8f1,roughness:.2,side:THREE.DoubleSide});
+ function makeStrip(points,material){const verts=[],indices=[];for(let i=0;i<=420;i++){const t=i/420,f=frameAt(t);for(const p of points){const v=f.point.clone().addScaledVector(f.side,p[0]).addScaledVector(f.up,p[1]);verts.push(v.x,v.y,v.z)}if(i<420){const n=points.length,base=i*n;for(let j=0;j<n-1;j++){indices.push(base+j,base+j+1,base+n+j,base+j+1,base+n+j+1,base+n+j)}}}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,material);mesh.receiveShadow=true;scene.add(mesh);return mesh}
+ makeStrip([[-1.55,-.15],[1.55,-.15]],troughMat);
+ makeStrip([[-1.55,-.15],[-1.55,.95]],troughGlow);
+ makeStrip([[1.55,-.15],[1.55,.95]],troughGlow);
+ const track=makeStrip([[-1.5,-.12],[1.5,-.12]],waterMat);
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshStandardMaterial({color:0x3f9c59,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(0,-5,-110);scene.add(ground);
  for(let i=0;i<42;i++){const x=(Math.sin(i*12.3)*1)*30,z=-i*6-12;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,3,7),new THREE.MeshStandardMaterial({color:0x80502e}));trunk.position.set(x,-2,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.ConeGeometry(2.1,5,7),new THREE.MeshStandardMaterial({color:i%2?0x23975a:0x35ad69}));crown.position.set(x,1.7,z);scene.add(crown)}
  const ring=new THREE.Mesh(new THREE.TorusGeometry(.9,.22,12,24),new THREE.MeshStandardMaterial({color:0xffa52e,roughness:.32}));const ringInner=new THREE.Mesh(new THREE.TorusGeometry(.62,.12,10,24),new THREE.MeshStandardMaterial({color:0xffe68b}));ring.add(ringInner);scene.add(ring);
