@@ -236,15 +236,25 @@
           {sky:'#69c7a5',far:'#318c78',hill:'#236354',ground:'#594b39',top:'#85d76b',accent:'#fff08a'},
           {sky:'#ffcf72',far:'#d88945',hill:'#a95843',ground:'#68402f',top:'#f0a84f',accent:'#fff08a'}
         ];
-        let level=0,p,platforms,coins,enemies,camera,score,won,dead,frame=0,raf=0,world=1900,theme;
+        let level=0,p,platforms,coins,enemies,boosters,camera,score,won,dead,frame=0,raf=0,world=1900,theme;
+        const levelNames=['WIESENWEG','SPRUNG-INSELN','MONDGRAVITATION','WANDERPLATTFORMEN','EISSTURM','WINDKANAL','DOPPELSPRUNG','GEFAHRENZONE','ZERBRECHLICHE WELT','BOOST-MEISTER'];
         function buildLevel(n){
-          theme=themes[n];world=1900+n*45;
-          platforms=[[0,232,300,38],[360,232,280,38],[700,232,300,38],[1060,232,280,38],[1420,232,world-1420,38]];
-          for(let i=0;i<8;i++){const x=170+i*205+(n%3)*18,y=190-(i%2)*34-(n%3)*5;platforms.push([x,y,76+(i%3)*8,10]);}
-          coins=[];for(let i=0;i<10;i++){const x=205+i*165;const plat=platforms[5+(i%8)];coins.push({x,y:plat[1]-17,got:false});}
-          enemies=[];for(let i=0;i<Math.min(3+Math.floor(n/2),7);i++){const base=390+i*230;enemies.push({x:base,y:216,v:(.55+n*.055)*(i%2?-1:1),home:base-28,end:base+34,alive:true});}
+          theme=themes[n];world=1900+n*45;boosters=[];
+          const gap=[205,220,235,210,245,215,230,195,240,225][n];
+          platforms=[[0,232,245,38],[300,232,230,38],[590,232,245,38],[900,232,230,38],[1190,232,245,38],[1500,232,world-1500,38]];
+          for(let i=0;i<9;i++){
+            const x=150+i*gap+(n%2)*12;
+            const y=n===2?174-(i%3)*24:n===4?185-(i%2)*25:190-((i*(n+2))%4)*13;
+            const w=n===7?58+(i%2)*8:n===8?64:76+(i%3)*8;
+            platforms.push([x,y,w,10]);
+          }
+          if(n===3||n===9){for(let i=0;i<platforms.length;i++){const q=platforms[i];q.baseX=q[0];q.phase=i*.8;q.moving=i>=6&&i%2===0}}
+          if(n===8)platforms.forEach((q,i)=>{if(i>=6)q.fragile=true});
+          coins=[];for(let i=0;i<12;i++){const q=platforms[6+(i%9)];coins.push({x:q[0]+q[2]/2,y:q[1]-18,got:false})}
+          enemies=[];for(let i=0;i<(n===7?9:Math.min(2+Math.floor(n/2),6));i++){const base=340+i*215;enemies.push({x:base,y:216,v:(.55+n*.07)*(i%2?-1:1),home:base-32,end:base+38,alive:true})}
+          if([1,5,9].includes(n))[390,790,1260,1660].forEach(x=>boosters.push({x,y:222,w:30,used:false,power:n===9?-15:-13,color:n===9?'#ff62e8':'#5affb0'}));
         }
-        function reset(){p={x:32,y:190,w:18,h:28,vy:0,on:false,dir:1,step:0};camera=0;won=dead=false;frame=0;buildLevel(level);levelEl.textContent=(level+1)+' / '+LEVELS;statusEl.textContent='LOS GEHT’S!';coinsEl.textContent=score;}
+        function reset(){p={x:32,y:190,w:18,h:28,vy:0,on:false,dir:1,step:0,airJump:false,momentum:0,jumpHeld:false};camera=0;won=dead=false;frame=0;buildLevel(level);levelEl.textContent=(level+1)+' / '+LEVELS;statusEl.textContent=levelNames[level]+' · LOS GEHT’S!';coinsEl.textContent=score}
         function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
         function drawHero(){
           const x=Math.round(p.x),y=Math.round(p.y),step=Math.sin(p.step)*2;
@@ -265,6 +275,7 @@
           for(let i=0;i<9;i++){let x=(i*105-camera*.32)%620;if(x< -90)x+=620;rect(x,192,50,42,theme.far);rect(x+10,179,30,14,theme.hill)}
           ctx.save();ctx.translate(-camera,0);
           platforms.forEach(([x,y,w,h])=>{rect(x,y,w,h,theme.ground);rect(x,y,w,7,theme.top);for(let tx=x;tx<x+w;tx+=20){rect(tx,y+14,10,7,'#ffffff18');rect(tx+10,y+25,9,7,'#00000018')}});
+          boosters.forEach(b=>{if(!b.used){rect(b.x,b.y,b.w,7,b.color);rect(b.x+5,b.y-5,4,5,'#fff');rect(b.x+21,b.y-5,4,5,'#fff')}});
           // Flag at the end of every level
           const flagX=world-90;rect(flagX,140,6,92,'#f5f1d4');rect(flagX+6,142,48,25,theme.accent);rect(flagX+6,167,34,8,'#ef5364');rect(flagX-5,229,18,5,'#eee5c8');
           coins.forEach(o=>{if(o.got)return;let b=Math.sin(frame*.12+o.x)*2;rect(o.x-4,o.y-7+b,9,14,'#f9ae35');rect(o.x-1,o.y-5+b,3,10,'#fff5a5')});
@@ -278,12 +289,22 @@
           frame++;
           if(!won&&!dead){
             const left=keys.ArrowLeft||keys.a||keys.A,right=keys.ArrowRight||keys.d||keys.D,jump=keys[' ']||keys.ArrowUp||keys.w||keys.W;
-            const oldY=p.y,oldBottom=p.y+p.h;
-            p.x=Math.max(0,Math.min(world-p.w,p.x+(right?2.5:0)-(left?2.5:0)));
-            if(right)p.dir=1;if(left)p.dir=-1;if(left||right)p.step+=.22;
-            if(jump&&p.on){p.vy=-8.1;p.on=false}
-            p.vy=Math.min(9,p.vy+.36);p.y+=p.vy;p.on=false;
-            platforms.forEach(([x,y,w])=>{if(p.x+p.w>x&&p.x<x+w&&oldBottom<=y+4&&p.y+p.h>=y&&p.vy>=0){p.y=y-p.h;p.vy=0;p.on=true}});
+            const oldBottom=p.y+p.h;
+            const accel=level===4?.16:.22,friction=level===4?.985:.78;
+            if(left){p.momentum-=accel;p.dir=-1}if(right){p.momentum+=accel;p.dir=1}
+            p.momentum*=friction;p.momentum=Math.max(-3.2,Math.min(3.2,p.momentum));
+            p.x=Math.max(0,Math.min(world-p.w,p.x+p.momentum));
+            if(left||right)p.step+=.22;
+            if(jump&&!p.jumpHeld){if(p.on){p.vy=level===2?-10.5:-8.1;p.on=false;p.airJump=false}else if(level===6&&!p.airJump){p.vy=-8.8;p.airJump=true}}
+            p.jumpHeld=jump;
+            const gravity=level===2?.23:level===5?.27:.36;
+            p.vy=Math.min(9,p.vy+gravity-(level===5&&p.vy>0?.09:0));p.y+=p.vy;p.on=false;
+            platforms.forEach(q=>{
+              if(q.moving)q[0]=q.baseX+Math.sin(frame*.035+q.phase)*48;
+              if(q.gone)return;
+              if(p.x+p.w>q[0]&&p.x<q[0]+q[2]&&oldBottom<=q[1]+5&&p.y+p.h>=q[1]&&p.vy>=0){p.y=q[1]-p.h;p.vy=0;p.on=true;p.airJump=false;if(q.fragile){q.touch=(q.touch||0)+1;if(q.touch>1)q.gone=true}}
+            });
+            boosters.forEach(b=>{if(!b.used&&p.x+p.w>b.x&&p.x<b.x+b.w&&p.y+p.h>=b.y-9&&p.y+p.h<=b.y+14){p.vy=b.power;b.used=true;p.on=false;statusEl.textContent='JUMP BOOST! 🚀'}});
             coins.forEach(o=>{if(!o.got&&Math.abs(p.x+p.w/2-o.x)<15&&Math.abs(p.y+p.h/2-o.y)<19){o.got=true;score++;coinsEl.textContent=score}});
             enemies.forEach(e=>{if(!e.alive)return;e.x+=e.v;if(e.x<e.home||e.x>e.end)e.v*=-1;if(p.x+p.w>e.x-9&&p.x<e.x+9&&p.y+p.h>e.y-16&&p.y<e.y+3){if(p.vy>1&&oldBottom<=e.y-4){e.alive=false;p.vy=-5.4}else dead=true}});
             if(p.y>H+35)dead=true;
