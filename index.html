@@ -302,7 +302,16 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
  const poolWater=new THREE.Mesh(new THREE.PlaneGeometry(20.8,23.8),new THREE.MeshStandardMaterial({color:0x18bde8,transparent:true,opacity:.86,roughness:.16,metalness:.08,side:THREE.DoubleSide}));poolWater.rotation.x=-Math.PI/2;poolWater.position.set(0,.78,-237);scene.add(poolWater);
  const poolRimMat=new THREE.MeshStandardMaterial({color:0xe7f8ff,roughness:.55});
  [[0,.85,-224.7,22,.65,.7],[0,.85,-249.3,22,.65,.7],[-10.7,.85,-237,.7,.65,25],[10.7,.85,-237,.7,.65,25]].forEach(([x,y,z,w,h,d])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),poolRimMat);m.position.set(x,y,z);m.castShadow=true;scene.add(m)});
- const goalText=new THREE.Mesh(new THREE.BoxGeometry(8,.35,.25),new THREE.MeshStandardMaterial({color:0xffdf67,emissive:0x8c5a12,emissiveIntensity:.25}));goalText.position.set(0,3.1,-222);scene.add(goalText);
+ // Gut sichtbarer Zielbogen direkt am Pool-Eingang.
+ const goalWhite=new THREE.MeshStandardMaterial({color:0xf4fbff,roughness:.34}),goalPink=new THREE.MeshStandardMaterial({color:0xff3c85,emissive:0x9d124b,emissiveIntensity:.45,roughness:.3}),goalGold=new THREE.MeshStandardMaterial({color:0xffd84a,emissive:0x9c6500,emissiveIntensity:.45});
+ for(const x of [-4.45,4.45]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.24,.3,5.5,16),goalWhite);post.position.set(x,3.1,-225.2);post.castShadow=true;scene.add(post);const foot=new THREE.Mesh(new THREE.CylinderGeometry(.5,.55,.35,16),goalPink);foot.position.set(x,.55,-225.2);scene.add(foot)}
+ const goalBeam=new THREE.Mesh(new THREE.BoxGeometry(9.5,.72,.62),goalPink);goalBeam.position.set(0,5.65,-225.2);goalBeam.castShadow=true;scene.add(goalBeam);
+ for(let i=0;i<13;i++){const flag=new THREE.Mesh(new THREE.BoxGeometry(.55,.7,.12),i%2?goalWhite:goalGold);flag.position.set(-4.15+i*.69,5.65,-224.82);scene.add(flag)}
+ const signCanvas=document.createElement('canvas');signCanvas.width=1024;signCanvas.height=256;const ctx=signCanvas.getContext('2d');ctx.fillStyle='#07385a';ctx.fillRect(0,0,1024,256);ctx.strokeStyle='#ffffff';ctx.lineWidth=14;ctx.strokeRect(10,10,1004,236);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 112px Arial';ctx.fillStyle='#fff36a';ctx.fillText('FINISH  •  ZIELPOOL',512,130);const signTex=new THREE.CanvasTexture(signCanvas);signTex.colorSpace=THREE.SRGBColorSpace;const sign=new THREE.Mesh(new THREE.PlaneGeometry(8.5,2.12),new THREE.MeshBasicMaterial({map:signTex,side:THREE.DoubleSide}));sign.position.set(0,4.45,-224.78);scene.add(sign);
+ const poolSign=new THREE.Mesh(new THREE.BoxGeometry(13,.42,.5),goalGold);poolSign.position.set(0,1.5,-237);scene.add(poolSign);
+ // Kleine Poolleitern an beiden Seiten und farbige Wasserbojen.
+ const ladderMat=new THREE.MeshStandardMaterial({color:0xdcebf3,metalness:.72,roughness:.25});for(const x of [-9.8,9.8]){for(const z of [-239,-236]){const rail=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,2.6,10),ladderMat);rail.position.set(x,1.55,z);scene.add(rail)}for(let y=.55;y<2.6;y+=.48){const step=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,3,10),ladderMat);step.rotation.z=Math.PI/2;step.position.set(x,y,-237.5);scene.add(step)}}
+ for(let i=0;i<8;i++){const buoy=new THREE.Mesh(new THREE.SphereGeometry(.22,14,10),new THREE.MeshStandardMaterial({color:i%2?0xfff5e8:0xff5577,roughness:.35}));buoy.position.set(-8+i*2.3,1.0,-246.5);scene.add(buoy)}
  // Parklandschaft: Bäume werden relativ zur Rutsche platziert und bleiben weit außerhalb der Bahn.
  const trunkMat=new THREE.MeshStandardMaterial({color:0x765039,roughness:1}),leafMats=[0x267d4b,0x328d50,0x3c9d5a].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
  for(let i=0;i<68;i++){const t=.025+(i%34)*.028+(i>=34?.012:0),f=frameAt(Math.min(.97,t)),sideSign=i%2?1:-1,dist=18+(i*13%15),base=f.point.clone().addScaledVector(f.side,sideSign*dist);base.y=-4.9;const h=3.2+(i*7%20)/5,trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,h,9),trunkMat);trunk.position.set(base.x,-4.9+h/2,base.z);trunk.castShadow=true;scene.add(trunk);for(let layer=0;layer<3;layer++){const crown=new THREE.Mesh(new THREE.ConeGeometry(1.35+layer*.2,2.8,9),leafMats[(i+layer)%3]);crown.position.set(base.x,-4.9+h+1.0+layer*1.35,base.z);crown.castShadow=true;scene.add(crown)}}
@@ -321,22 +330,29 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   const ring=new THREE.Mesh(new THREE.TorusGeometry(.59,.145,18,64),ringMat);ring.rotation.x=Math.PI/2;ring.position.set(0,.49,0);ring.castShadow=true;g.add(ring);
   const stripeMat=new THREE.MeshStandardMaterial({color:0xffd65a,roughness:.38});
   for(const angle of [0,Math.PI/2,Math.PI,Math.PI*1.5]){const stripe=new THREE.Mesh(new THREE.TorusGeometry(.59,.025,8,32,Math.PI*.32),stripeMat);stripe.rotation.x=Math.PI/2;stripe.rotation.z=angle;stripe.position.y=.49;g.add(stripe)}
-  // Sitzendes Becken und leicht nach vorne geneigter Oberkörper.
-  capsule(pants,.22,.2,[0,.59,-.02],[.12,0,0]);
-  capsule(shirt,.235,.48,[0,.99,.015],[.13,0,0]);
+  // Sitzendes Becken: der Ring trägt die Hüfte, der Oberkörper lehnt entspannt nach vorne.
+  capsule(pants,.235,.19,[0,.59,-.055],[.08,0,0]);
+  const vestMat=new THREE.MeshStandardMaterial({color:0xffb52e,roughness:.58});
+  capsule(shirt,.245,.49,[0,.99,.015],[.13,0,0]);
+  const vest=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),vestMat);vest.scale.set(.247,.265,.145);vest.position.set(0,1.015,.19);vest.castShadow=true;g.add(vest);
+  const vestStripe=new THREE.Mesh(new THREE.BoxGeometry(.075,.43,.018),new THREE.MeshStandardMaterial({color:0xfff3d4,roughness:.45}));vestStripe.position.set(0,1.01,.331);g.add(vestStripe);
+  const belt=new THREE.Mesh(new THREE.TorusGeometry(.225,.025,8,32),new THREE.MeshStandardMaterial({color:0x273c52,roughness:.65}));belt.position.set(0,.78,.015);g.add(belt);
   const neck=new THREE.Mesh(new THREE.CylinderGeometry(.09,.105,.16,12),skin);neck.position.set(0,1.28,.08);g.add(neck);
   const head=new THREE.Mesh(new THREE.SphereGeometry(.255,24,18),skin);head.position.set(0,1.48,.12);head.castShadow=true;g.add(head);
   const hair=new THREE.Mesh(new THREE.SphereGeometry(.259,20,12,0,Math.PI*2,0,Math.PI*.52),hairMat);hair.position.set(0,1.54,.105);g.add(hair);
   // Gesicht zeigt in Fahrtrichtung (+Z): Augen, Nase und Mund sind vorne.
   for(const x of [-.09,.09]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.027,10,8),new THREE.MeshStandardMaterial({color:0x18212b,roughness:.4}));eye.position.set(x,1.49,.363);g.add(eye)}
+  const browMat=new THREE.MeshStandardMaterial({color:0x493021,roughness:.9});for(const x of [-.09,.09]){const brow=new THREE.Mesh(new THREE.BoxGeometry(.075,.018,.018),browMat);brow.position.set(x,1.535,.355);g.add(brow);const ear=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),skin);ear.position.set(x<0?-.255:.255,1.46,.1);g.add(ear)}
   const nose=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),skin);nose.position.set(0,1.435,.382);g.add(nose);
+  const goggleBand=new THREE.Mesh(new THREE.TorusGeometry(.22,.025,8,32),new THREE.MeshStandardMaterial({color:0x173c56,metalness:.3,roughness:.25}));goggleBand.position.set(0,1.49,.35);goggleBand.scale.set(1,.42,1);g.add(goggleBand);
   const mouth=new THREE.Mesh(new THREE.BoxGeometry(.075,.014,.012),new THREE.MeshStandardMaterial({color:0x7b3e3a}));mouth.position.set(0,1.385,.371);g.add(mouth);
   // Arme liegen seitlich auf dem Ring, Beine sind angewinkelt und ragen nach vorne.
-  limb(skin,.078,[-.19,1.12,.02],[-.43,.77,.31]);limb(skin,.078,[.19,1.12,.02],[.43,.77,.31]);
+  limb(skin,.09,[-.19,1.12,.02],[-.39,.82,.28]);limb(skin,.09,[.19,1.12,.02],[.39,.82,.28]);
+  for(const x of [-.47,.47]){const wrist=new THREE.Mesh(new THREE.TorusGeometry(.075,.018,7,18),new THREE.MeshStandardMaterial({color:0xffd6b0}));wrist.position.set(x,.73,.32);wrist.rotation.x=Math.PI/2;g.add(wrist)}
   for(const x of [-.47,.47]){const hand=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),skin);hand.position.set(x,.72,.34);g.add(hand)}
   limb(pants,.135,[-.14,.57,.02],[-.15,.38,.38]);limb(pants,.135,[.14,.57,.02],[.15,.38,.38]);
   limb(pants,.115,[-.15,.38,.38],[-.15,.23,.72]);limb(pants,.115,[.15,.38,.38],[.15,.23,.72]);
-  for(const x of [-.15,.15]){const foot=new THREE.Mesh(new THREE.BoxGeometry(.2,.13,.29),shoe);foot.position.set(x,.19,.83);foot.rotation.x=-.12;foot.castShadow=true;g.add(foot)}
+  for(const x of [-.15,.15]){const foot=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.25,5,12),shoe);foot.position.set(x,.19,.83);foot.rotation.x=Math.PI/2;foot.castShadow=true;g.add(foot);const sole=new THREE.Mesh(new THREE.BoxGeometry(.19,.045,.29),new THREE.MeshStandardMaterial({color:0x101b28,roughness:.9}));sole.position.set(x,.115,.83);g.add(sole)}
   return g
  }
  const player=human(0x2768b5,0x263f8f);scene.add(player);
