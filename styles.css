@@ -614,3 +614,27 @@ body{background:#080d1b}
 .pixel-game-frame canvas{aspect-ratio:16/9;object-fit:contain}
 .pixel-game-stats{justify-content:space-between;padding:10px 12px;border:1px solid #ffffff20;border-radius:7px;background:#091321}
 @media(max-width:600px){.pixel-game-stats{gap:8px;font-size:10px}.pixel-game-frame{padding:3px}}
+
+/* Pixel Quest fullscreen mode */
+.pixel-game-fullscreen-row{display:flex;justify-content:center;margin-top:10px}
+.pixel-game-fullscreen-row button{min-width:150px}
+.pixel-game-section:fullscreen,
+.pixel-game-section:-webkit-full-screen{
+  width:100vw;height:100vh;height:100dvh;max-width:none;overflow:auto;
+  margin:0;padding:clamp(12px,2.5vw,28px);border:0;border-radius:0;
+  background:linear-gradient(145deg,#172844,#101a2c);
+}
+.pixel-game-section:fullscreen .pixel-game-frame,
+.pixel-game-section:-webkit-full-screen .pixel-game-frame{max-width:min(1200px,100%);max-height:calc(100dvh - 205px)}
+.pixel-game-section:fullscreen .pixel-game-frame canvas,
+.pixel-game-section:-webkit-full-screen .pixel-game-frame canvas{max-height:calc(100dvh - 225px);width:100%;object-fit:contain}
+@media(max-width:600px){
+  .pixel-game-section:fullscreen,
+  .pixel-game-section:-webkit-full-screen{padding:10px}
+  .pixel-game-section:fullscreen .pixel-game-heading p,
+  .pixel-game-section:-webkit-full-screen .pixel-game-heading p{font-size:10px;margin:4px 0}
+  .pixel-game-section:fullscreen .pixel-game-frame canvas,
+  .pixel-game-section:-webkit-full-screen .pixel-game-frame canvas{max-height:calc(100dvh - 190px)}
+  .pixel-game-section:fullscreen .pixel-game-controls,
+  .pixel-game-section:-webkit-full-screen .pixel-game-controls{margin-top:7px}
+}
