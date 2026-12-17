@@ -360,7 +360,17 @@
             onlyUpSection.hidden=false;
           },true);
         });
-        window.addEventListener('keydown',e=>{if(!document.getElementById('pixel-quest-section').hidden&&[' ','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();keys[e.key]=true;if((won||dead)&&e.key==='Enter'&&!document.getElementById('pixel-quest-section').hidden)next()});
+        window.addEventListener('keydown',e=>{
+          const pixelActive=!pixelSection.hidden;
+          if(!pixelActive)return;
+          if([' ','ArrowUp','ArrowLeft','ArrowRight','Enter'].includes(e.key))e.preventDefault();
+          if(e.key==='Enter'){
+            e.stopImmediatePropagation();
+            if((won||dead)&&!e.repeat)next();
+            return;
+          }
+          keys[e.key]=true;
+        });
         window.addEventListener('keyup',e=>keys[e.key]=false);
         function bind(id,key){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>keys[key]=false))}
         bind('pq-left','ArrowLeft');bind('pq-right','ArrowRight');bind('pq-jump',' ');
