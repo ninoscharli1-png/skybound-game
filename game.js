@@ -365,8 +365,8 @@
   }
 
   function runnerCurveX(z){
-    const progress=(8-z)/184;
-    return Math.sin(progress*Math.PI*2.15)*2.35+Math.sin(progress*Math.PI*4.1)*.75;
+    const progress=Math.max(0,(8-z)/360);
+    return Math.sin(progress*Math.PI*3.1)*2.8+Math.sin(progress*Math.PI*6.2)*1.15+Math.sin(progress*Math.PI*1.4)*1.4;
   }
   function buildRunnerMap(){
     if(runnerGroup)return;
@@ -377,7 +377,7 @@
     const houseColors=[0x2588b8,0xe65b83,0x37a88a,0x8d68c9,0xe6a33d,0x3e70bd,0xd65e45];
     const windowColors=[0x8ff6ff,0xffe58a,0xffa9df];
     const houseGroundMat=new THREE.MeshStandardMaterial({color:0x777d84,roughness:.96,metalness:.02});
-    for(let i=0;i<14;i++){
+    for(let i=0;i<28;i++){
       const z=4-i*13,center=runnerCurveX(z);
       for(const side of [-1,1]){
         const width=3.1+(i%3)*.45,depth=3.8+(i%2)*.55,height=4.8+(i*5%7);
@@ -401,7 +401,7 @@
     const floorMat=mat(0x202c3c,.92),edgeMat=mat(0x36d9e8,.35);
     const dashMat=mat(0x91a9bb,.45);
     // The track is built from short sections following a winding center line.
-    for(let z=9;z>-188;z-=2){
+    for(let z=9;z>-372;z-=2){
       const center=runnerCurveX(z);
       const floor=new THREE.Mesh(new THREE.BoxGeometry(11.5,.5,2.15),floorMat);
       floor.position.set(center,-.28,z-1);runnerGroup.add(floor);
@@ -409,8 +409,8 @@
     }
     const postMat=mat(0x60778a,.55),laserMat=new THREE.MeshStandardMaterial({color:0xff315d,emissive:0xff174b,emissiveIntensity:2.4});
     runnerGates=[];runnerPickups=[];
-    for(let i=0;i<15;i++){
-      const z=-12-i*10.5,center=runnerCurveX(z),gap=center+(i%2===0?-2.35:2.35),beamY=i%3===1?1.45:.78;
+    for(let i=0;i<31;i++){
+      const z=-12-i*(i<12?10.5:9.8),progress=i/30,center=runnerCurveX(z),side=i%2===0?-1:1,gap=center+side*(2.35-progress*.48),beamY=i%4===1?1.45:(i%4===3?1.05:.78);
       for(const side of [-1,1]){
         const post=new THREE.Mesh(new THREE.BoxGeometry(.22,2.8,.22),postMat);post.position.set(center+side*5.25,1.15,z);runnerGroup.add(post);
       }
@@ -427,7 +427,7 @@
       }
     }
     const finishMat=mat(0xffd36b,.35);
-    const finish=new THREE.Mesh(new THREE.TorusGeometry(2.1,.16,8,32),finishMat);finish.position.set(runnerCurveX(-176),1.6,-176);runnerGroup.add(finish);
+    const finish=new THREE.Mesh(new THREE.TorusGeometry(2.1,.16,8,32),finishMat);finish.position.set(runnerCurveX(-356),1.6,-356);runnerGroup.add(finish);
   }
 
 
@@ -778,10 +778,10 @@
     }else if(mode==="runner"){
       buildRunnerMap();parkourObjects.forEach(object=>object.visible=false);if(raceGroup)raceGroup.visible=false;runnerGroup.visible=true;
       $("overlay-title").textContent="LASER RUN";
-      $("overlay-copy").textContent="Laufe automatisch geradeaus und weiche den Lasern mit A und D aus. Leertaste hilft beim Springen.";
+      $("overlay-copy").textContent="31 Laser-Abschnitte! Die Strecke wird mit der Entfernung schneller und die Laser-Lücken enger. A/D zum Ausweichen, Leertaste zum Springen. Schlage deinen Tagesrekord!";
       startButton.textContent="LASER-RUN STARTEN ↗";
       document.querySelector(".game-heading h2 span")?.replaceChildren(document.createTextNode("— Laser Run"));
-      say("Laser Run: A/D zum Ausweichen, Leertaste zum Springen.");
+      say("Laser Run: 31 Abschnitte · Schwierigkeit steigt mit der Entfernung · Tagesrekord zählt!");
     }else{
       player.visible=true;if(runnerGroup)runnerGroup.visible=false;if(raceGroup)raceGroup.visible=false;
       parkourObjects.forEach(object=>object.visible=true);
@@ -799,7 +799,7 @@
     const strafe=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
     const targetStrafe=strafe*CONFIG.walkSpeed*1.12;
     runnerStrafeVelocity+=(targetStrafe-runnerStrafeVelocity)*Math.min(1,dt*10);
-    player.position.z-=11.2*(performance.now()<speedUntil?1.28:1)*dt;
+    const distance=Math.max(0,-player.position.z),difficulty=Math.min(1,distance/330);const runSpeed=11.2+difficulty*4.3;player.position.z-=runSpeed*(performance.now()<speedUntil?1.28:1)*dt;
     walkClock+=dt*15;
     const newCenter=runnerCurveX(player.position.z);
     player.position.x+=newCenter-oldCenter+runnerStrafeVelocity*dt;
@@ -832,13 +832,16 @@
       }
     }
     heightValue.textContent=Math.max(0,Math.floor(-player.position.z))+" m";gemValue.textContent=String(wallet);
-    levelValue.textContent=Math.min(15,Math.max(1,Math.floor((-player.position.z-2)/10.5)+1)).toString().padStart(2,"0")+" / 15";
+    levelValue.textContent=Math.min(31,Math.max(1,Math.floor((-player.position.z-2)/10.1)+1)).toString().padStart(2,"0")+" / 31";
     const elapsed=Math.max(0,Math.floor((performance.now()-runStartTime)/1000));
     timerValue.textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");
-    if(player.position.z<-176){
+    if(player.position.z<-356){
       running=false;won=true;timerEndTime=performance.now();playWinSound();
-      $("overlay-title").textContent="LASER RUN COMPLETE!";
-      $("overlay-copy").textContent="Geschafft! Du hast alle 15 Kurven und Laser überwunden.";
+      const result=(timerEndTime-runStartTime)/1000,dayKey=new Date().toLocaleDateString("en-CA"),dailyKey="skybound-laser-daily-"+dayKey;
+      let dailyBest=Number(loadStored(dailyKey,0))||0;const dailyRecord=!dailyBest||result<dailyBest;
+      if(dailyRecord){dailyBest=result;try{localStorage.setItem(dailyKey,String(dailyBest));}catch(_){}}
+      $("overlay-title").textContent=dailyRecord?"NEUER TAGESREKORD!":"LASER RUN COMPLETE!";
+      $("overlay-copy").textContent="Geschafft! 31 Laser-Abschnitte überwunden. Zeit: "+result.toFixed(2)+" s. Tagesrekord: "+dailyBest.toFixed(2)+" s.";
       startButton.textContent="NOCHMAL SPIELEN ↗";overlay.hidden=false;say("Laser Run geschafft!");
     }
   }
