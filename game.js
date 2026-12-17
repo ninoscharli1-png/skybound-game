@@ -1011,7 +1011,13 @@
   }
   function updateParkourSpecials(dt,time){
     for(const p of parkourSpecials){
-      if(p.moving&&!p.vanished){p.x=p.homeX+Math.sin(time*.00125+p.index*1.7)*2.05;p.group.position.x=p.x;}
+      if(p.moving&&!p.vanished){
+        const previousX=p.x;
+        const nextX=p.homeX+Math.sin(time*.00105+p.index*1.7)*1.55;
+        const deltaX=nextX-previousX;
+        if(grounded&&Math.abs(player.position.y-p.top)<.06&&isInsideTop(p,player.position.x,player.position.z))player.position.x+=deltaX;
+        p.x=nextX;p.group.position.x=nextX;
+      }
       if(p.vanishing&&p.triggeredAt&&!p.vanished){
         const elapsed=time-p.triggeredAt;
         if(elapsed>950){p.vanished=true;p.group.visible=false;}
