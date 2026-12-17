@@ -237,7 +237,7 @@
     const grass=new THREE.MeshStandardMaterial({map:texture("#548f4e",1100,37),roughness:.92});
     const platformThemes=[
       [0x548f4e,0x668f57,0x527f68,0x718e58,0x4c806e],
-      [0x9a493b,0xb65c42,0x793d48,0xd18a54,0x8b493c],
+      [0x548f4e,0x668f57,0x527f68,0x718e58,0x4c806e],
       [0x5b9eae,0x78c2d1,0x477eaa,0xb0e7ee,0x568fae],
       [0x654f9c,0x8065bd,0x4d4388,0xb078d0,0x574d9d]
     ].map((palette,theme)=>palette.map(color=>new THREE.MeshStandardMaterial({color,roughness:.82,emissive:color,emissiveIntensity:.035})));
@@ -275,12 +275,25 @@
         const shard=new THREE.Mesh(new THREE.OctahedronGeometry(.22),crystalGlow);shard.scale.set(.65,1.65,.65);marker.add(shard);
         const base=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,.12,7),runeGold);base.position.y=-.12;marker.add(base);
       }
-      for(let k=0;k<3;k++){const a=i*2.4+k*2.1,rr=r*(.48+(k%2)*.24);rocks.push({x:x+Math.cos(a)*rr,y:y-.28-(k%2)*.28,z:z+Math.sin(a)*rr,s:.7+(k%3)*.18,ry:a});}
-      for(let k=0;k<4;k++){const a=i*1.7+k*Math.PI/2,rr=r*(.68+(k%2)*.08);tufts.push({x:x+Math.cos(a)*rr,y:y+.04,z:z+Math.sin(a)*rr,ry:a});}
+      for(let k=0;k<3;k++){
+        const a=i*2.4+k*2.1,rr=r*(.48+(k%2)*.24),lx=Math.cos(a)*rr,lz=Math.sin(a)*rr,sc=.7+(k%3)*.18;
+        if(moving){const deco=new THREE.Mesh(new THREE.DodecahedronGeometry(.24*sc,0),rockDark);deco.position.set(lx,-.28-(k%2)*.28,lz);deco.rotation.y=a;group.add(deco);}
+        else rocks.push({x:x+lx,y:y-.28-(k%2)*.28,z:z+lz,s:sc,ry:a});
+      }
+      for(let k=0;k<4;k++){
+        const a=i*1.7+k*Math.PI/2,rr=r*(.68+(k%2)*.08),lx=Math.cos(a)*rr,lz=Math.sin(a)*rr;
+        if(moving){const tuft=new THREE.Mesh(new THREE.ConeGeometry(.05,.25,4),leaf2);tuft.position.set(lx,.04,lz);tuft.rotation.y=a;group.add(tuft);}
+        else tufts.push({x:x+lx,y:y+.04,z:z+lz,ry:a});
+      }
       if(i>1&&i<ROUTE.length-2&&i%5===2){
-        const a=i*2.3,tx=x+Math.cos(a)*r*.5,tz=z+Math.sin(a)*r*.5;
-        trunks.push({x:tx,y:y+.62,z:tz});
-        for(let k=0;k<4;k++)crowns.push({x:tx+Math.sin(k*1.57)*.3,y:y+1.5+(k%2)*.3,z:tz+Math.cos(k*1.57)*.3,s:.58+(k%2)*.12});
+        const a=i*2.3,tx=Math.cos(a)*r*.5,tz=Math.sin(a)*r*.5;
+        if(moving){
+          const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.1,.15,1.25,6),bark);trunk.position.set(tx,.62,tz);group.add(trunk);
+          for(let k=0;k<4;k++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.45,0),leaf);crown.position.set(tx+Math.sin(k*1.57)*.3,1.5+(k%2)*.3,tz+Math.cos(k*1.57)*.3);crown.scale.setScalar(.58+(k%2)*.12);group.add(crown);}
+        }else{
+          trunks.push({x:x+tx,y:y+.62,z:z+tz});
+          for(let k=0;k<4;k++)crowns.push({x:x+tx+Math.sin(k*1.57)*.3,y:y+1.5+(k%2)*.3,z:z+tz+Math.cos(k*1.57)*.3,s:.58+(k%2)*.12});
+        }
       }
       if(i===ROUTE.length-1){
         const arch=new THREE.Group();
