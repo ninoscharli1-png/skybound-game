@@ -190,3 +190,10 @@ kbd{font:800 9px 'DM Sans',sans-serif;color:#eaf5ee;background:#273b4d;border:1p
 
 
 .race-status{width:min(100%,900px);margin:8px auto 12px;padding:9px 12px;border:1px solid rgba(88,224,255,.3);border-radius:12px;background:rgba(10,24,43,.82);color:#a8efff;text-align:center;font-size:11px;font-weight:800;letter-spacing:.7px;line-height:1.5;box-shadow:0 0 18px rgba(29,194,235,.08)}
+
+.race-actions{width:min(100%,900px);margin:8px auto 14px;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.race-actions[hidden]{display:none}
+.race-action-button{min-height:48px;padding:12px 14px;border:1px solid #35dff2;border-radius:10px;background:#102c43;color:#dffaff;font-size:13px;font-weight:900;letter-spacing:.5px;cursor:pointer}
+.race-buy-button{border-color:#ffd36b;background:#493718;color:#fff0c2}
+.race-action-button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:700px){.race-actions{grid-template-columns:1fr}.race-action-button{min-height:44px;font-size:12px}}
