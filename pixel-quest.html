@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17213a"><title>PIXEL QUEST — SKYBOUND ARCADE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10172b;color:#fff;font-family:monospace;min-height:100vh;display:grid;place-items:center;padding:18px}
+main{width:min(960px,100%);background:#1c2945;border:5px solid #53658b;box-shadow:0 12px 0 #080d1b,0 24px 60px #0008;padding:clamp(12px,3vw,26px)}
+header{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}h1{font-size:clamp(22px,5vw,36px);color:#ffe36e;text-shadow:3px 3px #b64e52;margin:0;letter-spacing:2px}
+a,.restart{color:#fff;background:#38517b;border:3px solid #91b8e8;padding:9px 12px;text-decoration:none;font:700 12px monospace;cursor:pointer}
+.stats{display:flex;gap:20px;flex-wrap:wrap;color:#c8e5ff;font-weight:bold;font-size:13px;margin:0 0 10px}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;border:4px solid #91b8e8;background:#81d7f4}
+.help{color:#c4d5ef;font-size:12px;line-height:1.7;margin:12px 0 0}
+.touch{display:none;justify-content:space-between;margin-top:12px;gap:10px}.touch button{min-width:64px;min-height:48px;background:#344c75;color:white;border:3px solid #a9c8f0;font:bold 18px monospace;touch-action:none}
+@media(max-width:700px){.touch{display:flex}.help{font-size:10px}}
+</style></head>
+<body><main>
+<header><h1>★ PIXEL QUEST ★</h1><a href="index.html">← ARCADE</a></header>
+<div class="stats"><span>COINS: <b id="coins">0</b></span><span>LEVEL: 1-1</span><span id="status">LET'S GO!</span></div>
+<canvas id="game" width="480" height="270" aria-label="Pixel Quest Jump and Run"></canvas>
+<div class="touch"><button id="left">◀</button><button id="jump">JUMP ▲</button><button id="right">▶</button></div>
+<p class="help">STEUERUNG: A/D oder ←/→ = LAUFEN · LEERTASTE / W / ↑ = SPRINGEN · Sammle Münzen und erreiche die Flagge. Springe auf Gegner, um sie zu besiegen.</p>
+</main>
+<script>
+(()=>{
+const c=document.getElementById('game'),ctx=c.getContext('2d'),coinLabel=document.getElementById('coins'),status=document.getElementById('status');
+ctx.imageSmoothingEnabled=false;
+const W=480,H=270,keys={},world=1800,ground=232;
+let player,coins,enemies,camera,score,won,dead,frame;
+const platforms=[[0,232,420,38],[470,232,280,38],[790,232,300,38],[1130,232,280,38],[1460,232,340,38],[180,190,65,10],[300,158,70,10],[540,190,75,10],[670,155,70,10],[880,190,70,10],[1000,155,70,10],[1220,190,75,10],[1360,155,70,10],[1570,190,70,10]];
+function reset(){player={x:34,y:180,vx:0,vy:0,w:13,h:20,on:false,inv:0};coins=[[205,170],[325,138],[565,170],[695,135],[905,170],[1025,135],[1245,170],[1385,135],[1595,170],[1660,200]].map(p=>({x:p[0],y:p[1],got:false}));enemies=[{x:360,y:216,v:0.65,alive:true},{x:610,y:174,v:0.7,alive:true},{x:950,y:216,v:0.8,alive:true},{x:1300,y:216,v:0.9,alive:true}];camera=0;score=0;won=false;dead=false;frame=0;status.textContent="LET'S GO!";updateScore()}
+function updateScore(){coinLabel.textContent=score}
+function rect(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ // layered pixel sky
+ rect(0,0,W,H,'#70c9ed');for(let i=0;i<10;i++){let x=(i*83-camera*.18)%560;if(x< -60)x+=560;rect(x,35+(i%3)*20,26,8,'#b9edfa');rect(x+7,27+(i%3)*20,22,8,'#b9edfa')}
+ for(let i=0;i<9;i++){let x=(i*95-camera*.35)%600;if(x< -80)x+=600;rect(x,190,42,42,'#67b879');rect(x+8,178,28,12,'#67b879')}
+ ctx.save();ctx.translate(-camera,0);
+ platforms.forEach(([x,y,w,h])=>{rect(x,y,w,h,'#9b5835');rect(x,y,w,7,'#55bd57');for(let tx=x;tx<x+w;tx+=18){rect(tx,y+13,9,7,'#b97545');rect(tx+9,y+24,8,7,'#75402f')}});
+ // flag
+ rect(1740,150,5,82,'#f5f1d4');rect(1745,150,35,22,'#ffdf58');rect(1745,172,25,8,'#e94c56');
+ coins.forEach(o=>{if(o.got)return;let bob=Math.sin(frame*.12+o.x)*2;rect(o.x-3,o.y-6+bob,7,12,'#f9ae35');rect(o.x-1,o.y-5+bob,3,9,'#fff08a')});
+ enemies.forEach(e=>{if(!e.alive)return;rect(e.x-8,e.y-10,16,10,'#8e4b9d');rect(e.x-6,e.y-15,12,7,'#b56ac2');rect(e.x-5,e.y-7,3,3,'#fff');rect(e.x+2,e.y-7,3,3,'#fff');rect(e.x-6,e.y,4,3,'#50365e');rect(e.x+3,e.y,4,3,'#50365e')});
+ // original pixel hero
+ let x=player.x,y=player.y;rect(x+3,y,8,5,'#f2bb83');rect(x+1,y-3,12,5,'#e44f4f');rect(x+3,y-6,8,4,'#e44f4f');rect(x+4,y+5,7,6,'#2376bd');rect(x+2,y+10,11,6,'#3154a4');rect(x+2,y+16,4,4,'#553b32');rect(x+9,y+16,4,4,'#553b32');rect(x+9,y+2,2,2,'#24243b');
+ ctx.restore();
+ if(won||dead){rect(0,0,W,H,'#11182bdc');ctx.textAlign='center';ctx.fillStyle=won?'#ffe36e':'#fff';ctx.font='bold 24px monospace';ctx.fillText(won?'LEVEL CLEAR!':'TRY AGAIN!',W/2,116);ctx.font='12px monospace';ctx.fillStyle='#fff';ctx.fillText(won?'Du hast die Flagge erreicht!':'Kein Problem — versuch es nochmal.',W/2,140);ctx.fillText('ENTER = NEUSTART',W/2,168)}
+}
+function tick(){
+ frame++;if(!won&&!dead){
+ const left=keys.ArrowLeft||keys.a||keys.A,right=keys.ArrowRight||keys.d||keys.D,jump=keys[' ']||keys.ArrowUp||keys.w||keys.W;
+ player.vx=(right?2.15:0)-(left?2.15:0);player.x=Math.max(0,Math.min(world-player.w,player.x+player.vx));
+ if(jump&&player.on){player.vy=-7.3;player.on=false}
+ player.vy=Math.min(8,player.vy+.34);let oldY=player.y;player.y+=player.vy;player.on=false;
+ platforms.forEach(([x,y,w,h])=>{if(player.x+player.w>x&&player.x<x+w&&oldY+player.h<=y+3&&player.y+player.h>=y&&player.vy>=0){player.y=y-player.h;player.vy=0;player.on=true}});
+ coins.forEach(o=>{if(!o.got&&Math.abs(player.x+6-o.x)<12&&Math.abs(player.y+8-o.y)<15){o.got=true;score++;updateScore()}});
+ enemies.forEach(e=>{if(!e.alive)return;e.x+=e.v;if(e.x<e.home||e.x>e.end)e.v*=-1;if(player.x+player.w>e.x-8&&player.x<e.x+8&&player.y+player.h>e.y-14&&player.y<e.y+3){if(player.vy>1&&oldY+player.h<=e.y-5){e.alive=false;player.vy=-5}else dead=true}});
+ if(player.y>H+30)dead=true;if(player.x>1728){won=true;status.textContent='LEVEL COMPLETE!'}camera=Math.max(0,Math.min(world-W,player.x-W*.35));if(dead)status.textContent='TRY AGAIN';}
+ draw();requestAnimationFrame(tick)
+}
+enemies.forEach((e,i)=>{e.home=[330,570,910,1260][i];e.end=e.home+55});
+window.addEventListener('keydown',e=>{if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();keys[e.key]=true;if((won||dead)&&e.key==='Enter')reset()});
+window.addEventListener('keyup',e=>keys[e.key]=false);
+function bind(id,key){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>keys[key]=false))}
+bind('left','ArrowLeft');bind('right','ArrowRight');bind('jump',' ');
+reset();tick();
+})();
+</script></body></html>
