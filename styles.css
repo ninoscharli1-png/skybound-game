@@ -547,9 +547,13 @@ body{background:#080d1b}
   display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
 }
 .mode-copy::before{
-  top:9px;left:12px;width:30px;height:48px;
-  border-radius:50% 50% 42% 42%;
-  background:radial-gradient(circle at 50% 10%,#ff5265 0 9px,transparent 10px),radial-gradient(ellipse at 50% 76%,#17243a 0 13px,#080f1d 14px 18px,transparent 19px);
+  top:7px;left:10px;width:46px;height:55px;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 13%,#ff5265 0 9px,transparent 10px),
+    linear-gradient(105deg,transparent 42%,#26374c 44% 56%,#101a2b 59%,transparent 62%) 9px 13px/28px 30px no-repeat,
+    radial-gradient(ellipse at 50% 78%,#17243a 0 13px,#080f1d 14px 18px,transparent 19px);
+  filter:drop-shadow(0 2px 1px #0008);
 }
 .mode-copy::after{
   content:"";position:absolute;right:10px;top:16px;width:58px;height:31px;
