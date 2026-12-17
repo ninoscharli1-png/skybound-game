@@ -638,3 +638,14 @@ body{background:#080d1b}
   .pixel-game-section:fullscreen .pixel-game-controls,
   .pixel-game-section:-webkit-full-screen .pixel-game-controls{margin-top:7px}
 }
+
+/* Pixel Quest hero skin selector */
+.pixel-game-customize-row{display:flex;justify-content:center;margin-top:10px}
+.pixel-game-customize-row button{min-width:180px;border-color:#f3d66c;color:#ffe99a}
+.pq-skin-panel{max-width:680px;margin:12px auto 0;padding:14px;border:1px solid #e7c65c88;border-radius:10px;background:#101b2b;text-align:center}
+.pq-skin-panel[hidden]{display:none!important}
+.pq-skin-panel>strong{display:block;margin-bottom:12px;color:#ffe99a;font:900 12px monospace;letter-spacing:1px}
+.pq-skin-options{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.pq-skin-options button{min-height:40px;padding:8px 12px;border:2px solid #7186a7;border-radius:7px;background:#243854;color:#fff;font:bold 11px monospace;cursor:pointer}
+.pq-skin-options button:hover,.pq-skin-options button[aria-pressed="true"]{border-color:#ffe36e;background:#4b472b;box-shadow:0 0 12px #ffe36e55}
+@media(max-width:600px){.pq-skin-panel{padding:10px}.pq-skin-options{gap:6px}.pq-skin-options button{flex:1 1 42%;font-size:10px}}
