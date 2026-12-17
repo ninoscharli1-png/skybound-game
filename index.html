@@ -295,8 +295,10 @@
         }
         function start(){cancelAnimationFrame(raf);reset();loop()}
         function next(){if(dead){start();return}if(won){if(level===LEVELS-1)level=0;else level++;start()}}
-        document.getElementById('pixel-quest-button').addEventListener('click',()=>{document.getElementById('pixel-quest-section').hidden=false;document.getElementById('pixel-quest-section').scrollIntoView({behavior:'smooth',block:'start'});start()});
-        document.getElementById('pixel-quest-back').addEventListener('click',()=>{document.getElementById('pixel-quest-section').hidden=true;document.getElementById('game-hub').scrollIntoView({behavior:'smooth',block:'start'});cancelAnimationFrame(raf)});
+        const pixelSection=document.getElementById('pixel-quest-section');
+        const onlyUpSection=document.querySelector('.game-section');
+        document.getElementById('pixel-quest-button').addEventListener('click',()=>{cancelAnimationFrame(raf);onlyUpSection.hidden=true;pixelSection.hidden=false;pixelSection.scrollIntoView({behavior:'smooth',block:'start'});start()});
+        document.getElementById('pixel-quest-back').addEventListener('click',()=>{pixelSection.hidden=true;onlyUpSection.hidden=false;cancelAnimationFrame(raf);onlyUpSection.scrollIntoView({behavior:'smooth',block:'start'});});
         window.addEventListener('keydown',e=>{if(!document.getElementById('pixel-quest-section').hidden&&[' ','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();keys[e.key]=true;if((won||dead)&&e.key==='Enter'&&!document.getElementById('pixel-quest-section').hidden)next()});
         window.addEventListener('keyup',e=>keys[e.key]=false);
         function bind(id,key){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>keys[key]=false))}
