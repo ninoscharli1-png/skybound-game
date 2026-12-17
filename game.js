@@ -234,24 +234,33 @@
     const sun=new THREE.DirectionalLight(0xffe9c8,2.7);sun.position.set(-24,38,24);scene.add(sun);
     const fill=new THREE.DirectionalLight(0xa6d4ed,.55);fill.position.set(20,14,-18);scene.add(fill);
     const grass=new THREE.MeshStandardMaterial({map:texture("#548f4e",1100,37),roughness:.92});
-    const platformGreens=[0x548f4e,0x668f57,0x527f68,0x718e58,0x4c806e].map(color=>new THREE.MeshStandardMaterial({color,map:texture("#548f4e",420,color),roughness:.9}));
+    const platformThemes=[
+      [0x548f4e,0x668f57,0x527f68,0x718e58,0x4c806e],
+      [0x9a493b,0xb65c42,0x793d48,0xd18a54,0x8b493c],
+      [0x5b9eae,0x78c2d1,0x477eaa,0xb0e7ee,0x568fae],
+      [0x654f9c,0x8065bd,0x4d4388,0xb078d0,0x574d9d]
+    ].map((palette,theme)=>palette.map(color=>new THREE.MeshStandardMaterial({color,roughness:.82,emissive:color,emissiveIntensity:.035})));
     const crystalGlow=new THREE.MeshStandardMaterial({color:0x6beaff,metalness:.35,roughness:.18,emissive:0x087b9c,emissiveIntensity:1.1});
     const runeGold=mat(0xf1c978,.42);
     const rock=new THREE.MeshStandardMaterial({map:texture("#76675b",700,86),roughness:1});
     const rockDark=mat(0x55504c,1),moss=mat(0x50764a,1),bark=mat(0x70482f,1);
     const leaf=mat(0x28754a,1),leaf2=mat(0x4b9856,1),gold=mat(0xffd36b,.35);
     const rocks=[],tufts=[],trunks=[],crowns=[];
-    platforms=[];
+    platforms=[];parkourSpecials=[];
     ROUTE.forEach((p,i)=>{
       const [x,y,z,r]=p,group=new THREE.Group();group.position.set(x,y,z);
+      const moving=i>2&&i<ROUTE.length-2&&i%7===3,vanishing=i>2&&i<ROUTE.length-2&&i%7===5;
       const side=new THREE.Mesh(new THREE.CylinderGeometry(r*.98,r*.48,1.65,28,3),rock);
       side.position.y=-.83;group.add(side);
-      const top=new THREE.Mesh(new THREE.CircleGeometry(r*.98,40),i===0?grass:platformGreens[i%platformGreens.length]);
+      const top=new THREE.Mesh(new THREE.CircleGeometry(r*.98,40),i===0?grass:platformThemes[Math.floor(i/6)%platformThemes.length][i%5]);
       top.rotation.x=-Math.PI/2;top.position.y=.008;group.add(top);
       const rim=new THREE.Mesh(new THREE.TorusGeometry(r*.94,.045,6,40),i%4===0?runeGold:moss);
       rim.rotation.x=Math.PI/2;rim.position.y=.012;group.add(rim);
       scene.add(group);
-      platforms.push({x,y,z,radius:r,top:y,bottom:y-1.66,index:i});
+      const platformData={x,y,z,homeX:x,radius:r,top:y,bottom:y-1.66,index:i,group,moving,vanishing,triggeredAt:0,vanished:false};
+      platforms.push(platformData);
+      if(moving||vanishing)parkourSpecials.push(platformData);
+      if(moving){const arrows=new THREE.Mesh(new THREE.TorusGeometry(.24,.035,5,18),crystalGlow);arrows.rotation.x=Math.PI/2;arrows.position.set(0,.08,0);group.add(arrows);}
       if(i>0&&i%3===0){
         const halo=new THREE.Mesh(new THREE.TorusGeometry(r*.66,.025,5,36),crystalGlow);
         halo.rotation.x=Math.PI/2;halo.position.set(x,y+.025,z);scene.add(halo);
@@ -888,7 +897,10 @@
   }
   function buildCrystals(){
     crystals=[];const crystalMat=new THREE.MeshStandardMaterial({color:0x55eaff,metalness:.45,roughness:.2,emissive:0x087b9c,emissiveIntensity:.65});
-    ROUTE.forEach((p,i)=>{if(i>0&&i<ROUTE.length-1&&i%3===1){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.29),crystalMat);m.position.set(p[0],p[1]+1.05,p[2]);scene.add(m);crystals.push({mesh:m,collected:false});}});
+    ROUTE.forEach((p,i)=>{
+      if(i>0&&i<ROUTE.length-1&&i%3===1){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.29),crystalMat);m.position.set(p[0],p[1]+1.05,p[2]);scene.add(m);crystals.push({mesh:m,collected:false});}
+      if(i>4&&i<ROUTE.length-2&&i%6===4){const secretMat=new THREE.MeshStandardMaterial({color:0xffd66e,metalness:.55,roughness:.16,emissive:0xb87919,emissiveIntensity:1.25});const secret=new THREE.Mesh(new THREE.OctahedronGeometry(.39),secretMat);const side=i%2?1:-1;secret.position.set(p[0]+side*(p[3]+1.05),p[1]+.9,p[2]-.35);secret.rotation.z=.35;scene.add(secret);crystals.push({mesh:secret,collected:false,secret:true});}
+    });
   }
   function buildShop(){
     const shop=new THREE.Group();shop.position.set(-4.35,0,3.45);scene.add(shop);
@@ -944,7 +956,7 @@
     player.rotation.set(0,0,0);
     rig.rotation.set(0,0,0);rig.position.set(0,0,0);rig.scale.set(1,1,1);
     yaw=0;pitch=.16;vy=0;grounded=true;climbAction=null;score=0;walkClock=0;landingClock=0;jumpVx=0;jumpVz=0;coyoteUntil=0;jumpBufferedUntil=0;
-    crystals.forEach(c=>{c.collected=false;c.mesh.visible=true;});runnerPickups.forEach(c=>{c.collected=false;c.mesh.visible=true;});runnerGates.forEach(g=>{g.passed=false;});
+    resetParkourSpecials();crystals.forEach(c=>{c.collected=false;c.mesh.visible=true;});runnerPickups.forEach(c=>{c.collected=false;c.mesh.visible=true;});runnerGates.forEach(g=>{g.passed=false;});
     climbPrompt.style.display="none";$("shop-prompt").style.display="none";updateHUD();
   }
   function startGame(){
@@ -957,8 +969,9 @@
   function solveCollisions(oldX,oldY,oldZ){
     let x=player.position.x,y=player.position.y,z=player.position.z,onTop=false;
     for(const p of platforms){
+      if(p.vanished)continue;
       const inside=isInsideTop(p,x,z);
-      if(inside&&vy<=0&&oldY>=p.top-.012&&y<=p.top){y=p.top;vy=0;onTop=true;continue;}
+      if(inside&&vy<=0&&oldY>=p.top-.012&&y<=p.top){y=p.top;vy=0;onTop=true;if(p.vanishing&&!p.triggeredAt)p.triggeredAt=performance.now();continue;}
       if(inside&&vy>0&&oldY+CONFIG.playerHeight<=p.bottom+.002&&y+CONFIG.playerHeight>=p.bottom){y=p.bottom-CONFIG.playerHeight;vy=0;continue;}
       const overlap=y<p.top-.025&&y+CONFIG.playerHeight>p.bottom+.02;
       if(overlap){
@@ -985,6 +998,19 @@
     const dx=player.position.x-p.x,dz=player.position.z-p.z,len=Math.hypot(dx,dz)||1;
     climbAction={from:player.position.clone(),to:new THREE.Vector3(p.x+dx/len*p.radius*.34,p.top,p.z+dz/len*p.radius*.34),time:0,duration:CONFIG.climbDuration};
     vy=0;grounded=false;say("Du ziehst dich an der Kante hoch!");
+  }
+  function updateParkourSpecials(dt,time){
+    for(const p of parkourSpecials){
+      if(p.moving&&!p.vanished){p.x=p.homeX+Math.sin(time*.00125+p.index*1.7)*2.05;p.group.position.x=p.x;}
+      if(p.vanishing&&p.triggeredAt&&!p.vanished){
+        const elapsed=time-p.triggeredAt;
+        if(elapsed>950){p.vanished=true;p.group.visible=false;}
+        else if(elapsed>550){p.group.scale.setScalar(Math.max(.08,1-(elapsed-550)/400));}
+      }
+    }
+  }
+  function resetParkourSpecials(){
+    for(const p of parkourSpecials){p.x=p.homeX;p.group.position.x=p.homeX;p.group.scale.set(1,1,1);p.group.visible=true;p.triggeredAt=0;p.vanished=false;}
   }
   function animateCharacter(dt){
     if(gameMode==="car")return;
@@ -1027,6 +1053,7 @@
       }
     }
     if(running&&$("shop-modal").hidden&&$("settings-modal").hidden){
+      if(gameMode==="parkour")updateParkourSpecials(frameDt,time);
       if(gameMode==="snow"){
         updateSnowRush(frameDt);
       }else if(gameMode==="car"){
@@ -1051,7 +1078,7 @@
         }
         if(player.position.y < -5){finishFall();}
         else{
-          crystals.forEach(c=>{if(c.collected)return;c.mesh.rotation.y+=frameDt*1.4;if(player.position.distanceTo(c.mesh.position)<1.2){c.collected=true;c.mesh.visible=false;score++;wallet++;saveWallet();updateShopUI();}});
+          crystals.forEach(c=>{if(c.collected)return;c.mesh.rotation.y+=frameDt*1.4;if(player.position.distanceTo(c.mesh.position)<(c.secret?1.35:1.2)){c.collected=true;c.mesh.visible=false;score++;wallet+=c.secret?3:1;saveWallet();updateShopUI();if(c.secret)say("GEHEIMKRISTALL! +3 KRISTALLE!");}});
           climbPrompt.style.display=findClimbTarget()?"block":"none";
           $("shop-prompt").style.display=nearShop()?"block":"none";
           if(nearShop())$("shop-prompt").textContent="F · SHOP ÖFFNEN";
