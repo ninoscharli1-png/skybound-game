@@ -187,3 +187,6 @@ kbd{font:800 9px 'DM Sans',sans-serif;color:#eaf5ee;background:#273b4d;border:1p
 .settings-hint{margin:18px 0 0;color:#9eafbd;font-size:10px}
 .game-stage:fullscreen .settings-modal,.game-stage:-webkit-full-screen .settings-modal{position:absolute;inset:0;z-index:10000}
 @media(max-width:560px){.settings-panel{padding:17px}.settings-header h2{font-size:30px}.sound-setting{grid-template-columns:1fr 1fr 38px;gap:8px}.sound-setting strong{font-size:11px}.sound-setting small{font-size:9px}}
+
+
+.race-status{width:min(100%,900px);margin:8px auto 12px;padding:9px 12px;border:1px solid rgba(88,224,255,.3);border-radius:12px;background:rgba(10,24,43,.82);color:#a8efff;text-align:center;font-size:11px;font-weight:800;letter-spacing:.7px;line-height:1.5;box-shadow:0 0 18px rgba(29,194,235,.08)}
