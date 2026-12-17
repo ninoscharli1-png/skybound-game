@@ -928,7 +928,7 @@
           }
         }
       }
-      if(gameMode!=="runner")updateHUD();animateCharacter(frameDt);
+      if(gameMode!=="runner"&&gameMode!=="snow")updateHUD();animateCharacter(frameDt);
     }
     const follow=gameMode==="car"?raceCar:player;const target=new THREE.Vector3(follow.position.x,follow.position.y+1.25,follow.position.z),d=gameMode==="runner"?9:gameMode==="car"?11:gameMode==="snow"?10:CONFIG.cameraDistance,h=Math.cos(pitch)*d;
     const desired=gameMode==="car"?new THREE.Vector3(target.x+Math.sin(raceCar.rotation.y)*12,target.y+5.2,target.z+Math.cos(raceCar.rotation.y)*12):new THREE.Vector3(target.x+Math.sin(yaw)*h,target.y+Math.sin(pitch)*d+1,target.z+Math.cos(yaw)*h);
