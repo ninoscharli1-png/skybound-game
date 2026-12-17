@@ -429,10 +429,23 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
  for(let i=0;i<46;i++)for(const side of [-1,1]){const h=5+(i*17%13),w=2+(i%3),m=new THREE.Mesh(new THREE.BoxGeometry(w,h,3.5),new THREE.MeshStandardMaterial({color:side<0?0x151c40:0x241333,emissive:side<0?0x092c60:0x501044,emissiveIntensity:.55,roughness:.8}));m.position.set(side*(9+(i%4)*2),h/2-0.1,-i*11-8);scene.add(m);buildings.push(m);for(let y=1;y<h-1;y+=2.5){const win=new THREE.Mesh(new THREE.BoxGeometry(.09,.65,.12),side<0?cyan:pink);win.position.set(m.position.x-side*(w/2+.06),y,-i*11-6.2);scene.add(win)}}
  const stars=new THREE.Group();scene.add(stars);for(let i=0;i<150;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.045,6,6),new THREE.MeshBasicMaterial({color:i%2?0x59dcff:0xff5bd4}));s.position.set(Math.sin(i*19)*42,3+(i*7%28),-i*4-4);stars.add(s)}
  const runner=new THREE.Group();scene.add(runner);
- const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.75,5,9),new THREE.MeshStandardMaterial({color:0x263c68,metalness:.55,roughness:.25,emissive:0x153d77,emissiveIntensity:.6}));body.position.y=1.12;runner.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.34,14,12),new THREE.MeshStandardMaterial({color:0xd8f8ff,metalness:.25,roughness:.2}));head.position.set(0,1.83,-.04);runner.add(head);
- const visor=new THREE.Mesh(new THREE.BoxGeometry(.43,.12,.16),new THREE.MeshBasicMaterial({color:0x13eaff}));visor.position.set(0,1.86,-.32);runner.add(visor);
- const pack=new THREE.Mesh(new THREE.BoxGeometry(.55,.5,.28),pink);pack.position.set(0,1.25,.38);runner.add(pack);
+ const runnerRig=new THREE.Group();runner.add(runnerRig);
+ const suitMat=new THREE.MeshStandardMaterial({color:0x263c68,metalness:.48,roughness:.28,emissive:0x153d77,emissiveIntensity:.65});
+ const jointMat=new THREE.MeshStandardMaterial({color:0x9deeff,metalness:.35,roughness:.24,emissive:0x1688ad,emissiveIntensity:.45});
+ const skinMat=new THREE.MeshStandardMaterial({color:0xd8f8ff,metalness:.2,roughness:.3});
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.64,5,10),suitMat);torso.position.y=1.25;runnerRig.add(torso);
+ const chest=new THREE.Mesh(new THREE.BoxGeometry(.5,.19,.39),cyan);chest.position.set(0,1.35,-.02);runnerRig.add(chest);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.29,16,14),skinMat);head.position.set(0,1.91,-.04);runnerRig.add(head);
+ const visor=new THREE.Mesh(new THREE.BoxGeometry(.43,.13,.16),new THREE.MeshBasicMaterial({color:0x13eaff}));visor.position.set(0,1.94,-.3);runnerRig.add(visor);
+ const pack=new THREE.Mesh(new THREE.BoxGeometry(.48,.48,.25),pink);pack.position.set(0,1.27,.34);runnerRig.add(pack);
+ function addLimb(pivot,length,radius,material,foot=false){const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(radius,length,4,8),material);mesh.position.y=-length*.42;pivot.add(mesh);if(foot){const shoe=new THREE.Mesh(new THREE.BoxGeometry(.27,.14,.43),pink);shoe.position.set(0,-length*.82,-.11);pivot.add(shoe)}}
+ const arms=[],legs=[];
+ for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.43,1.55,0);runnerRig.add(arm);addLimb(arm,.57,.115,suitMat);const hand=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),jointMat);hand.position.y=-.56;arm.add(hand);arms.push(arm);
+ const leg=new THREE.Group();leg.position.set(side*.2,.88,0);runnerRig.add(leg);addLimb(leg,.65,.14,suitMat,true);legs.push(leg)}
+ const platformMat=new THREE.MeshStandardMaterial({color:0x252b50,metalness:.55,roughness:.3,emissive:0x111d4c,emissiveIntensity:.8});
+ const platformEdge=new THREE.MeshStandardMaterial({color:0x17dfff,emissive:0x00bde8,emissiveIntensity:1.7});
+ const runPlatforms=[];
+ for(let row=0;row<3;row++)for(let i=0;i<22;i++){const tile=new THREE.Group(),base=new THREE.Mesh(new THREE.BoxGeometry(2.86,.24,5.1),platformMat);base.position.y=-.19;tile.add(base);const edge=new THREE.Mesh(new THREE.BoxGeometry(2.9,.055,5.14),platformEdge);edge.position.y=-.055;tile.add(edge);tile.position.set((row-1)*3,0,-i*5.15-2.5);scene.add(tile);runPlatforms.push(tile)}
  const obstacleMat=new THREE.MeshStandardMaterial({color:0xff4d70,emissive:0xb50045,emissiveIntensity:1.4,metalness:.2});
  const orbMat=new THREE.MeshStandardMaterial({color:0xffdc55,emissive:0xffa900,emissiveIntensity:2.3,metalness:.2});
  const obstacles=[],orbs=[];let lane=1,targetLane=1,distance=0,orbCount=0,speed=18,jump=0,jumpV=0,slide=0,active=false,dead=false,last=0,best=Number(localStorage.getItem('skybound-neon-best')||0),audio=null;
@@ -453,13 +466,13 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
  function slideNow(){if(active&&jump<=.05){slide=.72;sound(330)}}
  function loop(now){if(!active)return;const dt=Math.min(.04,(now-last)/1000||.016);last=now;distance+=speed*dt;speed=Math.min(30,18+distance*.014);const travel=speed*dt;
   lane=THREE.MathUtils.damp(lane,targetLane,13,dt);runner.position.x=(lane-1)*3;runner.position.y=0;
-  jumpV-=22*dt;jump=Math.max(0,jump+jumpV*dt);if(jump===0&&jumpV<0)jumpV=0;slide=Math.max(0,slide-dt);runner.position.y=jump;runner.scale.y=slide>0?.55:1;runner.position.z=0;
+  jumpV-=22*dt;jump=Math.max(0,jump+jumpV*dt);if(jump===0&&jumpV<0)jumpV=0;slide=Math.max(0,slide-dt);runner.position.y=jump;runnerRig.scale.y=slide>0?.52:1;runnerRig.position.y=slide>0?-.18:0;runner.position.z=0;const runPhase=now*.015;const gait=slide>0?.12:Math.min(1,speed/18);arms[0].rotation.x=Math.sin(runPhase)*.85*gait;arms[1].rotation.x=-Math.sin(runPhase)*.85*gait;legs[0].rotation.x=-Math.sin(runPhase)*.95*gait;legs[1].rotation.x=Math.sin(runPhase)*.95*gait;runnerRig.rotation.x=slide>0?.22:0;
   runner.rotation.z=THREE.MathUtils.damp(runner.rotation.z,(targetLane-lane)*-.13,9,dt);
   obstacles.forEach(o=>{o.z+=travel;o.g.position.z=o.z;if(!o.passed&&o.z>-.9&&o.z<1.1){o.passed=true;if(o.lane===Math.round(lane)){const safe=o.type==='hurdle'?jump>.55:o.type==='gate'?slide>0:true;if(!safe){end();return}}}if(o.z>12){o.z-=525;o.lane=Math.floor(Math.random()*3);o.g.position.x=[-3,0,3][o.lane];o.passed=false}});
   if(!active)return;
   orbs.forEach(o=>{o.z+=travel;o.m.position.z=o.z;o.m.rotation.y+=dt*3;if(!o.taken&&o.z>-.8&&o.z<1.2&&o.lane===Math.round(lane)){o.taken=true;o.m.visible=false;orbCount++;sound(920)}if(o.z>12){o.z-=525;o.lane=Math.floor(Math.random()*3);o.m.position.x=[-3,0,3][o.lane];o.taken=false;o.m.visible=true}});
   const t=now*.001;runner.position.y+=Math.sin(t*11)*.035*(jump===0&&slide===0?1:0);camera.position.x=THREE.MathUtils.damp(camera.position.x,runner.position.x*.25,3,dt);camera.lookAt(runner.position.x*.2,1,-8);
-  buildings.forEach(b=>{b.position.z+=travel;if(b.position.z>15)b.position.z-=506});stars.rotation.z+=dt*.002;
+  buildings.forEach(b=>{b.position.z+=travel;if(b.position.z>15)b.position.z-=506});runPlatforms.forEach(p=>{p.position.z+=travel;if(p.position.z>12)p.position.z-=113.3});stars.rotation.z+=dt*.002;
   updateHud();renderer.render(scene,camera);if(active)requestAnimationFrame(loop)}
  function resize(){const w=Math.max(320,mount.clientWidth),h=Math.max(260,mount.clientHeight||w*.56);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(mount);resize();
  const keys={};window.addEventListener('keydown',e=>{if(sec.hidden)return;const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowdown','arrowup',' '].includes(k))e.preventDefault();if((k==='a'||k==='arrowleft')&&!e.repeat)move(-1);if((k==='d'||k==='arrowright')&&!e.repeat)move(1);if((k===' '||k==='w'||k==='arrowup')&&!e.repeat)jumpNow();if(k==='s'||k==='arrowdown')slideNow()});
