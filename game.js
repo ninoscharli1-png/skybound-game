@@ -429,15 +429,16 @@
     const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-18,28,14);snowRushGroup.add(sun);
     const snow=mat(0xeaf5fb,.96),ice=mat(0x9dd8ec,.42),edge=mat(0x6bdcf4,.3),deep=mat(0x7899b0,1);
     const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,760),deep);ground.rotation.x=-Math.PI/2;ground.position.set(0,-1.1,-300);snowRushGroup.add(ground);
-    for(let z=14;z>-632;z-=2){
-      const x=snowRushCurveX(z),section=new THREE.Mesh(new THREE.BoxGeometry(19,.75,2.3),snow);
-      section.position.set(x,-.42,z-1.1);snowRushGroup.add(section);
+    const roadGeo=new THREE.BoxGeometry(19,.75,4.3),bankGeo=new THREE.BoxGeometry(.45,.55,4.3),glowGeo=new THREE.BoxGeometry(.09,.08,4.3);
+    for(let z=14;z>-632;z-=4){
+      const x=snowRushCurveX(z),section=new THREE.Mesh(roadGeo,snow);
+      section.position.set(x,-.42,z-2.1);snowRushGroup.add(section);
       for(const side of [-1,1]){
-        const bank=new THREE.Mesh(new THREE.BoxGeometry(.45,.55,2.3),ice);bank.position.set(x+side*9.25,-.12,z-1.1);snowRushGroup.add(bank);
-        const glow=new THREE.Mesh(new THREE.BoxGeometry(.09,.08,2.3),edge);glow.position.set(x+side*9.02,.12,z-1.1);snowRushGroup.add(glow);
+        const bank=new THREE.Mesh(bankGeo,ice);bank.position.set(x+side*9.25,-.12,z-2.1);snowRushGroup.add(bank);
+        const glow=new THREE.Mesh(glowGeo,edge);glow.position.set(x+side*9.02,.12,z-2.1);snowRushGroup.add(glow);
       }
     }
-    const trunk=mat(0x62452f,1),pine=[0x1c655b,0x287c70,0x3b8c80].map(c=>mat(c,1)),rock=mat(0x73899a,.95);
+    const trunk=mat(0x62452f,1),pine=[0x1c655b,0x287c70,0x3b8c80].map(c=>mat(c,1)),rock=mat(0x73899a,.95),coinMat=new THREE.MeshStandardMaterial({color:0xffd45c,metalness:.7,roughness:.22,emissive:0x8b5700,emissiveIntensity:.6});
     for(let i=0;i<70;i++){
       const z=7-i*8.8,center=snowRushCurveX(z);
       for(const side of [-1,1]){
@@ -459,7 +460,6 @@
         snowRushObstacles.push({z:z-3.8,lane,radius:1.1});
       }
       if(i%2===1){
-        const coinMat=new THREE.MeshStandardMaterial({color:0xffd45c,metalness:.7,roughness:.22,emissive:0x8b5700,emissiveIntensity:.6});
         const coin=new THREE.Mesh(new THREE.TorusGeometry(.42,.13,8,18),coinMat);coin.position.set(center+[-4.8,0,4.8][i%3],1.15,z-6.2);snowRushGroup.add(coin);
         snowRushCoins.push({mesh:coin,collected:false});
       }
