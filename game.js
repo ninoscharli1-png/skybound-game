@@ -429,6 +429,18 @@
     const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-18,28,14);snowRushGroup.add(sun);
     const snow=mat(0xeaf5fb,.96),ice=mat(0x9dd8ec,.42),edge=mat(0x6bdcf4,.3),deep=mat(0x7899b0,1);
     const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,760),deep);ground.rotation.x=-Math.PI/2;ground.position.set(0,-1.1,-300);snowRushGroup.add(ground);
+    const peakMats=[0x9ab8cc,0x7699b2,0xc2d9e8].map(color=>mat(color,1));
+    for(let i=0;i<24;i++){
+      const side=i%2?1:-1,z=8-i*26,x=snowRushCurveX(z)+side*(34+(i%4)*7);
+      const peak=new THREE.Mesh(new THREE.ConeGeometry(10+(i%3)*2,20+(i%4)*4,5),peakMats[i%3]);
+      peak.position.set(x,8,z);peak.rotation.z=(i%3-1)*.08;snowRushGroup.add(peak);
+    }
+    const snowPine=[0x15584f,0x287c70,0x3b8c80].map(color=>mat(color,1));
+    for(let i=0;i<38;i++){
+      const z=2-i*16,side=i%2?1:-1,x=snowRushCurveX(z)+side*(22+(i%3)*2);
+      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,1.8,6),mat(0x62452f,1));trunk.position.set(x,.1,z);snowRushGroup.add(trunk);
+      const crown=new THREE.Mesh(new THREE.ConeGeometry(1.25,3.6,7),snowPine[i%3]);crown.position.set(x,2.1,z);snowRushGroup.add(crown);
+    }
     const roadGeo=new THREE.BoxGeometry(19,.75,4.3),bankGeo=new THREE.BoxGeometry(.45,.55,4.3),glowGeo=new THREE.BoxGeometry(.09,.08,4.3);
     for(let z=14;z>-632;z-=4){
       const x=snowRushCurveX(z),section=new THREE.Mesh(roadGeo,snow);
