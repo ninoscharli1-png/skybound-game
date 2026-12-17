@@ -406,7 +406,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
  document.addEventListener('fullscreenchange',()=>{$('sr-fullscreen').textContent=document.fullscreenElement?'⤢ BEENDEN':'⛶ VOLLBILD';resize()});
  const only=document.querySelector('.game-section'),pixel=document.getElementById('pixel-quest-section');only.parentNode.insertBefore(sec,pixel);
  $('slide-rush-button').addEventListener('click',()=>{active=false;only.hidden=true;pixel.hidden=true;sec.hidden=false;sec.scrollIntoView({behavior:'smooth',block:'start'});$('sr-title').textContent='BEREIT FÜR DAS RENNEN?';$('sr-start').querySelector('p').textContent='Schwimme geradeaus mit dem Kopf voraus bis in den großen Zielpool!';$('sr-start-button').textContent='RENNEN STARTEN ↗';$('sr-start').hidden=false;resize()});
- ['only-up-button','map-switch-button','car-race-button','snow-rush-button','pixel-quest-button'].forEach(id=>$(id).addEventListener('click',()=>{active=false;sec.hidden=true},true));
+ ['only-up-button','map-switch-button','car-race-button','snow-rush-button','pixel-quest-button','tower-stack-button'].forEach(id=>$(id).addEventListener('click',()=>{active=false;sec.hidden=true},true));
  bots.forEach((b)=>placeRider(b.model,b.progress,b.lane));placeRider(player,.012,0);$('sr-title').textContent='BEREIT FÜR DAS RENNEN?';renderer.render(scene,camera);
 })();
 </script></script>
@@ -527,7 +527,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
  $('nr-start-button').addEventListener('click',reset);$('nr-fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await sec.requestFullscreen()}catch(_){$('nr-status').textContent='VOLLBILD NICHT VERFÜGBAR'}});
  document.addEventListener('fullscreenchange',()=>{$('nr-fullscreen').textContent=document.fullscreenElement?'⤢ BEENDEN':'⛶ VOLLBILD';resize()});
  $('neon-run-button').addEventListener('click',()=>{active=false;document.querySelector('.game-section').hidden=true;$('pixel-quest-section').hidden=true;$('slide-rush-section').hidden=true;sec.hidden=false;sec.scrollIntoView({behavior:'smooth',block:'start'});$('nr-title').textContent='READY, RUNNER?';$('nr-copy').textContent='Drei Spuren. Eine endlose Neonstadt. Springe über Barrieren, rutsche unter Lasern durch und sammle Orbs!';$('nr-start-button').textContent='RUN STARTEN ↗';$('nr-start').hidden=false;resize()});
- ['only-up-button','map-switch-button','car-race-button','snow-rush-button','pixel-quest-button','slide-rush-button'].forEach(id=>$(id).addEventListener('click',()=>{active=false;sec.hidden=true},true));
+ ['only-up-button','map-switch-button','car-race-button','snow-rush-button','pixel-quest-button','slide-rush-button','tower-stack-button'].forEach(id=>$(id).addEventListener('click',()=>{active=false;sec.hidden=true},true));
  renderer.render(scene,camera);
 })();
 </script>
@@ -645,7 +645,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
         onlyUpSection.parentNode.insertBefore(pixelSection,onlyUpSection);
         document.getElementById('pixel-quest-button').addEventListener('click',()=>{cancelAnimationFrame(raf);onlyUpSection.hidden=true;pixelSection.hidden=false;pixelSection.scrollIntoView({behavior:'smooth',block:'start'});start()});
         // Jeder Arcade-Automat beendet Pixel Quest zuerst, danach übernimmt sein normaler Spiel-Handler.
-        ['only-up-button','map-switch-button','car-race-button','snow-rush-button'].forEach(id=>{
+        ['only-up-button','map-switch-button','car-race-button','snow-rush-button','tower-stack-button'].forEach(id=>{
           document.getElementById(id).addEventListener('click',()=>{
             cancelAnimationFrame(raf);
             pixelSection.hidden=true;
