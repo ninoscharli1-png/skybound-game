@@ -733,9 +733,10 @@
     // Snow Rush should have a clear alpine view; other maps keep their soft distance fog.
     scene.fog=mode==="snow"?null:new THREE.Fog(0x8bbbd5,55,145);
     if(mode!=="car"){$("height-value").parentElement.querySelector("small").textContent="HÖHE";$("gem-value").parentElement.querySelector("small").textContent="KRISTALLE";$("level-value").parentElement.querySelector("small").textContent="STRECKE";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";}
-    const mapSwitchButton=$("map-switch-button"),carButton=$("car-race-button");
+    const mapSwitchButton=$("map-switch-button"),carButton=$("car-race-button"),snowButton=$("snow-rush-button");
     if(mapSwitchButton)mapSwitchButton.textContent=mode==="runner"?"↔ ZUR PARKOUR-MAP WECHSELN":"↔ ZUR LASER-RUN-MAP WECHSELN";
     if(carButton)carButton.textContent=mode==="car"?"↔ ZUR PARKOUR-MAP WECHSELN":"🏁 AUTORENNEN · BESTZEIT SCHLAGEN";
+    if(snowButton)snowButton.textContent=mode==="snow"?"↔ ZUR PARKOUR-MAP WECHSELN":"❄ SNOW RUSH · BESTZEIT SCHLAGEN";
     if(mode==="snow"){
       buildSnowRush();player.visible=false;parkourObjects.forEach(object=>object.visible=false);if(runnerGroup)runnerGroup.visible=false;if(raceGroup)raceGroup.visible=false;snowRushGroup.visible=true;
       $("height-value").parentElement.querySelector("small").textContent="STRECKE";$("gem-value").parentElement.querySelector("small").textContent="MÜNZEN";$("level-value").parentElement.querySelector("small").textContent="FORTSCHRITT";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";
