@@ -45,7 +45,7 @@
   let arms=[], legs=[], playerMaterials={}, running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0, coyoteUntil=0, jumpBufferedUntil=0;
   let previousTime=0, runStartTime=0, timerEndTime=null, countdownEndsAt=0, countdownSoundNumber=0, boostUntil=0, speedUntil=0, shieldCharges=0, wallet=0, runnerPickups=[];
-  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0, raceGroup=null, raceCar=null, raceDistance=0, raceSpeed=0, raceBoostPads=[], raceLateral=0, raceSteer=0, raceObstacles=[], snowRushGroup=null, snowRushObstacles=[], snowRushCoins=[], snowRushDistance=0, snowRushLateral=0, snowRushSpeed=0, snowRushJumpStart=0, snowRushJumping=false, snowRushBest=Number(loadStored("skybound-snow-best",0))||0;
+  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0, raceGroup=null, raceCar=null, raceDistance=0, raceSpeed=0, raceBoostPads=[], raceLateral=0, raceSteer=0, raceObstacles=[], snowRushGroup=null, snowRushObstacles=[], snowRushCoins=[], snowRushDistance=0, snowRushLateral=0, snowRushSpeed=0, snowRushJumpStart=0, snowRushJumping=false, snowRushJumpArmed=true, snowRushBest=Number(loadStored("skybound-snow-best",0))||0;
 
   // Procedural, copyright-free ambient soundtrack and synthesized game effects.
   let audioContext=null,musicGain=null,effectsGain=null,engineOsc=null,engineGain=null,musicSource=null;
@@ -475,7 +475,7 @@
     snowRushDistance+=snowRushSpeed*dt;
     const z=12-snowRushDistance,center=snowRushCurveX(z);
     player.position.set(center+snowRushLateral,.12,z);player.rotation.y=-steer*.12;
-    if(keys[" "]&&!snowRushJumping){snowRushJumping=true;snowRushJumpStart=performance.now();playJumpSound();}
+    if(keys[" "]&&snowRushJumpArmed&&!snowRushJumping){snowRushJumping=true;snowRushJumpArmed=false;snowRushJumpStart=performance.now();playJumpSound();}
     if(snowRushJumping){const t=(performance.now()-snowRushJumpStart)/760;if(t>=1)snowRushJumping=false;else player.position.y=.12+Math.sin(Math.PI*t)*2.25;}
     for(const coin of snowRushCoins){if(coin.collected)continue;coin.mesh.rotation.y+=dt*3;if(Math.abs(z-coin.mesh.position.z)<1.25&&Math.abs(player.position.x-coin.mesh.position.x)<1.15){coin.collected=true;coin.mesh.visible=false;wallet++;score++;saveWallet();updateShopUI();tone(720,1120,.16,"sine",.13);}}
     for(const obstacle of snowRushObstacles){
@@ -596,7 +596,7 @@
     countdownEndsAt=0;
     const countdownOverlay=$("race-countdown");
     if(countdownOverlay){countdownOverlay.hidden=true;countdownOverlay.classList.remove("go");}
-    gameMode=mode;player.visible=mode!=="car";
+    gameMode=mode;player.visible=mode!=="car";if(snowRushGroup)snowRushGroup.visible=mode==="snow";
     if(mode!=="car"){$("height-value").parentElement.querySelector("small").textContent="HÖHE";$("gem-value").parentElement.querySelector("small").textContent="KRISTALLE";$("level-value").parentElement.querySelector("small").textContent="STRECKE";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";}
     const mapSwitchButton=$("map-switch-button"),carButton=$("car-race-button");
     if(mapSwitchButton)mapSwitchButton.textContent=mode==="runner"?"↔ ZUR PARKOUR-MAP WECHSELN":"↔ ZUR LASER-RUN-MAP WECHSELN";
@@ -803,7 +803,7 @@
     countdownEndsAt=0;runStartTime=performance.now();timerEndTime=null;boostUntil=0;speedUntil=0;runnerJumping=false;runnerJumpCooldown=0;runnerJumpArmed=true;runnerStrafeVelocity=0;
     player.position.set(ROUTE[0][0],ROUTE[0][1]+.02,ROUTE[0][2]);
     if(gameMode==="runner")player.position.set(0,.02,0);
-    if(gameMode==="snow"){buildSnowRush();snowRushDistance=0;snowRushLateral=0;snowRushSpeed=0;snowRushJumping=false;player.position.set(snowRushCurveX(12),.12,12);snowRushCoins.forEach(c=>{c.collected=false;c.mesh.visible=true;});}
+    if(gameMode==="snow"){buildSnowRush();snowRushDistance=0;snowRushLateral=0;snowRushSpeed=0;snowRushJumping=false;snowRushJumpArmed=true;player.position.set(snowRushCurveX(12),.12,12);snowRushCoins.forEach(c=>{c.collected=false;c.mesh.visible=true;});}
     if(gameMode==="car"){buildCarRace();raceDistance=0;raceSpeed=0;raceLateral=0;raceSteer=0;raceBoostPads.forEach(p=>p.used=false);raceCar.position.set(raceCurveX(0),.02,0);}
     player.rotation.set(0,0,0);
     rig.rotation.set(0,0,0);rig.position.set(0,0,0);rig.scale.set(1,1,1);
@@ -1015,7 +1015,7 @@
       if(running&&["w","a","s","d"," ","shift","arrowup","arrowdown","arrowleft","arrowright","e"].includes(k))e.preventDefault();
       if(k==="e"&&!e.repeat)beginClimb();
       keys[k]=true;
-      if(k===" "&&!e.repeat&&running&&gameMode==="snow"&&!snowRushJumping){snowRushJumping=true;snowRushJumpStart=performance.now();playJumpSound();}
+      if(k===" "&&!e.repeat&&running&&gameMode==="snow"&&snowRushJumpArmed&&!snowRushJumping){snowRushJumping=true;snowRushJumpArmed=false;snowRushJumpStart=performance.now();playJumpSound();}
       if(k===" "&&!e.repeat&&running&&gameMode!=="runner"&&gameMode!=="snow"&&!climbAction){
         jumpBufferedUntil=performance.now()+140;
         if(grounded||performance.now()<coyoteUntil){
@@ -1024,7 +1024,7 @@
         }
       }
     });
-    document.addEventListener("keyup",e=>{const k=e.key.toLowerCase();keys[k]=false;if(k===" ")runnerJumpArmed=true;});
+    document.addEventListener("keyup",e=>{const k=e.key.toLowerCase();keys[k]=false;if(k===" "){runnerJumpArmed=true;snowRushJumpArmed=true;}});
     const pad=$("touch-joystick"),stick=$("touch-stick"),base=$("touch-base");
     let stickPointer=null;
     const updateStick=e=>{
@@ -1038,7 +1038,7 @@
     base.addEventListener("pointermove",e=>{if(e.pointerId===stickPointer){e.preventDefault();updateStick(e);}});
     const releaseStick=e=>{if(!e||e.pointerId===stickPointer){stickPointer=null;stick.style.transform="translate(0,0)";keys.w=keys.a=keys.s=keys.d=false;}};
     base.addEventListener("pointerup",releaseStick);base.addEventListener("pointercancel",releaseStick);
-    const holdButton=(id,key)=>{const el=$(id);el.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);keys[key]=true;if(key===" "&&running&&gameMode==="snow"&&!snowRushJumping){snowRushJumping=true;snowRushJumpStart=performance.now();playJumpSound();}if(key===" "&&running&&gameMode!=="runner"&&gameMode!=="snow"&&!climbAction){jumpBufferedUntil=performance.now()+160;if(grounded||performance.now()<coyoteUntil){vy=CONFIG.jumpVelocity*(performance.now()<boostUntil?1.4:1);grounded=false;jumpBufferedUntil=0;playJumpSound();}}if(key===" "&&gameMode==="runner"&&runnerJumpArmed&&!runnerJumping&&runnerJumpCooldown<=0){runnerJumping=true;runnerJumpStart=performance.now();runnerJumpCooldown=.72;runnerJumpArmed=false;playJumpSound();}});const release=()=>{keys[key]=false;if(key===" ")runnerJumpArmed=true;};el.addEventListener("pointerup",release);el.addEventListener("pointercancel",release);el.addEventListener("lostpointercapture",release);};
+    const holdButton=(id,key)=>{const el=$(id);el.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);keys[key]=true;if(key===" "&&running&&gameMode==="snow"&&snowRushJumpArmed&&!snowRushJumping){snowRushJumping=true;snowRushJumpArmed=false;snowRushJumpStart=performance.now();playJumpSound();}if(key===" "&&running&&gameMode!=="runner"&&gameMode!=="snow"&&!climbAction){jumpBufferedUntil=performance.now()+160;if(grounded||performance.now()<coyoteUntil){vy=CONFIG.jumpVelocity*(performance.now()<boostUntil?1.4:1);grounded=false;jumpBufferedUntil=0;playJumpSound();}}if(key===" "&&gameMode==="runner"&&runnerJumpArmed&&!runnerJumping&&runnerJumpCooldown<=0){runnerJumping=true;runnerJumpStart=performance.now();runnerJumpCooldown=.72;runnerJumpArmed=false;playJumpSound();}});const release=()=>{keys[key]=false;if(key===" "){runnerJumpArmed=true;snowRushJumpArmed=true;}};el.addEventListener("pointerup",release);el.addEventListener("pointercancel",release);el.addEventListener("lostpointercapture",release);};
     holdButton("touch-jump"," ");holdButton("touch-sprint","shift");
     $("touch-climb").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();beginClimb();});
     $("touch-shop").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();openShop();});
