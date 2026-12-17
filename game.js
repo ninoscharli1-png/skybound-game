@@ -722,7 +722,7 @@
     setEngineSound(true,raceSpeed);
     const z=-raceDistance,x=raceCurveX(z);
     const steeringPower=boosted?1.65:1;
-    raceLateral=clamp(raceLateral+raceSteer*dt*(7+raceSpeed*.12)*steeringPower,-8.2,8.2);
+    raceLateral=clamp(raceLateral+raceSteer*dt*(7+raceSpeed*.12)*steeringPower,-17,17);
     raceCar.position.x=x+raceLateral;
     raceCar.position.z=z;raceCar.position.y=.02;
     raceCar.rotation.y=-raceSteer*.42;
@@ -732,8 +732,11 @@
     for(const pad of raceBoostPads){if(!pad.used&&Math.abs(z-pad.z)<2.1&&Math.abs(raceCar.position.x-pad.x)<5.1){pad.used=true;raceSpeed=Math.min(52,raceSpeed+14);playBoostSound();say("BOOST! Turbo-Schub!");}}
     for(const obstacle of raceObstacles){
       if(Math.abs(z-obstacle.z)<1.45&&Math.abs(raceCar.position.x-obstacle.x)<obstacle.radius+1.05){
-        say("CRASH! Du bist gegen einen Baum gefahren!");
-        resetGame();beginRestartCountdown("CRASH! NEUSTART IN 3");return;
+        setEngineSound(false);running=false;won=false;timerEndTime=performance.now();
+        const crashTime=(timerEndTime-runStartTime)/1000;
+        $("overlay-title").textContent="💥 CRASH! AUTO ZERSTÖRT";
+        $("overlay-copy").textContent="Du bist gegen einen Baum gefahren! Strecke: "+Math.floor(raceDistance)+" m · Zeit: "+crashTime.toFixed(2)+" s. Versuch es noch einmal!";
+        startButton.textContent="NOCH EIN VERSUCH ↗";overlay.hidden=false;say("Crash! Das Rennen ist vorbei.");return;
       }
     }
     const elapsed=(performance.now()-runStartTime)/1000;
