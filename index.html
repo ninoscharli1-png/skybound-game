@@ -9,42 +9,77 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <script>
-    (function loadThree(sources) {
-      if (!sources.length) {
-        const status = document.getElementById("game-message");
-        if (status) status.textContent = "3D-Bibliothek konnte nicht geladen werden. Bitte Seite neu laden.";
-        const cover = document.getElementById("loading-cover");
-        if (cover) cover.hidden = true;
-        const error = document.getElementById("game-error");
-        if (error) {
-          error.hidden = false;
-          document.getElementById("game-error-copy").textContent = "Die 3D-Bibliothek ist nicht erreichbar. Prüfe deine Internetverbindung und lade die Seite neu.";
-        }
-        return;
-      }
-      const script = document.createElement("script");
-      script.src = sources[0];
-      script.onload = function () {
-        const game = document.createElement("script");
-        game.src = "game.js";
-        game.onerror = function () {
+    (function () {
+      const sources = [
+        "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
+        "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js",
+        "https://unpkg.com/three@0.160.0/build/three.min.js"
+      ];
+      function showError(message) {
+        const show = function () {
           const cover = document.getElementById("loading-cover");
-          if (cover) cover.hidden = true;
           const error = document.getElementById("game-error");
-          if (error) {
-            error.hidden = false;
-            document.getElementById("game-error-copy").textContent = "Die Spieldatei konnte nicht geladen werden. Bitte lade die Seite neu.";
-          }
+          const copy = document.getElementById("game-error-copy");
+          if (cover) cover.hidden = true;
+          if (error) error.hidden = false;
+          if (copy) copy.textContent = message;
+          const status = document.getElementById("game-message");
+          if (status) status.textContent = "Spiel konnte nicht gestartet werden.";
+        };
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", show, { once: true });
+        } else show();
+      }
+      function loadGame() {
+        const game = document.createElement("script");
+        game.src = "game.js?v=20261217";
+        let settled = false;
+        const timer = setTimeout(function () {
+          if (settled) return;
+          settled = true;
+          showError("Die Spieldatei antwortet nicht. Prüfe deine Verbindung und lade die Seite neu.");
+        }, 15000);
+        game.onload = function () { settled = true; clearTimeout(timer); };
+        game.onerror = function () {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          showError("Die Spieldatei konnte nicht geladen werden. Bitte lade die Seite neu.");
         };
         document.body.appendChild(game);
-      };
-      script.onerror = function () { loadThree(sources.slice(1)); };
-      document.head.appendChild(script);
-    })([
-      "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js",
-      "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
-      "https://unpkg.com/three@0.160.0/build/three.min.js"
-    ]);
+      }
+      function loadThree(index) {
+        if (index >= sources.length) {
+          showError("Three.js konnte von keinem verfügbaren Server geladen werden. Prüfe deine Internetverbindung oder lade die Seite später neu.");
+          return;
+        }
+        const script = document.createElement("script");
+        let settled = false;
+        const timer = setTimeout(function () {
+          if (settled) return;
+          settled = true;
+          script.remove();
+          loadThree(index + 1);
+        }, 10000);
+        script.src = sources[index];
+        script.onload = function () {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          loadGame();
+        };
+        script.onerror = function () {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          loadThree(index + 1);
+        };
+        document.head.appendChild(script);
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () { loadThree(0); }, { once: true });
+      } else loadThree(0);
+    })();
   </script>
 </head>
 <body>
