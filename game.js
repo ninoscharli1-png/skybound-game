@@ -42,7 +42,7 @@
   const message = $("game-message"), heightValue = $("height-value");
   const gemValue = $("gem-value"), levelValue = $("level-value"), timerValue = $("timer-value");
   const loadStored=(key,fallback)=>{try{const value=localStorage.getItem(key);return value===null?fallback:JSON.parse(value);}catch(_){return fallback;}};
-  let THREE, scene, camera, renderer, player, rig, platforms=[], crystals=[];
+  let THREE, scene, camera, renderer, player, rig, platforms=[], crystals=[], parkourSpecials=[];
   let arms=[], legs=[], playerMaterials={}, running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0, coyoteUntil=0, jumpBufferedUntil=0;
   let previousTime=0, runStartTime=0, timerEndTime=null, countdownEndsAt=0, countdownSoundNumber=0, boostUntil=0, speedUntil=0, shieldCharges=0, wallet=0, runnerPickups=[];
