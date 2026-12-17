@@ -464,6 +464,10 @@
     const segmentLength=16.3,roadGeo=new THREE.BoxGeometry(19,.75,segmentLength),bankGeo=new THREE.BoxGeometry(.45,.55,segmentLength),glowGeo=new THREE.BoxGeometry(.09,.08,segmentLength);
     const grooveMat=new THREE.MeshStandardMaterial({color:0xb6d3df,roughness:.34,metalness:.08}),shoulderMat=new THREE.MeshStandardMaterial({color:0xd8e8ed,roughness:1});
     const grooveGeo=new THREE.BoxGeometry(.11,.018,segmentLength),shoulderGeo=new THREE.BoxGeometry(2.4,.22,segmentLength);
+    const centerDashGeo=new THREE.BoxGeometry(.2,.035,5.2),centerDashMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.38,emissive:0x9ac8d8,emissiveIntensity:.18});
+    const markerPoleGeo=new THREE.CylinderGeometry(.055,.075,2.5,6),markerFlagGeo=new THREE.BoxGeometry(.62,.42,.06);
+    const markerPoleMat=new THREE.MeshStandardMaterial({color:0xeffaff,metalness:.25,roughness:.35});
+    const markerFlagMats=[0xff5c75,0xffd45c,0x44d9c5,0x6f8cff].map(color=>new THREE.MeshStandardMaterial({color,roughness:.48,emissive:color,emissiveIntensity:.16,side:THREE.DoubleSide}));
     const rainbowColors=[0xff334f,0xff9638,0xffe34d,0x43dc79,0x35bfff,0x6957ed,0xd94bdb];
     const rainbowMats=rainbowColors.map(color=>new THREE.MeshStandardMaterial({color,roughness:.32,metalness:.12,emissive:color,emissiveIntensity:.18}));
     const rainbowStripeGeo=new THREE.BoxGeometry(19/7+.025,.16,segmentLength);
@@ -477,6 +481,15 @@
           const shoulder=new THREE.Mesh(shoulderGeo,shoulderMat);shoulder.position.set(x+side*10.45,-.66,z-8);snowRushGroup.add(shoulder);
         }
         for(const offset of [-2.2,2.2]){const groove=new THREE.Mesh(grooveGeo,grooveMat);groove.position.set(x+offset,-.035,z-8);snowRushGroup.add(groove);}
+        if(Math.abs(z%32)<16){
+          const dash=new THREE.Mesh(centerDashGeo,centerDashMat);dash.position.set(x,-.018,z-8);snowRushGroup.add(dash);
+        }
+        if(Math.abs(z%64)<16){
+          for(const side of [-1,1]){
+            const pole=new THREE.Mesh(markerPoleGeo,markerPoleMat);pole.position.set(x+side*10.8,.65,z-8);snowRushGroup.add(pole);
+            const flag=new THREE.Mesh(markerFlagGeo,markerFlagMats[Math.abs(Math.round(z/64))%markerFlagMats.length]);flag.position.set(x+side*10.8,.95,z-8);flag.rotation.y=side*.12;snowRushGroup.add(flag);
+          }
+        }
       }else{
         for(let stripe=0;stripe<7;stripe++){const band=new THREE.Mesh(rainbowStripeGeo,rainbowMats[stripe]);band.position.set(x-9.5+(stripe+.5)*(19/7),-.39,z-8);snowRushGroup.add(band);}
         for(const side of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.32,.72,segmentLength),new THREE.MeshStandardMaterial({color:0xf4fbff,metalness:.55,roughness:.2,emissive:0x62dfff,emissiveIntensity:.6}));rail.position.set(x+side*9.35,-.02,z-8);snowRushGroup.add(rail);}
@@ -700,6 +713,8 @@
     const countdownOverlay=$("race-countdown");
     if(countdownOverlay){countdownOverlay.hidden=true;countdownOverlay.classList.remove("go");}
     gameMode=mode;player.visible=mode!=="car";if(snowRushGroup)snowRushGroup.visible=mode==="snow";
+    // Snow Rush should have a clear alpine view; other maps keep their soft distance fog.
+    scene.fog=mode==="snow"?null:new THREE.Fog(0x8bbbd5,55,145);
     if(mode!=="car"){$("height-value").parentElement.querySelector("small").textContent="HÖHE";$("gem-value").parentElement.querySelector("small").textContent="KRISTALLE";$("level-value").parentElement.querySelector("small").textContent="STRECKE";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";}
     const mapSwitchButton=$("map-switch-button"),carButton=$("car-race-button");
     if(mapSwitchButton)mapSwitchButton.textContent=mode==="runner"?"↔ ZUR PARKOUR-MAP WECHSELN":"↔ ZUR LASER-RUN-MAP WECHSELN";
