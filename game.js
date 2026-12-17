@@ -45,7 +45,7 @@
   let arms=[], legs=[], playerMaterials={}, running=false, won=false, score=0, vy=0, grounded=true;
   let climbAction=null, yaw=0, pitch=.16, walkClock=0, landingClock=0, jumpVx=0, jumpVz=0, coyoteUntil=0, jumpBufferedUntil=0;
   let previousTime=0, runStartTime=0, timerEndTime=null, countdownEndsAt=0, countdownSoundNumber=0, boostUntil=0, speedUntil=0, shieldCharges=0, wallet=0, runnerPickups=[];
-  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0, raceGroup=null, raceCar=null, raceDistance=0, raceSpeed=0, raceBoostPads=[], raceLateral=0, raceSteer=0, raceObstacles=[];
+  let gameMode="parkour", parkourObjects=[], runnerGroup=null, runnerGates=[], runnerJumping=false, runnerJumpStart=0, runnerJumpCooldown=0, runnerJumpArmed=true, runnerStrafeVelocity=0, raceGroup=null, raceCar=null, raceDistance=0, raceSpeed=0, raceBoostPads=[], raceLateral=0, raceSteer=0, raceObstacles=[], snowRushGroup=null, snowRushObstacles=[], snowRushCoins=[], snowRushDistance=0, snowRushLateral=0, snowRushSpeed=0, snowRushJumpStart=0, snowRushJumping=false, snowRushBest=Number(loadStored("skybound-snow-best",0))||0;
 
   // Procedural, copyright-free ambient soundtrack and synthesized game effects.
   let audioContext=null,musicGain=null,effectsGain=null,engineOsc=null,engineGain=null,musicSource=null;
@@ -417,6 +417,85 @@
     const finish=new THREE.Mesh(new THREE.TorusGeometry(2.1,.16,8,32),finishMat);finish.position.set(runnerCurveX(-176),1.6,-176);runnerGroup.add(finish);
   }
 
+
+  function snowRushCurveX(z){
+    const p=Math.max(0,(12-z)/620);
+    return Math.sin(p*Math.PI*2.8)*7.2+Math.sin(p*Math.PI*6.1)*2.1+Math.sin(p*Math.PI*1.35)*3.1;
+  }
+  function buildSnowRush(){
+    if(snowRushGroup)return;
+    snowRushGroup=new THREE.Group();scene.add(snowRushGroup);snowRushObstacles=[];snowRushCoins=[];
+    snowRushGroup.add(new THREE.HemisphereLight(0xeaf8ff,0x456078,2.35));
+    const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-18,28,14);snowRushGroup.add(sun);
+    const snow=mat(0xeaf5fb,.96),ice=mat(0x9dd8ec,.42),edge=mat(0x6bdcf4,.3),deep=mat(0x7899b0,1);
+    const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,760),deep);ground.rotation.x=-Math.PI/2;ground.position.set(0,-1.1,-300);snowRushGroup.add(ground);
+    for(let z=14;z>-632;z-=2){
+      const x=snowRushCurveX(z),section=new THREE.Mesh(new THREE.BoxGeometry(19,.75,2.3),snow);
+      section.position.set(x,-.42,z-1.1);snowRushGroup.add(section);
+      for(const side of [-1,1]){
+        const bank=new THREE.Mesh(new THREE.BoxGeometry(.45,.55,2.3),ice);bank.position.set(x+side*9.25,-.12,z-1.1);snowRushGroup.add(bank);
+        const glow=new THREE.Mesh(new THREE.BoxGeometry(.09,.08,2.3),edge);glow.position.set(x+side*9.02,.12,z-1.1);snowRushGroup.add(glow);
+      }
+    }
+    const trunk=mat(0x62452f,1),pine=[0x1c655b,0x287c70,0x3b8c80].map(c=>mat(c,1)),rock=mat(0x73899a,.95);
+    for(let i=0;i<70;i++){
+      const z=7-i*8.8,center=snowRushCurveX(z);
+      for(const side of [-1,1]){
+        const x=center+side*(12.5+(i%4)*1.25);
+        if(i%3!==0){
+          const t=new THREE.Mesh(new THREE.CylinderGeometry(.16,.25,2.2,6),trunk);t.position.set(x,.15,z);snowRushGroup.add(t);
+          const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15,3.8,7),pine[i%3]);crown.position.set(x,2.45,z);snowRushGroup.add(crown);
+        }else{
+          const b=new THREE.Mesh(new THREE.DodecahedronGeometry(.85+(i%2)*.3),rock);b.position.set(x,.25,z);snowRushGroup.add(b);
+        }
+      }
+      const lane=[-5.8,-2.9,0,2.9,5.8][(i*3)%5],obstacleX=center+lane;
+      if(i%2===0){
+        const rockMesh=new THREE.Mesh(new THREE.DodecahedronGeometry(.78,0),rock);rockMesh.position.set(obstacleX,.18,z-3.8);rockMesh.scale.set(1.25,.85,1);snowRushGroup.add(rockMesh);
+        snowRushObstacles.push({z:z-3.8,lane,radius:1.35});
+      }else{
+        const tree=new THREE.Group();const stem=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,1.2,6),trunk);stem.position.y=.6;tree.add(stem);
+        const crown=new THREE.Mesh(new THREE.ConeGeometry(.72,2.1,7),pine[i%3]);crown.position.y=1.9;tree.add(crown);tree.position.set(obstacleX,0,z-3.8);snowRushGroup.add(tree);
+        snowRushObstacles.push({z:z-3.8,lane,radius:1.1});
+      }
+      if(i%2===1){
+        const coinMat=new THREE.MeshStandardMaterial({color:0xffd45c,metalness:.7,roughness:.22,emissive:0x8b5700,emissiveIntensity:.6});
+        const coin=new THREE.Mesh(new THREE.TorusGeometry(.42,.13,8,18),coinMat);coin.position.set(center+[-4.8,0,4.8][i%3],1.15,z-6.2);snowRushGroup.add(coin);
+        snowRushCoins.push({mesh:coin,collected:false});
+      }
+    }
+    const archMat=mat(0x5ce4f4,.25),finish=new THREE.Group();finish.position.set(snowRushCurveX(-610),0,-610);snowRushGroup.add(finish);
+    for(const side of [-1,1]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,5,8),archMat);post.position.set(side*7.5,2.5,0);finish.add(post);}
+    const beam=new THREE.Mesh(new THREE.BoxGeometry(15.2,.3,.35),archMat);beam.position.y=5;finish.add(beam);
+  }
+  function updateSnowRush(dt){
+    snowRushSpeed=Math.min(34,snowRushSpeed+13*dt);
+    const steer=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+    snowRushLateral=clamp(snowRushLateral+steer*dt*(7.5+snowRushSpeed*.2),-7.1,7.1);
+    snowRushDistance+=snowRushSpeed*dt;
+    const z=12-snowRushDistance,center=snowRushCurveX(z);
+    player.position.set(center+snowRushLateral,.12,z);player.rotation.y=-steer*.12;
+    if(keys[" "]&&!snowRushJumping){snowRushJumping=true;snowRushJumpStart=performance.now();playJumpSound();}
+    if(snowRushJumping){const t=(performance.now()-snowRushJumpStart)/760;if(t>=1)snowRushJumping=false;else player.position.y=.12+Math.sin(Math.PI*t)*2.25;}
+    for(const coin of snowRushCoins){if(coin.collected)continue;coin.mesh.rotation.y+=dt*3;if(Math.abs(z-coin.mesh.position.z)<1.25&&Math.abs(player.position.x-coin.mesh.position.x)<1.15){coin.collected=true;coin.mesh.visible=false;wallet++;score++;saveWallet();updateShopUI();tone(720,1120,.16,"sine",.13);}}
+    for(const obstacle of snowRushObstacles){
+      if(Math.abs(z-obstacle.z)<1.25&&Math.abs(snowRushLateral-obstacle.lane)<obstacle.radius+.42&&player.position.y<1.05){
+        say("GESTÜRZT! Weiche Bäumen und Felsen aus.");finishFall();return;
+      }
+    }
+    heightValue.textContent=Math.floor(snowRushDistance)+" m";gemValue.textContent=String(score);
+    levelValue.textContent=Math.min(100,Math.floor(snowRushDistance/6.1))+"%";
+    timerValue.textContent=((performance.now()-runStartTime)/1000).toFixed(2)+" s";
+    if(snowRushDistance>=620){
+      running=false;won=true;timerEndTime=performance.now();playWinSound();
+      const result=(timerEndTime-runStartTime)/1000,record=!snowRushBest||result<snowRushBest;
+      if(record){snowRushBest=result;try{localStorage.setItem("skybound-snow-best",String(snowRushBest));}catch(_){}}
+      $("overlay-title").textContent=record?"NEUER SNOW-RUSH-REKORD!":"SNOW RUSH GESCHAFFT!";
+      $("overlay-copy").textContent="Deine Zeit: "+result.toFixed(2)+" Sekunden. Bestzeit: "+snowRushBest.toFixed(2)+" Sekunden. Münzen: "+score+".";
+      startButton.textContent="NOCHMAL FAHREN ↗";overlay.hidden=false;say(record?"Neue Snow-Rush-Bestzeit!":"Bergab geschafft!");
+    }
+  }
+
   function raceCurveX(z){const p=Math.max(0,(-z-24)/800);return Math.sin(p*Math.PI*5.2)*8.5+Math.sin(p*Math.PI*10.4)*2.2+Math.sin(p*Math.PI*2.7)*3.2+Math.sin(p*Math.PI*7.8)*1.2;}
   function buildCarRace(){
     if(raceGroup)return;
@@ -522,7 +601,12 @@
     const mapSwitchButton=$("map-switch-button"),carButton=$("car-race-button");
     if(mapSwitchButton)mapSwitchButton.textContent=mode==="runner"?"↔ ZUR PARKOUR-MAP WECHSELN":"↔ ZUR LASER-RUN-MAP WECHSELN";
     if(carButton)carButton.textContent=mode==="car"?"↔ ZUR PARKOUR-MAP WECHSELN":"🏁 AUTORENNEN · BESTZEIT SCHLAGEN";
-    if(mode==="car"){
+    if(mode==="snow"){
+      buildSnowRush();player.visible=true;parkourObjects.forEach(object=>object.visible=false);if(runnerGroup)runnerGroup.visible=false;if(raceGroup)raceGroup.visible=false;snowRushGroup.visible=true;
+      $("height-value").parentElement.querySelector("small").textContent="STRECKE";$("gem-value").parentElement.querySelector("small").textContent="MÜNZEN";$("level-value").parentElement.querySelector("small").textContent="FORTSCHRITT";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";
+      $("overlay-title").textContent="SNOW RUSH";$("overlay-copy").textContent="Rase den verschneiten Berg hinunter! A/D oder Pfeiltasten zum Lenken, LEERTASTE zum Springen. Sammle Münzen und weiche Bäumen und Felsen aus. Deine Bestzeit wird gespeichert.";
+      startButton.textContent="SNOW RUSH STARTEN ↗";document.querySelector(".game-heading h2 span")?.replaceChildren(document.createTextNode("— Snow Rush"));say("A/D lenken · Leertaste springen · Münzen sammeln!");
+    }else if(mode==="car"){
       buildCarRace();player.visible=false;parkourObjects.forEach(object=>object.visible=false);if(runnerGroup)runnerGroup.visible=false;raceGroup.visible=true;
       $("height-value").parentElement.querySelector("small").textContent="STRECKE";$("gem-value").parentElement.querySelector("small").textContent="BESTZEIT";$("level-value").parentElement.querySelector("small").textContent="FORTSCHRITT";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";
       $("overlay-title").textContent="TIME ATTACK";$("overlay-copy").textContent="Fahre die Strecke so schnell du kannst! W beschleunigen, S bremsen, A/D lenken. Deine Bestzeit wird gespeichert.";
@@ -719,6 +803,7 @@
     countdownEndsAt=0;runStartTime=performance.now();timerEndTime=null;boostUntil=0;speedUntil=0;runnerJumping=false;runnerJumpCooldown=0;runnerJumpArmed=true;runnerStrafeVelocity=0;
     player.position.set(ROUTE[0][0],ROUTE[0][1]+.02,ROUTE[0][2]);
     if(gameMode==="runner")player.position.set(0,.02,0);
+    if(gameMode==="snow"){buildSnowRush();snowRushDistance=0;snowRushLateral=0;snowRushSpeed=0;snowRushJumping=false;player.position.set(snowRushCurveX(12),.12,12);snowRushCoins.forEach(c=>{c.collected=false;c.mesh.visible=true;});}
     if(gameMode==="car"){buildCarRace();raceDistance=0;raceSpeed=0;raceLateral=0;raceSteer=0;raceBoostPads.forEach(p=>p.used=false);raceCar.position.set(raceCurveX(0),.02,0);}
     player.rotation.set(0,0,0);
     rig.rotation.set(0,0,0);rig.position.set(0,0,0);rig.scale.set(1,1,1);
@@ -806,7 +891,9 @@
       }
     }
     if(running&&$("shop-modal").hidden&&$("settings-modal").hidden){
-      if(gameMode==="car"){
+      if(gameMode==="snow"){
+        updateSnowRush(frameDt);
+      }else if(gameMode==="car"){
         updateCarRace(frameDt);
       }else if(gameMode==="runner"){
         updateRunner(frameDt);
@@ -843,13 +930,14 @@
       }
       if(gameMode!=="runner")updateHUD();animateCharacter(frameDt);
     }
-    const follow=gameMode==="car"?raceCar:player;const target=new THREE.Vector3(follow.position.x,follow.position.y+1.25,follow.position.z),d=gameMode==="runner"?9:gameMode==="car"?11:CONFIG.cameraDistance,h=Math.cos(pitch)*d;
+    const follow=gameMode==="car"?raceCar:player;const target=new THREE.Vector3(follow.position.x,follow.position.y+1.25,follow.position.z),d=gameMode==="runner"?9:gameMode==="car"?11:gameMode==="snow"?10:CONFIG.cameraDistance,h=Math.cos(pitch)*d;
     const desired=gameMode==="car"?new THREE.Vector3(target.x+Math.sin(raceCar.rotation.y)*12,target.y+5.2,target.z+Math.cos(raceCar.rotation.y)*12):new THREE.Vector3(target.x+Math.sin(yaw)*h,target.y+Math.sin(pitch)*d+1,target.z+Math.cos(yaw)*h);
     camera.position.lerp(desired,1-Math.exp(-(gameMode==="car"?12:8)*frameDt));camera.lookAt(target);renderer.render(scene,camera);
   }
   function bindControls(){
     $("map-switch-button").addEventListener("click",()=>setGameMode(gameMode==="runner"?"parkour":"runner"));
     $("car-race-button").addEventListener("click",()=>setGameMode(gameMode==="car"?"parkour":"car"));
+    $("snow-rush-button").addEventListener("click",()=>setGameMode(gameMode==="snow"?"parkour":"snow"));
     $("shop-button").addEventListener("click",openShop);
     $("settings-button").addEventListener("click",openSettings);
     $("settings-close").addEventListener("click",closeSettings);
@@ -927,7 +1015,8 @@
       if(running&&["w","a","s","d"," ","shift","arrowup","arrowdown","arrowleft","arrowright","e"].includes(k))e.preventDefault();
       if(k==="e"&&!e.repeat)beginClimb();
       keys[k]=true;
-      if(k===" "&&!e.repeat&&running&&gameMode!=="runner"&&!climbAction){
+      if(k===" "&&!e.repeat&&running&&gameMode==="snow"&&!snowRushJumping){snowRushJumping=true;snowRushJumpStart=performance.now();playJumpSound();}
+      if(k===" "&&!e.repeat&&running&&gameMode!=="runner"&&gameMode!=="snow"&&!climbAction){
         jumpBufferedUntil=performance.now()+140;
         if(grounded||performance.now()<coyoteUntil){
           vy=CONFIG.jumpVelocity*(performance.now()<boostUntil?1.4:1);
@@ -949,7 +1038,7 @@
     base.addEventListener("pointermove",e=>{if(e.pointerId===stickPointer){e.preventDefault();updateStick(e);}});
     const releaseStick=e=>{if(!e||e.pointerId===stickPointer){stickPointer=null;stick.style.transform="translate(0,0)";keys.w=keys.a=keys.s=keys.d=false;}};
     base.addEventListener("pointerup",releaseStick);base.addEventListener("pointercancel",releaseStick);
-    const holdButton=(id,key)=>{const el=$(id);el.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);keys[key]=true;if(key===" "&&running&&gameMode!=="runner"&&!climbAction){jumpBufferedUntil=performance.now()+160;if(grounded||performance.now()<coyoteUntil){vy=CONFIG.jumpVelocity*(performance.now()<boostUntil?1.4:1);grounded=false;jumpBufferedUntil=0;playJumpSound();}}if(key===" "&&gameMode==="runner"&&runnerJumpArmed&&!runnerJumping&&runnerJumpCooldown<=0){runnerJumping=true;runnerJumpStart=performance.now();runnerJumpCooldown=.72;runnerJumpArmed=false;playJumpSound();}});const release=()=>{keys[key]=false;if(key===" ")runnerJumpArmed=true;};el.addEventListener("pointerup",release);el.addEventListener("pointercancel",release);el.addEventListener("lostpointercapture",release);};
+    const holdButton=(id,key)=>{const el=$(id);el.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);keys[key]=true;if(key===" "&&running&&gameMode==="snow"&&!snowRushJumping){snowRushJumping=true;snowRushJumpStart=performance.now();playJumpSound();}if(key===" "&&running&&gameMode!=="runner"&&gameMode!=="snow"&&!climbAction){jumpBufferedUntil=performance.now()+160;if(grounded||performance.now()<coyoteUntil){vy=CONFIG.jumpVelocity*(performance.now()<boostUntil?1.4:1);grounded=false;jumpBufferedUntil=0;playJumpSound();}}if(key===" "&&gameMode==="runner"&&runnerJumpArmed&&!runnerJumping&&runnerJumpCooldown<=0){runnerJumping=true;runnerJumpStart=performance.now();runnerJumpCooldown=.72;runnerJumpArmed=false;playJumpSound();}});const release=()=>{keys[key]=false;if(key===" ")runnerJumpArmed=true;};el.addEventListener("pointerup",release);el.addEventListener("pointercancel",release);el.addEventListener("lostpointercapture",release);};
     holdButton("touch-jump"," ");holdButton("touch-sprint","shift");
     $("touch-climb").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();beginClimb();});
     $("touch-shop").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();openShop();});
