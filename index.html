@@ -245,13 +245,14 @@
           for(let i=0;i<9;i++){
             const x=150+i*gap+(n%2)*12;
             const y=n===2?174-(i%3)*24:n===4?185-(i%2)*25:190-((i*(n+2))%4)*13;
-            const w=n===7?58+(i%2)*8:n===8?64:76+(i%3)*8;
+            const baseWidth=n===7?58+(i%2)*8:n===8?64:76+(i%3)*8;
+            const w=Math.max(48,baseWidth-(n===0?0:Math.min(18,4+Math.floor(n*1.4))));
             platforms.push([x,y,w,10]);
           }
           if(n===3||n===9){for(let i=0;i<platforms.length;i++){const q=platforms[i];q.baseX=q[0];q.phase=i*.8;q.moving=i>=6&&i%2===0}}
           if(n===8)platforms.forEach((q,i)=>{if(i>=6)q.fragile=true});
           coins=[];for(let i=0;i<12;i++){const q=platforms[6+(i%9)];coins.push({x:q[0]+q[2]/2,y:q[1]-18,got:false})}
-          enemies=[];for(let i=0;i<(n===7?9:Math.min(2+Math.floor(n/2),6));i++){const base=340+i*215;enemies.push({x:base,y:216,v:(.55+n*.07)*(i%2?-1:1),home:base-32,end:base+38,alive:true})}
+          enemies=[];for(let i=0;i<Math.min(3+Math.floor(n*.8)+(n===7?2:0),10);i++){const base=310+i*185;enemies.push({x:base,y:216,v:(.78+n*.105)*(i%2?-1:1),home:base-48,end:base+52,alive:true})}
           if([1,5,9].includes(n))[390,790,1260,1660].forEach(x=>boosters.push({x,y:222,w:30,used:false,power:n===9?-15:-13,color:n===9?'#ff62e8':'#5affb0'}));
         }
         function reset(){p={x:32,y:190,w:18,h:28,vy:0,on:false,dir:1,step:0,airJump:false,momentum:0,jumpHeld:false};camera=0;won=dead=false;frame=0;buildLevel(level);levelEl.textContent=(level+1)+' / '+LEVELS;statusEl.textContent=levelNames[level]+' · LOS GEHT’S!';coinsEl.textContent=score}
@@ -300,7 +301,7 @@
             const gravity=level===2?.23:level===5?.27:.36;
             p.vy=Math.min(9,p.vy+gravity-(level===5&&p.vy>0?.09:0));p.y+=p.vy;p.on=false;
             platforms.forEach(q=>{
-              if(q.moving)q[0]=q.baseX+Math.sin(frame*.035+q.phase)*48;
+              if(q.moving)q[0]=q.baseX+Math.sin(frame*.045+q.phase)*58;
               if(q.gone)return;
               if(p.x+p.w>q[0]&&p.x<q[0]+q[2]&&oldBottom<=q[1]+5&&p.y+p.h>=q[1]&&p.vy>=0){p.y=q[1]-p.h;p.vy=0;p.on=true;p.airJump=false;if(q.fragile){q.touch=(q.touch||0)+1;if(q.touch>1)q.gone=true}}
             });
