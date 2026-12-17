@@ -150,6 +150,7 @@
   function updateShopUI(){
     $("shop-currency").textContent=String(wallet);
     $("gem-value").textContent=String(wallet);
+    const hubCrystals=$("hub-crystals");if(hubCrystals)hubCrystals.textContent=String(wallet);
     document.querySelectorAll(".shop-buy").forEach(button=>{
       const item=button.dataset.shopItem,skin=item.startsWith("skin-"),owned=skin&&ownedSkins.includes(item);
       const cost=({jump:5,speed:7,shield:8,"skin-cyan":6,"skin-ember":6})[item];
