@@ -550,9 +550,9 @@ body{background:#080d1b}
   top:5px;left:8px;width:50px;height:58px;
   border-radius:50%;
   background:
-    radial-gradient(circle at 50% 13%,#ff5265 0 10px,#d92f49 10.5px 12px,transparent 12.5px),
-    linear-gradient(105deg,transparent 39%,#35465c 41% 48%,#17263b 51% 59%,transparent 61%) 9px 13px/32px 32px no-repeat,
-    radial-gradient(ellipse at 50% 78%,#26374d 0 14px,#101a2b 15px 20px,#080f1d 21px 23px,transparent 24px);
+    radial-gradient(circle at 50% 14%,#ff5265 0 9px,#d92f49 9.5px 11px,transparent 11.5px),
+    linear-gradient(180deg,#34465b 0%,#17263b 72%,transparent 73%) 21px 18px/9px 24px no-repeat,
+    radial-gradient(ellipse at 50% 43%,#40536a 0 10px,#1c2b40 11px 15px,#080f1d 16px 20px,transparent 21px) 0 23px/50px 34px no-repeat;
   filter:drop-shadow(0 2px 2px #0009);
 }
 .mode-copy::after{
