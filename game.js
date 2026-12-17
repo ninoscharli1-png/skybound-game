@@ -658,9 +658,9 @@
     const padMats=[0x35f5ff,0xff3ca6,0xffdf38].map(c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.8,metalness:.35,roughness:.22}));
     for(let i=0;i<18;i++){const z=-28-i*43,x=raceCurveX(z);const group=new THREE.Group();group.position.set(x,.02,z);for(let lane=-1;lane<=1;lane++){const pad=new THREE.Mesh(new THREE.BoxGeometry(2.15,.09,3.1),padMats[(i+lane+1)%padMats.length]);pad.position.x=lane*2.35;group.add(pad);const arrow=new THREE.Mesh(new THREE.ConeGeometry(.32,.65,3),padMats[(i+lane+1)%padMats.length]);arrow.rotation.x=-Math.PI/2;arrow.position.set(lane*2.35,.14,0);group.add(arrow);}raceGroup.add(group);raceBoostPads.push({x,z,used:false});}
     const treeTrunk=mat(0x60452f,1),treeLeaf=[0x247d68,0x36a17d,0x438b72].map(c=>mat(c,1));
-    for(let i=0;i<50;i++){const z=5-i*16,x=raceCurveX(z);for(const side of [-1,1]){
-      const treeX=x+side*(12+(i%2)*.25),trunk=new THREE.Mesh(new THREE.CylinderGeometry(.24,.3,2.1,6),treeTrunk);trunk.position.set(treeX,1,z-4);raceGroup.add(trunk);raceObstacles.push({x:treeX,z:z-4,radius:1.0});const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15,3.1,7),treeLeaf[i%3]);crown.position.set(treeX,2.9,z-4);raceGroup.add(crown);
-      const lampPole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.08,3.2,6),mat(0x263e50,.7));lampPole.position.set(x+side*9.3,1.6,z-7);raceGroup.add(lampPole);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),new THREE.MeshStandardMaterial({color:0x9af8ff,emissive:0x27cfff,emissiveIntensity:2.1}));bulb.position.set(x+side*9.3,3.25,z-7);raceGroup.add(bulb);}}
+    for(let i=0;i<50;i++){const z=5-i*16,x=raceCurveX(z-4);for(const side of [-1,1]){
+      const treeX=x+side*(13+(i%2)*.25),trunk=new THREE.Mesh(new THREE.CylinderGeometry(.24,.3,2.1,6),treeTrunk);trunk.position.set(treeX,1,z-4);raceGroup.add(trunk);raceObstacles.push({x:treeX,z:z-4,radius:1.0});const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15,3.1,7),treeLeaf[i%3]);crown.position.set(treeX,2.9,z-4);raceGroup.add(crown);
+      const lampX=raceCurveX(z-7)+side*11.2,lampPole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.08,3.2,6),mat(0x263e50,.7));lampPole.position.set(lampX,1.6,z-7);raceGroup.add(lampPole);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),new THREE.MeshStandardMaterial({color:0x9af8ff,emissive:0x27cfff,emissiveIntensity:2.1}));bulb.position.set(lampX,3.25,z-7);raceGroup.add(bulb);}}
     for(let i=0;i<16;i++){const z=-18-i*50,x=raceCurveX(z),arch=new THREE.Group();arch.position.set(x,0,z);for(const side of [-1,1]){const pillar=new THREE.Mesh(new THREE.BoxGeometry(.3,5,.3),gold);pillar.position.set(side*8,2.5,0);arch.add(pillar);}const top=new THREE.Mesh(new THREE.BoxGeometry(16.3,.28,.35),edge);top.position.y=5;arch.add(top);raceGroup.add(arch);}
     const start=new THREE.Mesh(new THREE.BoxGeometry(17,.18,.7),gold);start.position.set(0,.12,5);raceGroup.add(start);
     const finish=new THREE.Group();finish.position.set(raceCurveX(-800),0,-800);raceGroup.add(finish);
@@ -713,9 +713,10 @@
     raceSteer+=(steer-raceSteer)*(1-Math.exp(-19*dt));
     if(steer!==0&&raceSpeed>30)raceDrift=Math.min(100,raceDrift+dt*25);else raceDrift=Math.max(0,raceDrift-dt*38);if(raceDrift>=100){raceDrift=0;wallet++;saveWallet();updateShopUI();updateRaceControls();say("DRIFT-BONUS! +1 Kristall");}
     raceSampleClock+=dt;
-    raceSpeed=Math.min(56,raceSpeed+34*dt);
-    if(keys.s||keys.arrowdown)raceSpeed=Math.max(0,raceSpeed-55*dt);else raceSpeed=Math.max(34,raceSpeed);
-    if(keys[" "]&&raceNitro>0){raceNitro=Math.max(0,raceNitro-dt*34);raceSpeed=Math.min(68,raceSpeed+dt*24);}else raceNitro=Math.min(100,raceNitro+dt*11);
+    if(keys.w||keys.arrowup)raceSpeed=Math.min(56,raceSpeed+38*dt);
+    else raceSpeed=Math.max(0,raceSpeed-18*dt);
+    if(keys.s||keys.arrowdown)raceSpeed=Math.max(0,raceSpeed-65*dt);
+    if(keys[" "]&&raceNitro>0&&raceSpeed>0){raceNitro=Math.max(0,raceNitro-dt*34);raceSpeed=Math.min(68,raceSpeed+dt*24);}else raceNitro=Math.min(100,raceNitro+dt*11);
     const boosted=performance.now()<boostUntil;
     raceDistance+=raceSpeed*dt;
     if(raceSampleClock>.14){raceRunSamples.push([Math.round(raceDistance*10)/10,Math.round(raceLateral*100)/100]);raceSampleClock=0;}
@@ -755,7 +756,7 @@
     countdownEndsAt=0;
     const countdownOverlay=$("race-countdown");
     if(countdownOverlay){countdownOverlay.hidden=true;countdownOverlay.classList.remove("go");}
-    gameMode=mode;updateRaceControls();player.visible=mode!=="car";if(snowRushGroup)snowRushGroup.visible=mode==="snow";const touchJump=$("touch-jump"),touchSprint=$("touch-sprint"),touchClimb=$("touch-climb");if(touchJump)touchJump.textContent=mode==="car"?"NITRO": "SPRINGEN";if(touchSprint)touchSprint.hidden=mode==="car";if(touchClimb)touchClimb.hidden=mode==="car";
+    gameMode=mode;updateRaceControls();player.visible=mode!=="car";if(snowRushGroup)snowRushGroup.visible=mode==="snow";const touchJump=$("touch-jump"),touchSprint=$("touch-sprint"),touchClimb=$("touch-climb");if(touchJump)touchJump.textContent=mode==="car"?"NITRO": "SPRINGEN";if(touchSprint){touchSprint.hidden=false;touchSprint.textContent=mode==="car"?"GAS":"SPRINT";}if(touchClimb)touchClimb.hidden=mode==="car";
     // Snow Rush should have a clear alpine view; other maps keep their soft distance fog.
     scene.fog=mode==="snow"?null:new THREE.Fog(0x8bbbd5,55,145);
     if(mode!=="car"){$("height-value").parentElement.querySelector("small").textContent="HÖHE";$("gem-value").parentElement.querySelector("small").textContent="KRISTALLE";$("level-value").parentElement.querySelector("small").textContent="STRECKE";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";}
@@ -769,11 +770,11 @@
       $("overlay-title").textContent="SNOW RUSH";$("overlay-copy").textContent="Setz dich auf deinen Schlitten! A/D oder Pfeiltasten zum Lenken, LEERTASTE für Extrasprünge. Fahre über leuchtende Turbo-Pads vor den Schanzen, springe über Hindernisse und sammle Münzen. Scharfe Kurven warten auf dich!";
       startButton.textContent="SNOW RUSH STARTEN ↗";document.querySelector(".game-heading h2 span")?.replaceChildren(document.createTextNode("— Snow Rush"));say("A/D lenken · Leertaste springen · Münzen sammeln!");
     }else if(mode==="car"){
-      buildCarRace();player.visible=false;parkourObjects.forEach(object=>object.visible=false);if(runnerGroup)runnerGroup.visible=false;raceGroup.visible=true;
+      buildCarRace();raceSpeed=0;raceDistance=0;raceLateral=0;player.visible=false;parkourObjects.forEach(object=>object.visible=false);if(runnerGroup)runnerGroup.visible=false;raceGroup.visible=true;
       $("height-value").parentElement.querySelector("small").textContent="STRECKE";$("gem-value").parentElement.querySelector("small").textContent="BESTZEIT";$("level-value").parentElement.querySelector("small").textContent="FORTSCHRITT";$("timer-value").parentElement.querySelector("small").textContent="ZEIT";
-      $("overlay-title").textContent="TIME ATTACK";$("overlay-copy").textContent="Fahre die Strecke so schnell du kannst! W beschleunigt automatisch, A/D lenken, S bremst, LEERTASTE zündet Nitro. T wechselt Strecke, C schaltet für 8 Kristalle ein Auto frei. Sammle Münzen und drifte für Bonus.";
+      $("overlay-title").textContent="TIME ATTACK";$("overlay-copy").textContent="W oder ↑ gedrückt halten zum Beschleunigen, A/D oder ←/→ lenken, S oder ↓ bremsen, LEERTASTE für Nitro. T wechselt Strecke, C schaltet für 8 Kristalle ein Auto frei. Sammle Münzen und drifte für Bonus.";
       startButton.textContent="AUTORENNEN STARTEN ↗";document.querySelector(".game-heading h2 span")?.replaceChildren(document.createTextNode("— Time Attack"));
-      say("W beschleunigen · S bremsen · A/D lenken. Schlage deine Bestzeit!");
+      say("W gedrückt halten zum Gasgeben · S bremsen · A/D lenken.");
     }else if(mode==="runner"){
       buildRunnerMap();parkourObjects.forEach(object=>object.visible=false);if(raceGroup)raceGroup.visible=false;runnerGroup.visible=true;
       $("overlay-title").textContent="LASER RUN";
