@@ -305,10 +305,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
  const piste=new THREE.Mesh(pisteGeometry,pisteMaterial);piste.renderOrder=20;piste.frustumCulled=false;scene.add(piste);
  // Eine kontrastreiche, geschlossene Schneedecke hebt sich klar vom Gelände ab.
  const pisteEdgeMat=new THREE.MeshStandardMaterial({color:0x2a7895,roughness:.68});
- for(const x of [-8.95,8.95]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.12,.055,390),pisteEdgeMat);edge.position.set(x,slopeY(-185)+.19,-185);edge.rotation.x=-.105;scene.add(edge)}
- for(const x of [-9.2,9.2]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.22,.45,390),blue);rail.position.set(x,slopeY(-185)+.25,-185);rail.rotation.x=-.105;scene.add(rail)}
+ for(const x of [-8.95,8.95]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.12,.055,390),pisteEdgeMat);edge.position.set(x,slopeY(-185)+.45,-185);edge.rotation.x=-.105;scene.add(edge)}
+ for(const x of [-9.2,9.2]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.22,.45,390),blue);rail.position.set(x,slopeY(-185)+.64,-185);rail.rotation.x=-.105;scene.add(rail)}
  const markerMat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x8edfff,emissiveIntensity:.28,roughness:.7});
- for(let i=0;i<24;i++){const z=-8-i*10;for(const x of [-5.7,0,5.7]){const mark=new THREE.Mesh(new THREE.BoxGeometry(.075,.025,2.1),markerMat);mark.position.set(x,slopeY(z)+.075,z);scene.add(mark)}}
+ for(let i=0;i<24;i++){const z=-8-i*10;for(const x of [-5.7,0,5.7]){const mark=new THREE.Mesh(new THREE.BoxGeometry(.075,.025,2.1),markerMat);mark.position.set(x,slopeY(z)+.46,z);scene.add(mark)}}
  const ramps=[-34,-78,-122,-166,-210];
  ramps.forEach((z,i)=>{const base=slopeY(z),w=8,front=z-4.5,back=z+4.5,top=1.45;
    // Solider Keil-Kicker mit flacher Anfahrt und ansteigender Oberseite.
