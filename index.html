@@ -114,7 +114,7 @@
           <article class="mode-card mode-snow"><div class="mode-art"><span class="mode-art-icon">❄</span><span class="mode-tag">CABINET 04</span><div class="snow-peak peak-one"></div><div class="snow-peak peak-two"></div></div><div class="mode-copy"><div class="mode-index">04 / SNOW</div><h3>SNOW RUSH</h3><p>Rase auf dem Schlitten durch verschneite Kurven ins Tal.</p><button id="snow-rush-button" class="mode-cta" type="button">LOSFAHREN <span>↗</span></button></div></article>
           <article class="mode-card mode-pixel"><div class="mode-art"><span class="mode-art-icon">★</span><span class="mode-tag">CABINET 05</span><div class="pixel-hill"></div><div class="pixel-hero"></div><div class="pixel-block"></div></div><div class="mode-copy"><div class="mode-index">05 / RETRO</div><h3>PIXEL QUEST</h3><p>Springe durch eine bunte Pixelwelt, sammle Münzen und erreiche das Ziel.</p><button id="pixel-quest-button" class="mode-cta" type="button">JETZT SPIELEN ↗</button></div></article>
           <article class="mode-card mode-tower"><div class="mode-art"><span class="mode-art-icon">▥</span><span class="mode-tag">CABINET 08</span><div class="tower-art-sky"></div><div class="tower-art-stack"></div></div><div class="mode-copy"><div class="mode-index">08 / RETRO SKILL</div><h3>TOWER STACK 2D</h3><p>Staple Pixel-Blöcke präzise übereinander und baue den höchsten Turm.</p><button id="tower-stack-button" class="mode-cta" type="button">JETZT SPIELEN ↗</button></div></article>
-          <article class="mode-card mode-ski"><div class="mode-art"><span class="mode-art-icon">⛷</span><span class="mode-tag">CABINET 09</span><div class="ski-mountain"></div><div class="ski-rider-art"></div></div><div class="mode-copy"><div class="mode-index">09 / FREESTYLE</div><h3>SKI FREESTYLE</h3><p>Springe über Kicker, drehe Tricks in der Luft und lande sauber!</p><button id="ski-freestyle-button" class="mode-cta" type="button">SKI SPIELEN ↗</button></div></article>
+          <article class="mode-card mode-ski"><div class="mode-art"><span class="mode-art-icon">⛷</span><span class="mode-tag">CABINET 09</span><div class="ski-mountain"></div><div class="ski-rider-art"></div></div><div class="mode-copy"><div class="mode-index">09 / SKI FREESTYLE</div><h3>SKI FREESTYLE</h3><p>Rase die 3D-Piste hinunter, mach Backflips und lande sicher!</p><button id="ski-freestyle-button" class="mode-cta" type="button">SKI FREESTYLE STARTEN ↗</button></div></article>
           <article class="mode-card mode-neon"><div class="mode-art"><span class="mode-art-icon">⚡</span><span class="mode-tag">CABINET 07</span><div class="nr-art-city"></div><div class="nr-art-runner"></div></div><div class="mode-copy"><div class="mode-index">07 / CYBER RUN</div><h3>NEON RUN</h3><p>Rase durch die Neonstadt, springe und sammle Energie-Orbs.</p><button id="neon-run-button" class="mode-cta" type="button">RUN STARTEN ↗</button></div></article>
           <article class="mode-card mode-slide"><div class="mode-art"><span class="mode-art-icon">〰</span><span class="mode-tag">CABINET 06</span><div class="slide-wave"></div><div class="slide-ring"></div></div><div class="mode-copy"><div class="mode-index">06 / WATER RUSH</div><h3>SLIDE RUSH</h3><p>Schwimme geradeaus bis zum großen Zielpool.</p><button id="slide-rush-button" class="mode-cta" type="button">RUTSCHEN ↗</button></div></article>
         </div>
@@ -229,11 +229,12 @@
       </section>
       
 <section id="tower-stack-section" class="tower-game-section" hidden aria-label="Tower Stack 2D Spiel"><div class="tower-heading"><div><div class="section-kicker">CABINET 08 · PIXEL SKILL GAME</div><h2>▥ TOWER STACK 2D</h2><p>Staple die Blöcke möglichst genau. Je höher dein Turm, desto schwieriger wird es!</p></div><div class="tower-best">BEST: <b id="ts-best">0</b></div></div><div class="tower-stats"><span>HÖHE: <b id="ts-score">0</b></span><span>PERFEKT: <b id="ts-perfect">0</b></span><span id="ts-status">BEREIT?</span></div><div class="tower-frame"><canvas id="ts-canvas" width="640" height="360" aria-label="Tower Stack 2D Pixel-Spiel"></canvas><div id="ts-overlay" class="tower-overlay"><div class="tower-overlay-panel"><strong id="ts-title">BAUE DEINEN TURM!</strong><p id="ts-copy">Drücke LEERTASTE oder tippe, um den beweglichen Block abzusetzen.</p><button id="ts-start" type="button">SPIEL STARTEN ↗</button></div></div></div><div class="tower-actions"><button id="ts-drop" type="button">BLOCK ABSETZEN</button><button id="ts-restart" type="button">↻ NEUSTART</button><button id="ts-fullscreen" type="button">⛶ VOLLBILD</button><span>TIPPEN = BLOCK ABSETZEN</span></div></section>
-<section id="ski-freestyle-section" class="ski-game-section" hidden aria-label="Ski Freestyle Spiel">
-<div class="ski-heading"><div><div class="section-kicker">CABINET 09 · ALPINE TRICK CHALLENGE</div><h2>⛷ SKI FREESTYLE</h2><p>Fahre über die Kicker, sammle Airtime und lande deine Tricks!</p></div><div>BEST: <b id="ski-best">0</b></div></div>
-<div class="ski-stats"><span>PUNKTE <b id="ski-score">0</b></span><span>TRICKS <b id="ski-tricks">0</b></span><span id="ski-status">BEREIT?</span></div>
-<div class="ski-frame"><canvas id="ski-canvas" width="900" height="440" aria-label="2D Ski Freestyle Spiel"></canvas><div id="ski-overlay" class="ski-overlay"><div><strong id="ski-title">BEREIT FÜR DEN BERG?</strong><p id="ski-copy">Fahre über die Sprungschanzen, halte TRICK für Drehungen und lasse rechtzeitig los, um sicher zu landen.</p><button id="ski-start">RUN STARTEN ↗</button></div></div></div>
-<div class="ski-controls"><button id="ski-trick">⟳ TRICK HALTEN</button><button id="ski-jump">▲ SPRUNG</button><button id="ski-restart">↻ NEUSTART</button></div><p class="ski-help">TASTATUR: LEERTASTE = SPRUNG · X = TRICK HALTEN · AUF DEM HANDY: BUTTONS UNTEN ANTIPPEN/HALTEN.</p>
+<section id="ski-freestyle-section" class="ski-game-section" hidden aria-label="Ski Freestyle 3D-Spiel">
+<div class="ski-heading"><div><div class="section-kicker">CABINET 09 · 3D FREESTYLE PARK</div><h2>⛷ SKI FREESTYLE</h2><p>Springe über Kicker, drehe Backflips in der Luft und lande sauber!</p></div><div>BEST: <b id="ski-best">0</b></div></div>
+<div class="ski-stats"><span>PUNKTE <b id="ski-score">0</b></span><span>BACKFLIPS <b id="ski-tricks">0</b></span><span id="ski-status">BEREIT?</span></div>
+<div class="ski-frame"><div id="ski-3d-world" role="img" aria-label="3D-Skipiste mit Skifahrer und Sprungschanzen"></div><div id="ski-overlay" class="ski-overlay"><div><strong id="ski-title">BEREIT FÜR DEN FREESTYLE-PARK?</strong><p id="ski-copy">Fahre über die Kicker. Halte X oder TRICK in der Luft für Backflips. Landest du schief, stürzt du!</p><button id="ski-start" type="button">RUN STARTEN ↗</button></div></div></div>
+<div class="ski-controls"><button id="ski-trick" type="button">⟳ BACKFLIP HALTEN</button><button id="ski-jump" type="button">▲ SPRINGEN</button><button id="ski-restart" type="button">↻ NEUSTART</button></div>
+<p class="ski-help">TASTATUR: A/D ODER ←/→ STEUERN · X = BACKFLIP HALTEN · LEERTASTE = EXTRA-SPRUNG · AUF DEM HANDY BUTTONS HALTEN.</p>
 </section>
 <section id="pixel-quest-section" class="pixel-game-section" hidden aria-label="Pixel Quest Spiel">
         <div class="pixel-game-heading"><div><div class="section-kicker">CABINET 05 · RETRO PLATFORMER</div><h2>★ PIXEL QUEST ★</h2><p>Zehn Welten. Eine Flagge am Ende jedes Levels. Schaffst du alle?</p></div></div>
@@ -265,7 +266,54 @@
         <div class="pixel-game-fullscreen-row"><button id="pq-fullscreen" class="text-button" type="button">⛶ VOLLBILD</button></div>
         <p class="pixel-game-help">TASTATUR: A/D oder ←/→ = LAUFEN · LEERTASTE / W / ↑ = SPRINGEN · ENTER = WEITER / ERNEUT VERSUCHEN</p>
       </section>
-      <script>/* Slide Rush 3D controller is loaded below. */</script>
+      <script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+(()=>{
+ const $=id=>document.getElementById(id),sec=$('ski-freestyle-section'),mount=$('ski-3d-world');
+ if(!sec||!mount)return;
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bdcf5);scene.fog=new THREE.Fog(0xd8f1fa,65,260);
+ const camera=new THREE.PerspectiveCamera(62,1,.1,500);
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;mount.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xeafaff,0x536b82,2));
+ const sun=new THREE.DirectionalLight(0xfff5dc,2.4);sun.position.set(-35,65,28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+ const snow=new THREE.MeshStandardMaterial({color:0xf1fbff,roughness:.95}),ice=new THREE.MeshStandardMaterial({color:0x9ed9ef,roughness:.32,metalness:.08}),blue=new THREE.MeshStandardMaterial({color:0x27a9dc,roughness:.55}),dark=new THREE.MeshStandardMaterial({color:0x20354b,roughness:.75}),red=new THREE.MeshStandardMaterial({color:0xff654f,roughness:.55}),skin=new THREE.MeshStandardMaterial({color:0xf0c39a});
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(190,420),snow);ground.rotation.x=-Math.PI/2;ground.position.set(0,-1,-180);ground.receiveShadow=true;scene.add(ground);
+ // Schneehänge, Tannen und Berggipfel
+ for(let i=0;i<34;i++){const side=i%2?1:-1,z=-12-(i*13),x=side*(13+(i*7%27)),h=5+(i*11%13);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,1.4,7),dark);trunk.position.set(x,.7,z);scene.add(trunk);for(let k=0;k<3;k++){const crown=new THREE.Mesh(new THREE.ConeGeometry(1.6-k*.22,2.7,7),i%3?blue:ice);crown.position.set(x,1.8+k*1.25,z);crown.castShadow=true;scene.add(crown)}}
+ for(let i=0;i<9;i++){const peak=new THREE.Mesh(new THREE.ConeGeometry(12+i%3*3,24+i%4*4,5),ice);peak.position.set((i-4)*29,8,-100-(i%3)*55);peak.rotation.y=i*.4;scene.add(peak)}
+ // Piste und seitliche Begrenzungen
+ const piste=new THREE.Mesh(new THREE.PlaneGeometry(18,390),ice);piste.rotation.x=-Math.PI/2;piste.position.set(0,-.82,-185);scene.add(piste);
+ for(const x of [-9.2,9.2]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.22,.45,390),blue);rail.position.set(x,-.48,-185);scene.add(rail)}
+ const ramps=[-34,-78,-122,-166,-210];
+ ramps.forEach((z,i)=>{const ramp=new THREE.Mesh(new THREE.BoxGeometry(8,1.15,9),snow);ramp.position.set(0,.2,z);ramp.rotation.x=-.22; ramp.castShadow=true;scene.add(ramp);const lip=new THREE.Mesh(new THREE.BoxGeometry(8,.18,1.2),red);lip.position.set(0,1.18,z-3.8);lip.rotation.x=-.22;scene.add(lip);for(const x of [-5.8,5.8]){const flag=new THREE.Mesh(new THREE.ConeGeometry(.32,2.3,8),i%2?red:blue);flag.position.set(x,1.2,z);scene.add(flag)}});
+ const skier=new THREE.Group();scene.add(skier);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.85,5,10),red);torso.position.y=1.55;torso.castShadow=true;skier.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.34,18,14),skin);head.position.set(0,2.25,0);skier.add(head);
+ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.37,18,12,0,Math.PI*2,0,Math.PI/2),blue);helmet.position.set(0,2.34,0);skier.add(helmet);
+ const limb=(a,b,r,mat)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),9),mat);m.position.copy(A.add(B).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;skier.add(m);return m};
+ limb([-.28,1.25,0],[-.42,.55,-.12],.16,dark);limb([.28,1.25,0],[.42,.55,-.12],.16,dark);
+ limb([-.42,1.8,0],[-.78,1.15,-.12],.1,red);limb([.42,1.8,0],[.78,1.15,-.12],.1,red);
+ for(const x of [-.42,.42]){const ski=new THREE.Mesh(new THREE.BoxGeometry(.2,.12,3.1),red);ski.position.set(x,.28,-.3);ski.castShadow=true;skier.add(ski);const tip=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),red);tip.position.set(x,.31,-1.8);skier.add(tip)}
+ const poleMat=new THREE.MeshStandardMaterial({color:0x303b4c,metalness:.5});for(const x of [-.8,.8]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.6,6),poleMat);pole.position.set(x,.95,-.3);pole.rotation.z=x*.24;skier.add(pole)}
+ let running=false,ended=false,z=4,x=0,vx=0,air=0,vy=0,spin=0,score=0,tricks=0,best=Number(localStorage.getItem('ski3dBest')||0),last=0,elapsed=0,extraUsed=false;
+ const keys={left:false,right:false,trick:false,jump:false};$('ski-best').textContent=best;
+ function updateHud(){ $('ski-score').textContent=score;$('ski-tricks').textContent=tricks;$('ski-status').textContent=running?'IN DER LUFT / AUF DER PISTE':ended?'GESTÜRZT':'BEREIT?';$('ski-best').textContent=best}
+ function reset(){z=4;x=0;vx=0;air=0;vy=0;spin=0;score=0;tricks=0;elapsed=0;extraUsed=false;ended=false;running=true;skier.rotation.set(0,0,0);$('ski-overlay').hidden=true;updateHud()}
+ function finish(crash){running=false;ended=true;if(!crash){score+=500; if(score>best){best=score;localStorage.setItem('ski3dBest',String(best))}}updateHud();$('ski-title').textContent=crash?'GESTÜRZT!':'RUN GESCHAFFT!';$('ski-copy').textContent=crash?'Du bist schief gelandet. Versuch den Backflip etwas früher zu stoppen und richte die Ski vor der Landung aus.':'Starke Landung! Du hast den Freestyle-Park geschafft.';$('ski-start').textContent='NOCHMAL FAHREN ↗';$('ski-overlay').hidden=false}
+ function jump(force=false){if(!running)return;if(air<=0&&(ramps.some(r=>Math.abs(z-r)<2.3)||force)){air=0;vy=force?10.2:13.4;spin=0;extraUsed=false}else if(force&&air>0&&!extraUsed){vy=8.2;extraUsed=true}}
+ $('ski-start').addEventListener('click',reset);$('ski-restart').addEventListener('click',reset);
+ $('ski-jump').addEventListener('pointerdown',e=>{e.preventDefault();keys.jump=true;jump(true)});$('ski-jump').addEventListener('pointerup',()=>keys.jump=false);$('ski-jump').addEventListener('pointerleave',()=>keys.jump=false);
+ const trickButton=$('ski-trick');trickButton.addEventListener('pointerdown',e=>{e.preventDefault();keys.trick=true;trickButton.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>trickButton.addEventListener(ev,()=>keys.trick=false));
+ $('ski-trick').addEventListener('contextmenu',e=>e.preventDefault());
+ $('ski-freestyle-button').addEventListener('click',()=>{});
+ window.addEventListener('keydown',e=>{if(['Space','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=true;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=true;if(e.code==='KeyX')keys.trick=true;if(e.code==='Space'&&!e.repeat){keys.jump=true;jump(true)}if(e.code==='Enter'&&ended)reset()},{passive:false});
+ window.addEventListener('keyup',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=false;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=false;if(e.code==='KeyX')keys.trick=false;if(e.code==='Space')keys.jump=false});
+ function resize(){const w=Math.max(1,mount.clientWidth),h=Math.max(1,mount.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(mount);resize();
+ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.04,(t-last)/1000||0);last=t;if(running){elapsed+=dt;z-=18*dt;vx+=(Number(keys.right)-Number(keys.left))*18*dt;vx*=Math.exp(-4*dt);x=THREE.MathUtils.clamp(x+vx*dt,-7.2,7.2);if(air>0||vy>0){air+=dt;vy-=23*dt;const before=spin;if(keys.trick){spin+=7.4*dt}else if(Math.abs(spin)>0.08){spin*=Math.exp(-1.6*dt)}if(air>1.35&&vy<0){if(Math.abs(spin-Math.round(spin/(Math.PI*2))*Math.PI*2)<.72){const landed=Math.floor(Math.abs(spin)/(Math.PI*2));if(landed>0){tricks+=landed;score+=landed*350;}}else{finish(true)}}if(running&&air>0&&vy<=0&&air>1.5){air=0;vy=0;spin=0}}else{if(ramps.some(r=>Math.abs(z-r)<.7)){air=.01;vy=13.2}}if(z<-245)finish(false);skier.position.set(x,Math.max(0,air>0?Math.max(0,vy*air-.5*23*air*air):0),z);skier.rotation.x=spin;skier.rotation.z=-vx*.025;camera.position.lerp(new THREE.Vector3(x*.35,8+skier.position.y+air*.5,z+15),.08);camera.lookAt(x*.25,2+skier.position.y,z-13);updateHud()}renderer.render(scene,camera)}
+ requestAnimationFrame(frame);
+})();
+</script>
+<script>/* Slide Rush 3D controller is loaded below. */</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 (()=>{
