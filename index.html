@@ -289,8 +289,20 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
  for(let i=0;i<52;i++){const side=i%2?1:-1,z=-12-(i*8.2),x=side*(13+(i*7%32)),base=slopeY(z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,1.4,7),dark);trunk.position.set(x,base+.7,z);scene.add(trunk);for(let k=0;k<3;k++){const crown=new THREE.Mesh(new THREE.ConeGeometry(1.8-k*.22,2.9,7),i%3?blue:ice);crown.position.set(x,base+1.8+k*1.25,z);crown.castShadow=true;scene.add(crown)}}
  for(let i=0;i<12;i++){const side=i%2?1:-1,peak=new THREE.Mesh(new THREE.ConeGeometry(10+(i%3)*3,22+(i%4)*4,6),ice);peak.position.set(side*(42+(i%4)*17),slopeY(-65-i*22)+9,-55-i*23);peak.rotation.y=i*.4;scene.add(peak)}
  // Piste und seitliche Begrenzungen
- const pisteMat=new THREE.MeshBasicMaterial({color:0xf2f8fc,side:THREE.DoubleSide,toneMapped:false});
- const piste=makeSlope(18,390,-185,pisteMat,260);piste.position.y=.22;piste.renderOrder=1;
+ // Piste als explizite Weltkoordinaten-Geometrie statt gedrehter PlaneGeometry.
+ const pisteVertices=[],pisteIndices=[];
+ const pisteStart=12,pisteEnd=-385,pisteSteps=320,pisteHalfWidth=9.1;
+ for(let row=0;row<=pisteSteps;row++){
+   const z=pisteStart+(pisteEnd-pisteStart)*row/pisteSteps;
+   const y=slopeY(z)+.42;
+   pisteVertices.push(-pisteHalfWidth,y,z,pisteHalfWidth,y,z);
+   if(row<pisteSteps){const n=row*2;pisteIndices.push(n,n+2,n+1,n+1,n+2,n+3)}
+ }
+ const pisteGeometry=new THREE.BufferGeometry();
+ pisteGeometry.setAttribute('position',new THREE.Float32BufferAttribute(pisteVertices,3));
+ pisteGeometry.setIndex(pisteIndices);pisteGeometry.computeVertexNormals();
+ const pisteMaterial=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,transparent:false,opacity:1,depthWrite:true,depthTest:true,fog:false,toneMapped:false});
+ const piste=new THREE.Mesh(pisteGeometry,pisteMaterial);piste.renderOrder=20;piste.frustumCulled=false;scene.add(piste);
  // Eine kontrastreiche, geschlossene Schneedecke hebt sich klar vom Gelände ab.
  const pisteEdgeMat=new THREE.MeshStandardMaterial({color:0x2a7895,roughness:.68});
  for(const x of [-8.95,8.95]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.12,.055,390),pisteEdgeMat);edge.position.set(x,slopeY(-185)+.19,-185);edge.rotation.x=-.105;scene.add(edge)}
