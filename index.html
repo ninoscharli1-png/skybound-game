@@ -290,18 +290,30 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
  for(let i=0;i<12;i++){const side=i%2?1:-1,peak=new THREE.Mesh(new THREE.ConeGeometry(10+(i%3)*3,22+(i%4)*4,6),ice);peak.position.set(side*(42+(i%4)*17),slopeY(-65-i*22)+9,-55-i*23);peak.rotation.y=i*.4;scene.add(peak)}
  // Piste und seitliche Begrenzungen
  // Piste als explizite Weltkoordinaten-Geometrie statt gedrehter PlaneGeometry.
- const pisteVertices=[],pisteIndices=[];
+ // Prozedurale Schnee-Textur mit Körnung, Windrillen und Skispuren.
+ const snowCanvas=document.createElement('canvas');snowCanvas.width=512;snowCanvas.height=2048;
+ const snowCtx=snowCanvas.getContext('2d');
+ const snowGrad=snowCtx.createLinearGradient(0,0,512,0);
+ snowGrad.addColorStop(0,'#c5dce8');snowGrad.addColorStop(.12,'#edf6fb');snowGrad.addColorStop(.5,'#ffffff');snowGrad.addColorStop(.88,'#edf6fb');snowGrad.addColorStop(1,'#c5dce8');
+ snowCtx.fillStyle=snowGrad;snowCtx.fillRect(0,0,512,2048);
+ for(let i=0;i<19000;i++){const x=Math.random()*512,y=Math.random()*2048,a=.025+Math.random()*.09;snowCtx.fillStyle=Math.random()>.5?'rgba(65,120,150,'+a+')':'rgba(255,255,255,'+a+')';snowCtx.fillRect(x,y,1+Math.random()*2,1+Math.random()*3)}
+ for(const x of [176,190,322,336]){snowCtx.beginPath();snowCtx.moveTo(x,0);snowCtx.bezierCurveTo(x-5,520,x+8,1100,x,2048);snowCtx.strokeStyle='rgba(95,145,170,.22)';snowCtx.lineWidth=3;snowCtx.stroke()}
+ for(let y=120;y<2048;y+=230){snowCtx.beginPath();snowCtx.moveTo(18,y);snowCtx.lineTo(494,y+16);snowCtx.strokeStyle='rgba(120,164,185,.13)';snowCtx.lineWidth=2;snowCtx.stroke()}
+ const snowTexture=new THREE.CanvasTexture(snowCanvas);snowTexture.colorSpace=THREE.SRGBColorSpace;snowTexture.wrapS=THREE.ClampToEdgeWrapping;snowTexture.wrapT=THREE.ClampToEdgeWrapping;snowTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ const pisteVertices=[],pisteIndices=[],pisteUvs=[];
  const pisteStart=12,pisteEnd=-385,pisteSteps=320,pisteHalfWidth=9.1;
  for(let row=0;row<=pisteSteps;row++){
    const z=pisteStart+(pisteEnd-pisteStart)*row/pisteSteps;
    const y=slopeY(z)+.42;
    pisteVertices.push(-pisteHalfWidth,y,z,pisteHalfWidth,y,z);
+   pisteUvs.push(0,row/pisteSteps,1,row/pisteSteps);
    if(row<pisteSteps){const n=row*2;pisteIndices.push(n,n+2,n+1,n+1,n+2,n+3)}
  }
  const pisteGeometry=new THREE.BufferGeometry();
  pisteGeometry.setAttribute('position',new THREE.Float32BufferAttribute(pisteVertices,3));
+ pisteGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(pisteUvs,2));
  pisteGeometry.setIndex(pisteIndices);pisteGeometry.computeVertexNormals();
- const pisteMaterial=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,transparent:false,opacity:1,depthWrite:true,depthTest:true,fog:false,toneMapped:false});
+ const pisteMaterial=new THREE.MeshBasicMaterial({map:snowTexture,color:0xffffff,side:THREE.DoubleSide,transparent:false,opacity:1,depthWrite:true,depthTest:true,fog:false,toneMapped:false});
  const piste=new THREE.Mesh(pisteGeometry,pisteMaterial);piste.renderOrder=20;piste.frustumCulled=false;scene.add(piste);
  // Eine kontrastreiche, geschlossene Schneedecke hebt sich klar vom Gelände ab.
  const pisteEdgeMat=new THREE.MeshStandardMaterial({color:0x2a7895,roughness:.68});
@@ -322,11 +334,11 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
    for(const t of [0,1]){const p=curve.getPoint(t),cap=new THREE.Mesh(new THREE.SphereGeometry(.15,12,8),railCap);cap.position.copy(p);scene.add(cap)}
  }
  const ramps=[-34,-78,-122,-166,-210];
- ramps.forEach((z,i)=>{const base=slopeY(z),w=8,front=z-4.5,back=z+4.5,top=1.45;
+ ramps.forEach((z,i)=>{const base=slopeY(z),w=9.2,front=z-6.5,back=z+5.5,top=2.35;
    // Solider Keil-Kicker mit flacher Anfahrt und ansteigender Oberseite.
    const verts=[-w/2,base,back,w/2,base,back,-w/2,base,front,w/2,base,front,-w/2,base+top,front,w/2,base+top,front];
    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex([0,2,1,1,2,3,2,4,3,3,4,5,0,1,4,1,5,4,0,4,2,1,3,5]);geo.computeVertexNormals();
-   const kicker=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:i%2?0xe5f5fc:0xfafcff,roughness:.9,side:THREE.DoubleSide}));kicker.castShadow=true;kicker.receiveShadow=true;scene.add(kicker);
+   const kicker=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:i%2?0xe5f5fc:0xfafcff,roughness:1,side:THREE.DoubleSide}));kicker.castShadow=true;kicker.receiveShadow=true;scene.add(kicker);
    const lip=new THREE.Mesh(new THREE.BoxGeometry(8,.16,.35),red);lip.position.set(0,base+top,front);scene.add(lip);
    for(const x of [-5.8,5.8]){const flag=new THREE.Mesh(new THREE.ConeGeometry(.32,2.3,8),i%2?red:blue);flag.position.set(x,base+1.2,z);scene.add(flag)}
  });
@@ -356,10 +368,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
  window.addEventListener('keydown',e=>{if(['Space','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=true;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=true;if(e.code==='KeyX')keys.trick=true;if(e.code==='KeyS'&&!e.repeat&&air>0)autoFlip=true;if(e.code==='KeyC')keys.spin360=true;if(e.code==='Space'&&!e.repeat){keys.jump=true;jump(true)}if(e.code==='Enter'&&ended)reset()},{passive:false});
  window.addEventListener('keyup',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=false;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=false;if(e.code==='KeyX')keys.trick=false;if(e.code==='KeyC')keys.spin360=false;if(e.code==='Space')keys.jump=false});
  function resize(){const w=Math.max(1,mount.clientWidth),h=Math.max(1,mount.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(mount);resize();
- function frame(t){requestAnimationFrame(frame);const dt=Math.min(.04,(t-last)/1000||0);last=t;if(running){elapsed+=dt;const previousZ=z;z-=18*dt;vx+=(Number(keys.right)-Number(keys.left))*18*dt;vx*=Math.exp(-4*dt);x=THREE.MathUtils.clamp(x+vx*dt,-7.2,7.2);if(air>0){air+=dt;height+=vy*dt;vy-=23*dt;spin360+=(Number(keys.right)-Number(keys.left))*5.2*dt;if(keys.trick)spin+=6.4*dt;else if(autoFlip){spin+=9.2*dt;if(spin>=Math.PI*2){spin=Math.PI*2;autoFlip=false}}else if(Math.abs(spin)>.08)spin*=Math.exp(-1.25*dt);if(keys.spin360)spin360+=6.4*dt;else if(Math.abs(spin360)>.08&&!(keys.left||keys.right))spin360*=Math.exp(-1.25*dt);if(height<=0&&vy<0){const flipTurns=Math.round(spin/(Math.PI*2)),yawTurns=Math.round(spin360/(Math.PI)),flipClean=Math.abs(spin-flipTurns*Math.PI*2)<1.35,yawClean=Math.abs(spin360-yawTurns*Math.PI)<1.25,landed=Math.abs(flipTurns)+Math.floor(Math.abs(yawTurns)/2);if(flipClean&&yawClean){if(Math.abs(yawTurns)%2===1)backward=!backward;if(landed>0){tricks+=landed;score+=landed*450+150;}if(Math.abs(yawTurns)%2===1)score+=200;}else{finish(true)}if(running){air=0;height=0;vy=0;spin=0;spin360=0;autoFlip=false}}}else if(ramps.some(r=>previousZ>r+4.8&&z<=r+4.8)){air=.001;height=.03;vy=14.5;spin=0;spin360=0;score+=50}
+ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.04,(t-last)/1000||0);last=t;if(running){elapsed+=dt;const previousZ=z;z-=18*dt;vx+=(Number(keys.right)-Number(keys.left))*18*dt;vx*=Math.exp(-4*dt);x=THREE.MathUtils.clamp(x+vx*dt,-7.2,7.2);if(air>0){air+=dt;height+=vy*dt;vy-=23*dt;spin360+=(Number(keys.right)-Number(keys.left))*5.2*dt;if(keys.trick)spin+=6.4*dt;else if(autoFlip){spin+=9.2*dt;if(spin>=Math.PI*2){spin=Math.PI*2;autoFlip=false}}else if(Math.abs(spin)>.08)spin*=Math.exp(-1.25*dt);if(keys.spin360)spin360+=6.4*dt;else if(Math.abs(spin360)>.08&&!(keys.left||keys.right))spin360*=Math.exp(-1.25*dt);if(height<=0&&vy<0){const flipTurns=Math.round(spin/(Math.PI*2)),yawTurns=Math.round(spin360/(Math.PI)),flipClean=Math.abs(spin-flipTurns*Math.PI*2)<1.35,yawClean=Math.abs(spin360-yawTurns*Math.PI)<1.25,landed=Math.abs(flipTurns)+Math.floor(Math.abs(yawTurns)/2);if(flipClean&&yawClean){if(Math.abs(yawTurns)%2===1)backward=!backward;if(landed>0){tricks+=landed;score+=landed*450+150;}if(Math.abs(yawTurns)%2===1)score+=200;}else{finish(true)}if(running){air=0;height=0;vy=0;spin=0;spin360=0;autoFlip=false}}}else if(ramps.some(r=>previousZ>r+5.8&&z<=r+5.8)){air=.001;height=.04;vy=18.5;spin=0;spin360=0;score+=50}
  const nearRail=railDefs.find(r=>Math.abs(z-r.z)<r.len*.48&&Math.abs(x-r.x)<.7);
  if(nearRail&&air<=0&&Math.abs(vx)<4.8){grindTime+=dt;height=.72;score+=Math.floor(35*dt)}else{grindTime=0;if(air<=0)height=0}
- if((!backward&&z<-245)||(backward&&z>12))finish(false);skier.position.set(x,slopeY(z)+height,z);skier.rotation.x=spin;skier.rotation.y=spin360+(backward?Math.PI:0);skier.rotation.z=-vx*.025;camera.position.lerp(new THREE.Vector3(x*.35,slopeY(z)+8+height+air*.5,z+(backward?-15:15)),.08);camera.lookAt(x*.25,slopeY(z+(backward?13:-13))+2+height,z+(backward?13:-13));updateHud()}renderer.render(scene,camera)}
+ if((!backward&&z<-245)||(backward&&z>12))finish(false);skier.position.set(x,slopeY(z)+.58+height,z);skier.rotation.x=spin;skier.rotation.y=spin360+(backward?Math.PI:0);skier.rotation.z=-vx*.025;camera.position.lerp(new THREE.Vector3(x*.35,slopeY(z)+8+height+air*.5,z+(backward?-15:15)),.08);camera.lookAt(x*.25,slopeY(z+(backward?13:-13))+2+height,z+(backward?13:-13));updateHud()}renderer.render(scene,camera)}
  requestAnimationFrame(frame);
 })();
 </script>
