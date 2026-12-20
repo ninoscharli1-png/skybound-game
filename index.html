@@ -305,7 +305,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
  $('ski-jump').addEventListener('pointerdown',e=>{e.preventDefault();keys.jump=true;jump(true)});$('ski-jump').addEventListener('pointerup',()=>keys.jump=false);$('ski-jump').addEventListener('pointerleave',()=>keys.jump=false);
  const trickButton=$('ski-trick');trickButton.addEventListener('pointerdown',e=>{e.preventDefault();keys.trick=true;trickButton.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>trickButton.addEventListener(ev,()=>keys.trick=false));
  $('ski-trick').addEventListener('contextmenu',e=>e.preventDefault());
- $('ski-freestyle-button').addEventListener('click',()=>{});
+ function openSki(){['.game-section','pixel-quest-section','neon-run-section','slide-rush-section','tower-stack-section'].forEach(sel=>{const el=sel[0]==='.'?document.querySelector(sel):document.getElementById(sel);if(el)el.hidden=true});sec.hidden=false;sec.scrollIntoView({behavior:'smooth',block:'start'});resize();reset()}
+ $('ski-freestyle-button').addEventListener('click',openSki);
+ ['only-up-button','map-switch-button','car-race-button','snow-rush-button','pixel-quest-button','neon-run-button','slide-rush-button','tower-stack-button'].forEach(id=>{const b=$(id);if(b)b.addEventListener('click',()=>{running=false;sec.hidden=true},true)});
  window.addEventListener('keydown',e=>{if(['Space','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=true;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=true;if(e.code==='KeyX')keys.trick=true;if(e.code==='Space'&&!e.repeat){keys.jump=true;jump(true)}if(e.code==='Enter'&&ended)reset()},{passive:false});
  window.addEventListener('keyup',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=false;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=false;if(e.code==='KeyX')keys.trick=false;if(e.code==='Space')keys.jump=false});
  function resize(){const w=Math.max(1,mount.clientWidth),h=Math.max(1,mount.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(mount);resize();
@@ -820,31 +822,7 @@ $('ts-start').addEventListener('click',reset);$('ts-restart').addEventListener('
           <p>Es gibt keine Checkpoints. Ein Sturz schickt dich zurück zum Start.</p>
         </article>
       </section>
-<script>
-(()=>{const sec=document.getElementById('ski-freestyle-section');if(!sec)return;const cv=document.getElementById('ski-canvas'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id),W=900,H=440;
-let active=false,raf=0,player,score=0,tricks=0,best=Number(localStorage.getItem('skybound-ski-best')||0),camera=0,ramps=[],trickHeld=false,keys={},last=0;
-$('ski-best').textContent=best;
-function reset(){cancelAnimationFrame(raf);score=0;tricks=0;camera=0;player={x:130,y:290,vy:0,air:false,rot:0,spin:0,landed:true,speed:5.2};ramps=[];for(let i=0;i<14;i++)ramps.push({x:480+i*420,h:65+(i%3)*18,used:false});active=true;$('ski-score').textContent='0';$('ski-tricks').textContent='0';$('ski-status').textContent='GO!';$('ski-overlay').hidden=true;last=performance.now();loop(last)}
-function hill(x){return 345+Math.sin(x*.004)*17+Math.sin(x*.009)*7}
-function draw(){ctx.clearRect(0,0,W,H);let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#86d8f4');sky.addColorStop(1,'#e5f8ff');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-ctx.fillStyle='#fff';for(let i=0;i<7;i++){let x=((i*190-camera*.18)%1100+1100)%1100-100;ctx.beginPath();ctx.arc(x,75+i%3*24,22,0,7);ctx.arc(x+24,70+i%3*24,30,0,7);ctx.arc(x+52,78+i%3*24,20,0,7);ctx.fill()}
-ctx.fillStyle='#b5d9e8';ctx.beginPath();ctx.moveTo(0,250);for(let x=0;x<=W;x+=20)ctx.lineTo(x,250+Math.sin((x+camera*.25)*.006)*48);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
-ctx.fillStyle='#f4fbff';ctx.beginPath();ctx.moveTo(0,305);for(let x=0;x<=W;x+=8)ctx.lineTo(x,hill(x+camera));ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
-ctx.strokeStyle='#a9c9d9';ctx.lineWidth=3;ctx.beginPath();for(let x=0;x<=W;x+=8){let y=hill(x+camera);if(!x)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke();
-ramps.forEach(r=>{let x=r.x-camera;if(x>-100&&x<W+100){let y=hill(x+camera);ctx.fillStyle='#ff9d35';ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+28,y-r.h*.25,x+62,y-r.h);ctx.lineTo(x+62,y-r.h+9);ctx.quadraticCurveTo(x+28,y-r.h*.25,x,y+8);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(x+45,y-r.h+2,14,4)}});
-let py=player.y;ctx.save();ctx.translate(130,py);ctx.rotate(player.rot);ctx.strokeStyle='#172d48';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-23,15);ctx.lineTo(28,15);ctx.stroke();ctx.strokeStyle='#ff4e63';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-7,-8);ctx.lineTo(-18,12);ctx.moveTo(7,-8);ctx.lineTo(20,12);ctx.stroke();ctx.fillStyle='#2456a4';ctx.fillRect(-10,-19,22,23);ctx.fillStyle='#f1c7a4';ctx.beginPath();ctx.arc(3,-27,10,0,7);ctx.fill();ctx.fillStyle='#f04b55';ctx.fillRect(-8,-39,22,7);ctx.strokeStyle='#25364c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-6,-5);ctx.lineTo(-19,9);ctx.moveTo(10,-5);ctx.lineTo(24,7);ctx.stroke();ctx.restore();
-ctx.fillStyle='#14334a';ctx.font='bold 18px monospace';ctx.fillText('ALPINE PARK  •  LAND YOUR TRICKS',20,30);if(player.air){ctx.fillStyle='#ffad35';ctx.font='bold 16px monospace';ctx.fillText('AIR TIME!',110,py-55)}}
-function end(win){active=false;cancelAnimationFrame(raf);$('ski-title').textContent=win?'RUN GESCHAFFT!':'STURZ!';$('ski-copy').textContent='Punkte: '+score+' · Tricks: '+tricks+'. '+(win?'Starke Fahrt!':'Versuche deine Landung besser zu timen.');$('ski-start').textContent='NOCHMAL FAHREN ↻';$('ski-overlay').hidden=false;$('ski-status').textContent=win?'ZIEL ERREICHT':'GESTÜRZT';}
-function loop(t){if(!active)return;let dt=Math.min(.032,(t-last)/1000);last=t;camera+=player.speed*dt*60;player.x+=player.speed*dt*60;let ground=hill(130+camera);if(!player.air){player.y=ground-18;let r=ramps.find(q=>!q.used&&q.x-camera<150&&q.x-camera>110);if(r){r.used=true;player.air=true;player.vy=-10.5;player.spin=0;player.rot=0;$('ski-status').textContent='IN DER LUFT!'}}else{player.vy+=.48*dt*60;player.y+=player.vy*dt*60;if(trickHeld){player.rot+=.22*dt*60;player.spin+=.22*dt*60}if(player.y>=ground-18&&player.vy>0){player.y=ground-18;player.air=false;let turns=Math.floor(player.spin/(Math.PI*2));if(turns>0){let add=turns*500;score+=add;tricks++;$('ski-score').textContent=score;$('ski-tricks').textContent=tricks;$('ski-status').textContent='SAUBERE LANDUNG! +'+add;if(score>best){best=score;localStorage.setItem('skybound-ski-best',best);$('ski-best').textContent=best}}else if(player.spin>.7){end(false);return}player.rot=0;player.spin=0}}
-if(camera>ramps[ramps.length-1].x-500){end(true);return}draw();raf=requestAnimationFrame(loop)}
-function open(){['.game-section','pixel-quest-section','neon-run-section','slide-rush-section','tower-stack-section'].forEach(sel=>{let el=sel[0]==='.'?document.querySelector(sel):document.getElementById(sel);if(el)el.hidden=true});sec.hidden=false;sec.scrollIntoView({behavior:'smooth',block:'start'});reset()}
-$('ski-freestyle-button').addEventListener('click',open);['only-up-button','map-switch-button','car-race-button','snow-rush-button','pixel-quest-button','neon-run-button','slide-rush-button','tower-stack-button'].forEach(id=>{let b=$(id);if(b)b.addEventListener('click',()=>{active=false;cancelAnimationFrame(raf);sec.hidden=true},true)});
-$('ski-start').addEventListener('click',reset);$('ski-restart').addEventListener('click',reset);
-function bindHold(id,fn){let b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();trickHeld=true;if(b.setPointerCapture)b.setPointerCapture(e.pointerId);if(fn)fn()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>trickHeld=false))}
-bindHold('ski-trick');bindHold('ski-jump',()=>{if(active&&!player.air){player.air=true;player.vy=-11}});
-window.addEventListener('keydown',e=>{if(sec.hidden)return;if(e.code==='Space'||e.key.toLowerCase()==='x'){e.preventDefault();if(e.key.toLowerCase()==='x')trickHeld=true;if(e.code==='Space'&&active&&!player.air){player.air=true;player.vy=-11}}});window.addEventListener('keyup',e=>{if(e.key.toLowerCase()==='x')trickHeld=false});
-})();
-</script>
+
     </main>
     <footer class="footer">
       <span>SKYBOUND · ONLY UP</span>
