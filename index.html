@@ -114,7 +114,7 @@
           <article class="mode-card mode-snow"><div class="mode-art"><span class="mode-art-icon">❄</span><span class="mode-tag">CABINET 04</span><div class="snow-peak peak-one"></div><div class="snow-peak peak-two"></div></div><div class="mode-copy"><div class="mode-index">04 / SNOW</div><h3>SNOW RUSH</h3><p>Rase auf dem Schlitten durch verschneite Kurven ins Tal.</p><button id="snow-rush-button" class="mode-cta" type="button">LOSFAHREN <span>↗</span></button></div></article>
           <article class="mode-card mode-pixel"><div class="mode-art"><span class="mode-art-icon">★</span><span class="mode-tag">CABINET 05</span><div class="pixel-hill"></div><div class="pixel-hero"></div><div class="pixel-block"></div></div><div class="mode-copy"><div class="mode-index">05 / RETRO</div><h3>PIXEL QUEST</h3><p>Springe durch eine bunte Pixelwelt, sammle Münzen und erreiche das Ziel.</p><button id="pixel-quest-button" class="mode-cta" type="button">JETZT SPIELEN ↗</button></div></article>
           <article class="mode-card mode-tower"><div class="mode-art"><span class="mode-art-icon">▥</span><span class="mode-tag">CABINET 08</span><div class="tower-art-sky"></div><div class="tower-art-stack"></div></div><div class="mode-copy"><div class="mode-index">08 / RETRO SKILL</div><h3>TOWER STACK 2D</h3><p>Staple Pixel-Blöcke präzise übereinander und baue den höchsten Turm.</p><button id="tower-stack-button" class="mode-cta" type="button">JETZT SPIELEN ↗</button></div></article>
-          <article class="mode-card mode-ski"><div class="mode-art"><span class="mode-art-icon">⛷</span><span class="mode-tag">CABINET 09</span><div class="ski-mountain"></div><div class="ski-rider-art"></div></div><div class="mode-copy"><div class="mode-index">09 / SKI FREESTYLE</div><h3>SKI FREESTYLE</h3><p>Rase die 3D-Piste hinunter, mach Backflips und lande sicher!</p><button id="ski-freestyle-button" class="mode-cta" type="button">SKI FREESTYLE STARTEN ↗</button></div></article>
+          
           <article class="mode-card mode-neon"><div class="mode-art"><span class="mode-art-icon">⚡</span><span class="mode-tag">CABINET 07</span><div class="nr-art-city"></div><div class="nr-art-runner"></div></div><div class="mode-copy"><div class="mode-index">07 / CYBER RUN</div><h3>NEON RUN</h3><p>Rase durch die Neonstadt, springe und sammle Energie-Orbs.</p><button id="neon-run-button" class="mode-cta" type="button">RUN STARTEN ↗</button></div></article>
           <article class="mode-card mode-slide"><div class="mode-art"><span class="mode-art-icon">〰</span><span class="mode-tag">CABINET 06</span><div class="slide-wave"></div><div class="slide-ring"></div></div><div class="mode-copy"><div class="mode-index">06 / WATER RUSH</div><h3>SLIDE RUSH</h3><p>Schwimme geradeaus bis zum großen Zielpool.</p><button id="slide-rush-button" class="mode-cta" type="button">RUTSCHEN ↗</button></div></article>
         </div>
@@ -229,13 +229,7 @@
       </section>
       
 <section id="tower-stack-section" class="tower-game-section" hidden aria-label="Tower Stack 2D Spiel"><div class="tower-heading"><div><div class="section-kicker">CABINET 08 · PIXEL SKILL GAME</div><h2>▥ TOWER STACK 2D</h2><p>Staple die Blöcke möglichst genau. Je höher dein Turm, desto schwieriger wird es!</p></div><div class="tower-best">BEST: <b id="ts-best">0</b></div></div><div class="tower-stats"><span>HÖHE: <b id="ts-score">0</b></span><span>PERFEKT: <b id="ts-perfect">0</b></span><span id="ts-status">BEREIT?</span></div><div class="tower-frame"><canvas id="ts-canvas" width="640" height="360" aria-label="Tower Stack 2D Pixel-Spiel"></canvas><div id="ts-overlay" class="tower-overlay"><div class="tower-overlay-panel"><strong id="ts-title">BAUE DEINEN TURM!</strong><p id="ts-copy">Drücke LEERTASTE oder tippe, um den beweglichen Block abzusetzen.</p><button id="ts-start" type="button">SPIEL STARTEN ↗</button></div></div></div><div class="tower-actions"><button id="ts-drop" type="button">BLOCK ABSETZEN</button><button id="ts-restart" type="button">↻ NEUSTART</button><button id="ts-fullscreen" type="button">⛶ VOLLBILD</button><span>TIPPEN = BLOCK ABSETZEN</span></div></section>
-<section id="ski-freestyle-section" class="ski-game-section" hidden aria-label="Ski Freestyle 3D-Spiel">
-<div class="ski-heading"><div><div class="section-kicker">CABINET 09 · 3D FREESTYLE PARK</div><h2>⛷ SKI FREESTYLE</h2><p>Springe über Kicker, drehe Backflips in der Luft und lande sauber!</p></div><div>BEST: <b id="ski-best">0</b></div></div>
-<div class="ski-stats"><span>PUNKTE <b id="ski-score">0</b></span><span>BACKFLIPS <b id="ski-tricks">0</b></span><span id="ski-status">BEREIT?</span></div>
-<div class="ski-frame"><div id="ski-3d-world" role="img" aria-label="3D-Skipiste mit Skifahrer und Sprungschanzen"></div><div id="ski-overlay" class="ski-overlay"><div><strong id="ski-title">BEREIT FÜR DEN FREESTYLE-PARK?</strong><p id="ski-copy">Fahre über die Kicker. Halte X oder TRICK in der Luft für Backflips. Landest du schief, stürzt du!</p><button id="ski-start" type="button">RUN STARTEN ↗</button></div></div></div>
-<div class="ski-controls"><button id="ski-trick" type="button">↻ BACKFLIP HALTEN</button><button id="ski-spin" type="button">⟳ 360° HALTEN</button><button id="ski-jump" type="button">▲ SPRINGEN</button><button id="ski-restart" type="button">↻ NEUSTART</button></div>
-<p class="ski-help">A/D = LENKEN (AM BODEN) · IN DER LUFT A/D = 180°/360° DREHUNG · S IN DER LUFT = BACKFLIP · C = EXTRA-DREHUNG · LEERTASTE = SPRUNG.</p>
-</section>
+
 <section id="pixel-quest-section" class="pixel-game-section" hidden aria-label="Pixel Quest Spiel">
         <div class="pixel-game-heading"><div><div class="section-kicker">CABINET 05 · RETRO PLATFORMER</div><h2>★ PIXEL QUEST ★</h2><p>Zehn Welten. Eine Flagge am Ende jedes Levels. Schaffst du alle?</p></div></div>
         <div class="pixel-game-stats"><span>MÜNZEN: <b id="pq-coins">0</b></span><span>LEVEL: <b id="pq-level">1 / 10</b></span><span id="pq-status">BEREIT!</span></div>
@@ -266,115 +260,7 @@
         <div class="pixel-game-fullscreen-row"><button id="pq-fullscreen" class="text-button" type="button">⛶ VOLLBILD</button></div>
         <p class="pixel-game-help">TASTATUR: A/D oder ←/→ = LAUFEN · LEERTASTE / W / ↑ = SPRINGEN · ENTER = WEITER / ERNEUT VERSUCHEN</p>
       </section>
-      <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-(()=>{
- const $=id=>document.getElementById(id),sec=$('ski-freestyle-section'),mount=$('ski-3d-world');
- if(!sec||!mount)return;
- const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bdcf5);scene.fog=new THREE.Fog(0xd8f1fa,65,260);
- const camera=new THREE.PerspectiveCamera(62,1,.1,500);
- const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.78;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;mount.appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight(0xeafaff,0x536b82,1.05));
- const sun=new THREE.DirectionalLight(0xfff5dc,1.35);sun.position.set(-35,65,28);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
- const snow=new THREE.MeshStandardMaterial({color:0xf4fbff,roughness:.96}),ice=new THREE.MeshStandardMaterial({color:0x75b9d3,roughness:.72,metalness:0}),blue=new THREE.MeshStandardMaterial({color:0x1684b2,roughness:.62}),dark=new THREE.MeshStandardMaterial({color:0x20354b,roughness:.75}),red=new THREE.MeshStandardMaterial({color:0xe94f3d,roughness:.62}),skin=new THREE.MeshStandardMaterial({color:0xf0c39a});
- // Sanft geneigtes Gelände: Die Piste fällt sichtbar bergab ins Tal.
- const slopeY=z=>-Math.max(0,4-z)*.105;
- function makeSlope(width,length,centerZ,material,segments=140){
-   const g=new THREE.PlaneGeometry(width,length,2,segments),p=g.attributes.position;
-   for(let i=0;i<p.count;i++){const worldZ=centerZ-p.getY(i);p.setZ(i,slopeY(worldZ))}
-   g.computeVertexNormals();const m=new THREE.Mesh(g,material);m.rotation.x=-Math.PI/2;m.receiveShadow=true;scene.add(m);return m;
- }
- makeSlope(190,420,-180,snow,150);
- // Schneehänge, Tannen und Berggipfel
- for(let i=0;i<52;i++){const side=i%2?1:-1,z=-12-(i*8.2),x=side*(13+(i*7%32)),base=slopeY(z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,1.4,7),dark);trunk.position.set(x,base+.7,z);scene.add(trunk);for(let k=0;k<3;k++){const crown=new THREE.Mesh(new THREE.ConeGeometry(1.8-k*.22,2.9,7),i%3?blue:ice);crown.position.set(x,base+1.8+k*1.25,z);crown.castShadow=true;scene.add(crown)}}
- for(let i=0;i<12;i++){const side=i%2?1:-1,peak=new THREE.Mesh(new THREE.ConeGeometry(10+(i%3)*3,22+(i%4)*4,6),ice);peak.position.set(side*(42+(i%4)*17),slopeY(-65-i*22)+9,-55-i*23);peak.rotation.y=i*.4;scene.add(peak)}
- // Piste und seitliche Begrenzungen
- // Piste als explizite Weltkoordinaten-Geometrie statt gedrehter PlaneGeometry.
- // Prozedurale Schnee-Textur mit Körnung, Windrillen und Skispuren.
- const snowCanvas=document.createElement('canvas');snowCanvas.width=512;snowCanvas.height=2048;
- const snowCtx=snowCanvas.getContext('2d');
- const snowGrad=snowCtx.createLinearGradient(0,0,512,0);
- snowGrad.addColorStop(0,'#c5dce8');snowGrad.addColorStop(.12,'#edf6fb');snowGrad.addColorStop(.5,'#ffffff');snowGrad.addColorStop(.88,'#edf6fb');snowGrad.addColorStop(1,'#c5dce8');
- snowCtx.fillStyle=snowGrad;snowCtx.fillRect(0,0,512,2048);
- for(let i=0;i<19000;i++){const x=Math.random()*512,y=Math.random()*2048,a=.025+Math.random()*.09;snowCtx.fillStyle=Math.random()>.5?'rgba(65,120,150,'+a+')':'rgba(255,255,255,'+a+')';snowCtx.fillRect(x,y,1+Math.random()*2,1+Math.random()*3)}
- for(const x of [176,190,322,336]){snowCtx.beginPath();snowCtx.moveTo(x,0);snowCtx.bezierCurveTo(x-5,520,x+8,1100,x,2048);snowCtx.strokeStyle='rgba(95,145,170,.22)';snowCtx.lineWidth=3;snowCtx.stroke()}
- for(let y=120;y<2048;y+=230){snowCtx.beginPath();snowCtx.moveTo(18,y);snowCtx.lineTo(494,y+16);snowCtx.strokeStyle='rgba(120,164,185,.13)';snowCtx.lineWidth=2;snowCtx.stroke()}
- const snowTexture=new THREE.CanvasTexture(snowCanvas);snowTexture.colorSpace=THREE.SRGBColorSpace;snowTexture.wrapS=THREE.ClampToEdgeWrapping;snowTexture.wrapT=THREE.ClampToEdgeWrapping;snowTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
- const pisteVertices=[],pisteIndices=[],pisteUvs=[];
- const pisteStart=12,pisteEnd=-385,pisteSteps=320,pisteHalfWidth=9.1;
- for(let row=0;row<=pisteSteps;row++){
-   const z=pisteStart+(pisteEnd-pisteStart)*row/pisteSteps;
-   const y=slopeY(z)+.42;
-   pisteVertices.push(-pisteHalfWidth,y,z,pisteHalfWidth,y,z);
-   pisteUvs.push(0,row/pisteSteps,1,row/pisteSteps);
-   if(row<pisteSteps){const n=row*2;pisteIndices.push(n,n+2,n+1,n+1,n+2,n+3)}
- }
- const pisteGeometry=new THREE.BufferGeometry();
- pisteGeometry.setAttribute('position',new THREE.Float32BufferAttribute(pisteVertices,3));
- pisteGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(pisteUvs,2));
- pisteGeometry.setIndex(pisteIndices);pisteGeometry.computeVertexNormals();
- const pisteMaterial=new THREE.MeshBasicMaterial({map:snowTexture,color:0xffffff,side:THREE.DoubleSide,transparent:false,opacity:1,depthWrite:true,depthTest:true,fog:false,toneMapped:false});
- const piste=new THREE.Mesh(pisteGeometry,pisteMaterial);piste.renderOrder=20;piste.frustumCulled=false;scene.add(piste);
- // Eine kontrastreiche, geschlossene Schneedecke hebt sich klar vom Gelände ab.
- const pisteEdgeMat=new THREE.MeshStandardMaterial({color:0x2a7895,roughness:.68});
- for(const x of [-8.95,8.95]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.12,.055,390),pisteEdgeMat);edge.position.set(x,slopeY(-185)+.45,-185);edge.rotation.x=-.105;scene.add(edge)}
- for(const x of [-9.2,9.2]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.22,.45,390),blue);rail.position.set(x,slopeY(-185)+.64,-185);rail.rotation.x=-.105;scene.add(rail)}
- const markerMat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x8edfff,emissiveIntensity:.28,roughness:.7});
- for(let i=0;i<34;i++){const z=-5-i*10;for(const x of [-6.1,0,6.1]){const mark=new THREE.Mesh(new THREE.BoxGeometry(.045,.018,2.5),markerMat);mark.position.set(x,slopeY(z)+.445,z);scene.add(mark)}}
- // Freestyle rails: raised steel tubes, visible supports and coloured end caps.
- const railMetal=new THREE.MeshStandardMaterial({color:0x263d50,metalness:.78,roughness:.24});
- const railTop=new THREE.MeshStandardMaterial({color:0xb9e9f7,metalness:.58,roughness:.2,emissive:0x17485b,emissiveIntensity:.22});
- const railCap=new THREE.MeshStandardMaterial({color:0xff684f,metalness:.22,roughness:.35});
- const railDefs=[{x:-3.9,z:-58,len:13,h:1.15,curve:1.2},{x:3.8,z:-96,len:15,h:1.35,curve:-1.5},{x:-3.5,z:-140,len:17,h:1.05,curve:-1.1},{x:3.6,z:-184,len:13,h:1.45,curve:1.35}];
- for(const r of railDefs){
-   const pts=[new THREE.Vector3(r.x,slopeY(r.z-r.len/2)+r.h,r.z-r.len/2),new THREE.Vector3(r.x+r.curve*.45,slopeY(r.z)+r.h+.22,r.z),new THREE.Vector3(r.x+r.curve,slopeY(r.z+r.len/2)+r.h,r.z+r.len/2)];
-   const curve=new THREE.CatmullRomCurve3(pts),tube=new THREE.Mesh(new THREE.TubeGeometry(curve,36,.105,10,false),railMetal);tube.castShadow=true;scene.add(tube);
-   const shine=new THREE.Mesh(new THREE.TubeGeometry(curve,36,.035,8,false),railTop);shine.position.y=.07;scene.add(shine);
-   for(const t of [.12,.5,.88]){const p=curve.getPoint(t),foot=new THREE.Mesh(new THREE.BoxGeometry(.22,r.h-.08,.22),railMetal);foot.position.set(p.x,p.y-r.h/2,p.z);foot.castShadow=true;scene.add(foot);const base=new THREE.Mesh(new THREE.BoxGeometry(.85,.13,.85),dark);base.position.set(p.x,p.y-r.h+.02,p.z);scene.add(base)}
-   for(const t of [0,1]){const p=curve.getPoint(t),cap=new THREE.Mesh(new THREE.SphereGeometry(.15,12,8),railCap);cap.position.copy(p);scene.add(cap)}
- }
- const ramps=[-34,-78,-122,-166,-210];
- ramps.forEach((z,i)=>{const base=slopeY(z),w=9.2,front=z-6.5,back=z+5.5,top=2.35;
-   // Solider Keil-Kicker mit flacher Anfahrt und ansteigender Oberseite.
-   const verts=[-w/2,base,back,w/2,base,back,-w/2,base,front,w/2,base,front,-w/2,base+top,front,w/2,base+top,front];
-   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex([0,2,1,1,2,3,2,4,3,3,4,5,0,1,4,1,5,4,0,4,2,1,3,5]);geo.computeVertexNormals();
-   const kicker=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:i%2?0xe5f5fc:0xfafcff,roughness:1,side:THREE.DoubleSide}));kicker.castShadow=true;kicker.receiveShadow=true;scene.add(kicker);
-   const lip=new THREE.Mesh(new THREE.BoxGeometry(8,.16,.35),red);lip.position.set(0,base+top,front);scene.add(lip);
-   for(const x of [-5.8,5.8]){const flag=new THREE.Mesh(new THREE.ConeGeometry(.32,2.3,8),i%2?red:blue);flag.position.set(x,base+1.2,z);scene.add(flag)}
- });
- const skier=new THREE.Group();scene.add(skier);
- const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.85,5,10),red);torso.position.y=1.55;torso.castShadow=true;skier.add(torso);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.34,18,14),skin);head.position.set(0,2.25,0);skier.add(head);
- const helmet=new THREE.Mesh(new THREE.SphereGeometry(.37,18,12,0,Math.PI*2,0,Math.PI/2),blue);helmet.position.set(0,2.34,0);skier.add(helmet);
- const limb=(a,b,r,mat)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),9),mat);m.position.copy(A.add(B).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;skier.add(m);return m};
- limb([-.28,1.25,0],[-.42,.55,-.12],.16,dark);limb([.28,1.25,0],[.42,.55,-.12],.16,dark);
- limb([-.42,1.8,0],[-.78,1.15,-.12],.1,red);limb([.42,1.8,0],[.78,1.15,-.12],.1,red);
- for(const x of [-.42,.42]){const ski=new THREE.Mesh(new THREE.BoxGeometry(.2,.12,3.1),red);ski.position.set(x,.28,-.3);ski.castShadow=true;skier.add(ski);const tip=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),red);tip.position.set(x,.31,-1.8);skier.add(tip)}
- const poleMat=new THREE.MeshStandardMaterial({color:0x303b4c,metalness:.5});for(const x of [-.8,.8]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.6,6),poleMat);pole.position.set(x,.95,-.3);pole.rotation.z=x*.24;skier.add(pole)}
- let running=false,ended=false,z=4,x=0,vx=0,air=0,height=0,vy=0,spin=0,spin360=0,backward=false,autoFlip=false,grindTime=0,score=0,tricks=0,best=Number(localStorage.getItem('ski3dBest')||0),last=0,elapsed=0,extraUsed=false;
- const keys={left:false,right:false,trick:false,spin360:false,jump:false};$('ski-best').textContent=best;
- function updateHud(){ $('ski-score').textContent=score;$('ski-tricks').textContent=tricks;$('ski-status').textContent=running?'IN DER LUFT / AUF DER PISTE':ended?'GESTÜRZT':'BEREIT?';$('ski-best').textContent=best}
- function reset(){z=4;x=0;vx=0;air=0;height=0;vy=0;spin=0;spin360=0;backward=false;autoFlip=false;grindTime=0;score=0;tricks=0;elapsed=0;extraUsed=false;ended=false;running=true;skier.rotation.set(0,0,0);$('ski-overlay').hidden=true;updateHud()}
- function finish(crash){running=false;ended=true;if(!crash){score+=500; if(score>best){best=score;localStorage.setItem('ski3dBest',String(best))}}updateHud();$('ski-title').textContent=crash?'GESTÜRZT!':'RUN GESCHAFFT!';$('ski-copy').textContent=crash?'Du bist schief gelandet. Versuch den Backflip etwas früher zu stoppen und richte die Ski vor der Landung aus.':'Starke Landung! Du hast den Freestyle-Park geschafft.';$('ski-start').textContent='NOCHMAL FAHREN ↗';$('ski-overlay').hidden=false}
- function jump(force=false){if(!running)return;if(air<=0&&(ramps.some(r=>Math.abs(z-r)<2.3)||force)){air=0;vy=force?10.2:13.4;spin=0;extraUsed=false}else if(force&&air>0&&!extraUsed){vy=8.2;extraUsed=true}}
- $('ski-start').addEventListener('click',reset);$('ski-restart').addEventListener('click',reset);
- $('ski-jump').addEventListener('pointerdown',e=>{e.preventDefault();keys.jump=true;jump(true)});$('ski-jump').addEventListener('pointerup',()=>keys.jump=false);$('ski-jump').addEventListener('pointerleave',()=>keys.jump=false);
- const trickButton=$('ski-trick');trickButton.addEventListener('pointerdown',e=>{e.preventDefault();keys.trick=true;trickButton.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>trickButton.addEventListener(ev,()=>keys.trick=false));
- const spinButton=$('ski-spin');spinButton.addEventListener('pointerdown',e=>{e.preventDefault();keys.spin360=true;spinButton.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>spinButton.addEventListener(ev,()=>keys.spin360=false));
- $('ski-trick').addEventListener('contextmenu',e=>e.preventDefault());
- function openSki(){['.game-section','pixel-quest-section','neon-run-section','slide-rush-section','tower-stack-section'].forEach(sel=>{const el=sel[0]==='.'?document.querySelector(sel):document.getElementById(sel);if(el)el.hidden=true});sec.hidden=false;sec.scrollIntoView({behavior:'smooth',block:'start'});resize();reset()}
- $('ski-freestyle-button').addEventListener('click',openSki);
- ['only-up-button','map-switch-button','car-race-button','snow-rush-button','pixel-quest-button','neon-run-button','slide-rush-button','tower-stack-button'].forEach(id=>{const b=$(id);if(b)b.addEventListener('click',()=>{running=false;sec.hidden=true},true)});
- window.addEventListener('keydown',e=>{if(['Space','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=true;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=true;if(e.code==='KeyX')keys.trick=true;if(e.code==='KeyS'&&!e.repeat&&air>0)autoFlip=true;if(e.code==='KeyC')keys.spin360=true;if(e.code==='Space'&&!e.repeat){keys.jump=true;jump(true)}if(e.code==='Enter'&&ended)reset()},{passive:false});
- window.addEventListener('keyup',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=false;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=false;if(e.code==='KeyX')keys.trick=false;if(e.code==='KeyC')keys.spin360=false;if(e.code==='Space')keys.jump=false});
- function resize(){const w=Math.max(1,mount.clientWidth),h=Math.max(1,mount.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(mount);resize();
- function frame(t){requestAnimationFrame(frame);const dt=Math.min(.04,(t-last)/1000||0);last=t;if(running){elapsed+=dt;const previousZ=z;z-=18*dt;vx+=(Number(keys.right)-Number(keys.left))*18*dt;vx*=Math.exp(-4*dt);x=THREE.MathUtils.clamp(x+vx*dt,-7.2,7.2);if(air>0){air+=dt;height+=vy*dt;vy-=23*dt;spin360+=(Number(keys.right)-Number(keys.left))*5.2*dt;if(keys.trick)spin+=6.4*dt;else if(autoFlip){spin+=9.2*dt;if(spin>=Math.PI*2){spin=Math.PI*2;autoFlip=false}}else if(Math.abs(spin)>.08)spin*=Math.exp(-1.25*dt);if(keys.spin360)spin360+=6.4*dt;else if(Math.abs(spin360)>.08&&!(keys.left||keys.right))spin360*=Math.exp(-1.25*dt);if(height<=0&&vy<0){const flipTurns=Math.round(spin/(Math.PI*2)),yawTurns=Math.round(spin360/(Math.PI)),flipClean=Math.abs(spin-flipTurns*Math.PI*2)<1.35,yawClean=Math.abs(spin360-yawTurns*Math.PI)<1.25,landed=Math.abs(flipTurns)+Math.floor(Math.abs(yawTurns)/2);if(flipClean&&yawClean){if(Math.abs(yawTurns)%2===1)backward=!backward;if(landed>0){tricks+=landed;score+=landed*450+150;}if(Math.abs(yawTurns)%2===1)score+=200;}else{finish(true)}if(running){air=0;height=0;vy=0;spin=0;spin360=0;autoFlip=false}}}else if(ramps.some(r=>previousZ>r+5.8&&z<=r+5.8)){air=.001;height=.04;vy=18.5;spin=0;spin360=0;score+=50}
- const nearRail=railDefs.find(r=>Math.abs(z-r.z)<r.len*.48&&Math.abs(x-r.x)<.7);
- if(nearRail&&air<=0&&Math.abs(vx)<4.8){grindTime+=dt;height=.72;score+=Math.floor(35*dt)}else{grindTime=0;if(air<=0)height=0}
- if((!backward&&z<-245)||(backward&&z>12))finish(false);skier.position.set(x,slopeY(z)+.18+height,z);skier.rotation.x=spin;skier.rotation.y=spin360+(backward?Math.PI:0);skier.rotation.z=-vx*.025;camera.position.lerp(new THREE.Vector3(x*.35,slopeY(z)+8+height+air*.5,z+(backward?-15:15)),.08);camera.lookAt(x*.25,slopeY(z+(backward?13:-13))+2+height,z+(backward?13:-13));updateHud()}renderer.render(scene,camera)}
- requestAnimationFrame(frame);
-})();
-</script>
+      
 <script>/* Slide Rush 3D controller is loaded below. */</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
