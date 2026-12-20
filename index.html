@@ -89,13 +89,13 @@
         <span class="brand-mark">S</span>
         <span>SKYBOUND<span class="brand-dot">.</span></span>
       </a>
-      <div class="topbar-tag"><span class="live-dot"></span> ARCADE HALL · 8 SPIELAUTOMATEN</div>
+      <div class="topbar-tag"><span class="live-dot"></span> ARCADE HALL · 9 SPIELAUTOMATEN</div>
     </header>
     <main id="top">
       <section class="intro">
         <div class="eyebrow"><span class="eyebrow-line"></span> WILLKOMMEN IN DER SKYBOUND ARCADE</div>
         <h1>INSERT COIN<br><span>PLAY NOW.</span></h1>
-        <p class="intro-copy">Acht Spiel-Automaten, acht Abenteuer. Such dir deine Maschine aus, starte das Spiel und knacke neue Rekorde.</p>
+        <p class="intro-copy">Neun Spiel-Automaten, neun Abenteuer. Such dir deine Maschine aus, starte das Spiel und knacke neue Rekorde.</p>
         <a class="hero-cta" href="#game-hub">AUTOMATEN ANSEHEN <span>↓</span></a>
       </section>
       <section class="hub-section" id="game-hub" aria-label="Spielwelten">
@@ -117,6 +117,7 @@
           
           <article class="mode-card mode-neon"><div class="mode-art"><span class="mode-art-icon">⚡</span><span class="mode-tag">CABINET 07</span><div class="nr-art-city"></div><div class="nr-art-runner"></div></div><div class="mode-copy"><div class="mode-index">07 / CYBER RUN</div><h3>NEON RUN</h3><p>Rase durch die Neonstadt, springe und sammle Energie-Orbs.</p><button id="neon-run-button" class="mode-cta" type="button">RUN STARTEN ↗</button></div></article>
           <article class="mode-card mode-slide"><div class="mode-art"><span class="mode-art-icon">〰</span><span class="mode-tag">CABINET 06</span><div class="slide-wave"></div><div class="slide-ring"></div></div><div class="mode-copy"><div class="mode-index">06 / WATER RUSH</div><h3>SLIDE RUSH</h3><p>Schwimme geradeaus bis zum großen Zielpool.</p><button id="slide-rush-button" class="mode-cta" type="button">RUTSCHEN ↗</button></div></article>
+          <article class="mode-card mode-bob"><div class="mode-art"><span class="mode-art-icon">❄</span><span class="mode-tag">CABINET 09</span><div class="bob-art-track"></div><div class="bob-art-sled"></div></div><div class="mode-copy"><div class="mode-index">09 / ICE RACING</div><h3>BOB RACE</h3><p>Mit zwei Anschiebern in den Eiskanal, dann durch enge Kurven zum Ziel!</p><button id="bob-race-button" class="mode-cta" type="button">BOB STARTEN ↗</button></div></article>
         </div>
       </section>
       <section class="game-section" aria-label="Spiel">
@@ -214,6 +215,7 @@
 
       </section>
 
+      <section id="bob-race-section" class="bob-game-section" hidden aria-label="BOB Race"><div class="bob-heading"><div><div class="section-kicker">CABINET 09 · ICE TRACK CHALLENGE</div><h2>❄ BOB RACE</h2><p>Zwei Anschieber, ein Eiskanal und eine schnelle Fahrt durch die Kurven.</p></div><div class="bob-best">BESTZEIT: <b id="bob-best">--:--.--</b></div></div><div class="bob-stats"><span>GESCHWINDIGKEIT <b id="bob-speed">0 km/h</b></span><span>STARTPOWER <b id="bob-power">0%</b></span><span>STRECKE <b id="bob-distance">0 m</b></span><span id="bob-status">BEREIT?</span></div><div class="bob-frame"><canvas id="bob-canvas" aria-label="Bobrennen auf einer kurvigen Eisbahn"></canvas><div id="bob-overlay" class="bob-overlay"><div class="bob-panel"><div class="bob-kicker">TWO PUSHERS · ONE TEAM</div><h3 id="bob-title">BEREIT ZUM START?</h3><p id="bob-copy">Drücke E so schnell du kannst! Zwei Anschieber bringen den Bob auf Tempo. Danach steuerst du mit A und D durch den Eiskanal.</p><div class="bob-meter"><i id="bob-meter-fill"></i></div><button id="bob-start" type="button">ANSCHIEBER BEREIT ↗</button><small>E SPAMMEN = MEHR STARTPOWER</small></div></div></div><div class="bob-controls"><span><kbd>E</kbd> Schnell tippen · Anschieben</span><span><kbd>A</kbd> <kbd>D</kbd> Lenken</span><button id="bob-restart" type="button">↻ NEUES RENNEN</button><button id="bob-fullscreen" type="button">⛶ VOLLBILD</button></div><p class="bob-help">Halte den Bob in der Bahn, nimm die Kurven sauber und hole dir die Bestzeit!</p></section>
       <section id="neon-run-section" class="neon-game-section" hidden aria-label="Neon Run 3D-Spiel">
         <div class="neon-heading"><div><div class="section-kicker">CABINET 07 · CYBER CITY CHALLENGE</div><h2>⚡ NEON RUN</h2><p>Rase durch die Neonstadt, weiche Hindernissen aus und sammle Energie-Orbs!</p></div><div class="neon-best">BEST: <b id="nr-best">0</b> M</div></div>
         <div class="neon-stats"><span>STRECKE <b id="nr-distance">0</b> M</span><span>ORBES <b id="nr-orbs">0</b></span><span>TEMPO <b id="nr-speed">1.0x</b></span><span id="nr-status">BEREIT?</span></div>
@@ -776,5 +778,50 @@ $('ts-start').addEventListener('click',reset);$('ts-restart').addEventListener('
       <span class="footer-credit">made by ninoscogie</span>
     </footer>
   </div>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),sec=$('bob-race-section'),canvas=$('bob-canvas'),ctx=canvas.getContext('2d');
+ if(!sec||!canvas)return;
+ let active=false,pushing=false,finished=false,power=0,distance=0,speed=0,lane=0,steer=0,last=0,raf=0,startAt=0,elapsed=0,best=Number(localStorage.getItem('skybound-bob-best')||0),tapTimes=[],curvePhase=0;
+ $('bob-best').textContent=best?format(best):'--:--.--';
+ function format(s){const m=Math.floor(s/60),ss=(s%60).toFixed(2).padStart(5,'0');return String(m).padStart(2,'0')+':'+ss}
+ function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.floor(r.width*d));canvas.height=Math.max(1,Math.floor(r.height*d));ctx.setTransform(d,0,0,d,0,0)}
+ function curve(z){return Math.sin(z*.0018)*.72+Math.sin(z*.00072+1.1)*.42}
+ function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+ function draw(){const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#a9dff3');sky.addColorStop(.55,'#eafaff');sky.addColorStop(1,'#b6dce9');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ // snowy mountains
+ for(let i=0;i<9;i++){const x=i*w/7-(distance*.025%100),mh=65+(i*37%75);ctx.fillStyle=i%2?'#a9c9da':'#d2e7ef';ctx.beginPath();ctx.moveTo(x,h*.55);ctx.lineTo(x+65,h*.55-mh);ctx.lineTo(x+135,h*.55);ctx.fill()}
+ // crowd and grandstands
+ for(let side of [-1,1]){ctx.fillStyle='#536b83';ctx.fillRect(w/2+side*w*.31,h*.35,w*.24,h*.13);ctx.fillStyle='#e6f4fa';ctx.fillRect(w/2+side*w*.31,h*.35,w*.24,4);for(let i=0;i<80;i++){let x=w/2+side*(w*.32+i%10*w*.018),y=h*.365+Math.floor(i/10)*h*.012;ctx.fillStyle=['#e34e62','#ffd45c','#347fc1','#fff'][i%4];ctx.fillRect(x,y,3,5)}}
+ // track segments with perspective and bends
+ const horizon=h*.35,base=h*1.08;
+ for(let i=0;i<34;i++){const t=i/34,y=horizon+(base-horizon)*t*t,yn=horizon+(base-horizon)*((i+1)/34)**2,depth=t*t,far=1+depth*2.8,z=distance+(1-t)*1900,center=w/2+curve(z)*w*.27*depth-lane*w*.08*depth,half=(w*.018+w*.34*depth);const z2=distance+(1-(i+1)/34)*1900,c2=w/2+curve(z2)*w*.27*((i+1)/34)**2-lane*w*.08*((i+1)/34)**2,half2=(w*.018+w*.34*((i+1)/34)**2);ctx.fillStyle=i%2?'#d7f4fc':'#c5e9f4';ctx.beginPath();ctx.moveTo(center-half,y);ctx.lineTo(center+half,y);ctx.lineTo(c2+half2,yn);ctx.lineTo(c2-half2,yn);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2+depth*5;ctx.stroke();
+ // side barriers
+ ctx.strokeStyle='#4f829d';ctx.lineWidth=3+depth*9;ctx.beginPath();ctx.moveTo(center-half,y);ctx.lineTo(c2-half2,yn);ctx.moveTo(center+half,y);ctx.lineTo(c2+half2,yn);ctx.stroke();
+ if(i%3===0){ctx.fillStyle='#e74757';ctx.fillRect(center-half-9*depth,y,8*depth+2,Math.max(2,(yn-y)*.7));ctx.fillStyle='#fff';ctx.fillRect(center+half+2,y,8*depth+2,Math.max(2,(yn-y)*.7))}
+ }
+ // start crew while pushing
+ if(pushing){for(let p=0;p<2;p++){const x=w/2+(p?1:-1)*w*.09,y=h*.73;ctx.strokeStyle='#1e3650';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(p?9:-9),y+32);ctx.stroke();ctx.fillStyle='#ffcf9a';ctx.beginPath();ctx.arc(x,y-16,10,0,Math.PI*2);ctx.fill();rounded(x-11,y-5,22,26,5,p?'#ed5a45':'#277cc0')}}
+ // bob sled and crew silhouette
+ const bx=w/2+lane*w*.095,by=h*.79;ctx.save();ctx.translate(bx,by);ctx.rotate(steer*.055);rounded(-w*.115,-14,w*.23,31,14,'#e33e35');rounded(-w*.095,-20,w*.19,18,9,'#f4f8fb');ctx.fillStyle='#293d54';ctx.fillRect(-w*.1,12,w*.2,5);for(let p=0;p<4;p++){ctx.fillStyle=['#f2c28e','#e6b789','#d5a276','#f1c79b'][p];ctx.beginPath();ctx.arc((p-1.5)*w*.035,-24,7,0,Math.PI*2);ctx.fill();rounded((p-1.5)*w*.035-6,-17,12,13,4,['#1c5d9d','#e34e45','#1c5d9d','#e34e45'][p])}ctx.restore();
+ // HUD overlays
+ ctx.fillStyle='#18364b';ctx.font='bold 13px monospace';ctx.fillText('ICE TRACK · '+(pushing?'STARTPHASE':active?'RACE':'READY'),18,26);
+ }
+ function updateHud(){$('bob-speed').textContent=Math.round(speed*3.6)+' km/h';$('bob-power').textContent=Math.round(power)+'%';$('bob-distance').textContent=Math.floor(distance)+' m';$('bob-meter-fill').style.width=power+'%'}
+ function reset(){active=false;pushing=false;finished=false;power=0;distance=0;speed=0;lane=0;steer=0;elapsed=0;tapTimes=[];$('bob-overlay').hidden=false;$('bob-title').textContent='BEREIT ZUM START?';$('bob-copy').textContent='Drücke E so schnell du kannst! Zwei Anschieber bringen den Bob auf Tempo. Danach steuerst du mit A und D durch den Eiskanal.';$('bob-start').hidden=false;$('bob-start').textContent='ANSCHIEBER BEREIT ↗';$('bob-status').textContent='BEREIT?';updateHud();draw()}
+ function begin(){power=0;distance=0;speed=0;lane=0;pushing=true;active=false;finished=false;tapTimes=[];$('bob-overlay').hidden=true;$('bob-start').hidden=true;$('bob-status').textContent='ANSCHIEBEN!';startAt=performance.now();last=startAt;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+ function push(){if(!pushing)return;const now=performance.now();tapTimes.push(now);tapTimes=tapTimes.filter(t=>now-t<1400);power=Math.min(100,power+2.1);speed=Math.min(23,speed+.42+Math.min( tapTimes.length*.025,.3));updateHud();if(power>=100){launch()}}
+ function launch(){if(!pushing)return;pushing=false;active=true;startAt=performance.now();last=startAt;speed=Math.max(12,8+power*.15);$('bob-status').textContent='RENNEN LÄUFT!';}
+ function end(){active=false;finished=true;elapsed=(performance.now()-startAt)/1000;const record=!best||elapsed<best;if(record){best=elapsed;localStorage.setItem('skybound-bob-best',String(best));$('bob-best').textContent=format(best)}$('bob-overlay').hidden=false;$('bob-title').textContent=record?'NEUE BESTZEIT!':'ZIEL ERREICHT!';$('bob-copy').textContent='Deine Zeit: '+format(elapsed)+'. '+(record?'Starker Lauf!':'Versuche, deinen Rekord zu schlagen.');$('bob-start').hidden=false;$('bob-start').textContent='NOCH EIN RENNEN ↗';$('bob-status').textContent='IM ZIEL!'}
+ function loop(now){raf=requestAnimationFrame(loop);const dt=Math.min(.04,(now-last)/1000);last=now;if(pushing){speed=Math.max(0,speed-dt*.35);distance+=speed*dt*.22;if(now-startAt>6500){launch()}}else if(active){elapsed=(now-startAt)/1000;speed=Math.min(39,speed+dt*2.8);const target=(keysRight?1:0)-(keysLeft?1:0);steer+=(target-steer)*(1-Math.exp(-dt*8));lane=Math.max(-1.05,Math.min(1.05,lane+steer*dt*.9));distance+=speed*dt;const bend=curve(distance);if(Math.abs(lane+bend*.72)>1.03){speed=Math.max(8,speed-dt*13);$('bob-status').textContent='ACHTUNG · BANDE!'}else $('bob-status').textContent='KURVE · TEMPO HALTEN';if(distance>1900)end();updateHud()}draw()}
+ let keysLeft=false,keysRight=false;
+ function open(){document.querySelector('.game-section').hidden=true;['pixel-quest-section','neon-run-section','slide-rush-section','tower-stack-section'].forEach(id=>{const e=$(id);if(e)e.hidden=true});sec.hidden=false;sec.scrollIntoView({behavior:'smooth',block:'start'});resize();reset()}
+ $('bob-race-button').addEventListener('click',open);['only-up-button','map-switch-button','car-race-button','snow-rush-button','pixel-quest-button','neon-run-button','slide-rush-button','tower-stack-button'].forEach(id=>{const b=$(id);if(b)b.addEventListener('click',()=>{cancelAnimationFrame(raf);active=pushing=false;sec.hidden=true},true)});
+ $('bob-start').addEventListener('click',begin);$('bob-restart').addEventListener('click',reset);
+ window.addEventListener('keydown',e=>{if(sec.hidden)return;const k=e.key.toLowerCase();if(k==='e'&&pushing){e.preventDefault();push()}if(k==='a'||k==='arrowleft')keysLeft=true;if(k==='d'||k==='arrowright')keysRight=true});
+ window.addEventListener('keyup',e=>{if(e.key.toLowerCase()==='a'||e.key==='ArrowLeft')keysLeft=false;if(e.key.toLowerCase()==='d'||e.key==='ArrowRight')keysRight=false});
+ const full=$('bob-fullscreen'),frame=document.querySelector('.bob-frame');full.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await frame.requestFullscreen()}catch(_){}});document.addEventListener('fullscreenchange',()=>{full.textContent=document.fullscreenElement===frame?'⤢ VOLLBILD BEENDEN':'⛶ VOLLBILD';resize()});window.addEventListener('resize',resize);resize();draw();
+})();
+</script>
 </body>
 </html>
