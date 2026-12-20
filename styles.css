@@ -748,26 +748,9 @@ body{background:#080d1b}
 .mode-ski .mode-tag{color:#214d68;text-shadow:0 1px 2px #fff}
 
 .mode-ski .mode-art{background:linear-gradient(155deg,#a4e7f7,#eafaff 55%,#75b8d7);overflow:hidden}
-.ski-mountain{position:absolute;inset:25% -10% 0;background:linear-gradient(145deg,transparent 0 22%,#fff 22.3% 35%,#a9d5e8 35.3% 52%,#f8fdff 52.3% 66%,#7eb4d0 66.3%);clip-path:polygon(0 100%,25% 5%,38% 46%,59% 0,100% 100%)}
-.ski-rider-art{position:absolute;width:52px;height:12px;left:48%;bottom:23%;border-radius:50%;background:#203e62;transform:rotate(-13deg);box-shadow:0 -20px 0 -3px #f04b55}
-.ski-game-section{margin:30px 0;padding:clamp(12px,3vw,26px);border:1px solid #65dff0;border-radius:18px;background:linear-gradient(145deg,#101f3b,#172c4b);box-shadow:0 0 32px #35c8ef22;color:#effaff}
-.ski-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .ski-heading h2{margin:5px 0;color:#9beeff;letter-spacing:2px}
-.ski-heading p,.ski-help{color:#b9d2e5;font-size:13px}
-.ski-stats{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:15px 0;padding:12px;border-radius:10px;background:#09172d;color:#9beeff;font-size:12px}
-.ski-frame{position:relative;overflow:hidden;border:3px solid #71dff1;border-radius:12px;background:#9bdcf2;line-height:0}
-#ski-3d-world{display:block;width:100%;height:clamp(360px,58vw,660px);min-height:360px;touch-action:none}#ski-3d-world canvas{display:block;width:100%;height:100%}
-.ski-overlay{position:absolute;inset:0;display:grid;place-items:center;padding:15px;background:#07152dcc;line-height:1.4;text-align:center}
-.ski-overlay[hidden]{display:none}
-.ski-overlay>div{max-width:440px;padding:22px;border:1px solid #8cecff;border-radius:14px;background:#102b49ed;box-shadow:0 0 25px #54ddff44}
-.ski-overlay strong{font-size:clamp(17px,3vw,25px);color:#b7f5ff}
-.ski-overlay p{font-size:13px;color:#d5eaf4}
-.ski-overlay button,.ski-controls button{border:1px solid #8cecff;border-radius:10px;padding:13px 18px;background:linear-gradient(135deg,#167caa,#1a4d83);color:white;font-weight:900;cursor:pointer}
-.ski-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
-.ski-controls button{min-height:54px;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
-.ski-controls button:active{transform:translateY(2px);filter:brightness(1.2)}
-.ski-help{margin-bottom:0;text-align:center}
-@media(max-width:650px){.ski-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.ski-game-section{padding:11px}.ski-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-size:10px}.ski-controls{gap:7px}.ski-controls button{padding:10px 5px;font-size:11px;min-height:58px}.ski-heading p{font-size:11px} .ski-frame{border-width:2px}#ski-3d-world{height:58svh;min-height:340px}}
+.ski-heading p,
+@media(max-width:650px){ }
 
 
 /* Correct marquee text on the Ski Freestyle arcade cabinet */
