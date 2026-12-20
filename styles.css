@@ -740,6 +740,13 @@ body{background:#080d1b}
 
 
 /* Ski Freestyle arcade cabinet */
+.mode-ski{background:linear-gradient(155deg,#ffffff 0%,#e9f8ff 48%,#c9e9f8 100%);border:2px solid #79c9e8;box-shadow:0 10px 28px #287da533,0 0 0 2px #ffffffaa inset}
+.mode-ski .mode-copy{background:linear-gradient(180deg,#f7fcff,#dff2fb);color:#183b55}
+.mode-ski .mode-copy h3{color:#123c5a;text-shadow:none}
+.mode-ski .mode-copy p,.mode-ski .mode-index{color:#42677d}
+.mode-ski .mode-cta{background:linear-gradient(135deg,#168fc1,#35b8dc);color:#fff;border-color:#168fc1}
+.mode-ski .mode-tag{color:#214d68;text-shadow:0 1px 2px #fff}
+
 .mode-ski .mode-art{background:linear-gradient(155deg,#a4e7f7,#eafaff 55%,#75b8d7);overflow:hidden}
 .ski-mountain{position:absolute;inset:25% -10% 0;background:linear-gradient(145deg,transparent 0 22%,#fff 22.3% 35%,#a9d5e8 35.3% 52%,#f8fdff 52.3% 66%,#7eb4d0 66.3%);clip-path:polygon(0 100%,25% 5%,38% 46%,59% 0,100% 100%)}
 .ski-rider-art{position:absolute;width:52px;height:12px;left:48%;bottom:23%;border-radius:50%;background:#203e62;transform:rotate(-13deg);box-shadow:0 -20px 0 -3px #f04b55}
