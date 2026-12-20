@@ -768,3 +768,7 @@ body{background:#080d1b}
 .ski-controls button:active{transform:translateY(2px);filter:brightness(1.2)}
 .ski-help{margin-bottom:0;text-align:center}
 @media(max-width:650px){.ski-game-section{padding:11px}.ski-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-size:10px}.ski-controls{gap:7px}.ski-controls button{padding:10px 5px;font-size:11px;min-height:58px}.ski-heading p{font-size:11px} .ski-frame{border-width:2px}#ski-3d-world{height:58svh;min-height:340px}}
+
+
+/* Correct marquee text on the Ski Freestyle arcade cabinet */
+.mode-ski::before{content:"SKI FREESTYLE";background:#dff5ff;color:#164b68;text-shadow:none;box-shadow:inset 0 -5px 0 #8bcce4}
